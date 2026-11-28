@@ -1,0 +1,1182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSD1306 OLED · UK557-WST2I2C</title>
+  <style>
+:root{
+  --s950:#020617;--s900:#0f172a;--s850:#0b1220;--s800:#1e293b;--s700:#334155;
+  --s600:#475569;--s500:#64748b;--s400:#94a3b8;--s300:#cbd5e1;--s200:#e2e8f0;
+  --cyan:#22d3ee;--cyan2:#67e8f9;--emerald:#34d399;--amber:#fbbf24;--red:#f87171;--indigo:#818cf8;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--s950);color:var(--s200);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:12px;line-height:1.55}
+.container{max-width:1280px;margin:0 auto;padding-left:20px;padding-right:20px}
+@media(min-width:640px){.container{padding-left:24px;padding-right:24px}}
+
+/* header：对齐参考页 sticky header */
+.app-header{position:sticky;top:0;z-index:10;border-bottom:1px solid var(--s900);background:rgba(2,6,23,.95);backdrop-filter:blur(8px)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:36px;height:36px;flex:none;border-radius:8px;border:1px solid #155e75;background:#083344;display:flex;align-items:center;justify-content:center;color:var(--cyan);font-weight:800;font-size:16px}
+.brand-text{min-width:0}
+.brand-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brand-line h1{font-size:18px;font-weight:700;color:#fff;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.subtitle{margin:1px 0 0;color:var(--s500);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge-mini{font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:4px;background:var(--s900);border:1px solid var(--s700);color:var(--cyan);white-space:nowrap}
+.badge-mini.gray{color:var(--s400)}
+.header-actions{display:flex;align-items:center;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.conn-badge{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:14px;padding:6px 12px;border-radius:6px;border:1px solid var(--s700);background:var(--s900);color:var(--s400)}
+.conn-badge.on{color:var(--emerald);border-color:#065f46;background:rgba(6,78,59,.35)}
+.baud{font-family:var(--mono);font-size:14px;padding:6px 12px;border-radius:6px;border:1px solid var(--s700);background:var(--s900);color:var(--s300)}
+.btn{font-family:inherit;font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:8px;border:1px solid var(--s700);background:var(--s900);color:var(--s200);cursor:pointer;transition:.15s;white-space:nowrap}
+.btn:hover:not(:disabled){background:#1e293b;border-color:var(--s600);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:#0891b2;border-color:#0891b2;color:#fff}
+.btn.primary:hover:not(:disabled){background:#06b6d4;border-color:#06b6d4}
+.btn.emerald{color:#6ee7b7;border-color:#065f46;background:rgba(6,78,59,.4)}
+.btn.amber{color:#fcd34d;border-color:#78350f;background:rgba(120,53,15,.35)}
+
+/* main / toolbar */
+.main{flex:1;width:100%;padding-top:24px;padding-bottom:24px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--s200)}
+.toolbar-title .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px rgba(34,211,238,.8)}
+.status-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;font-family:var(--mono);font-size:10px;color:var(--s400)}
+.chip{padding:3px 8px;border-radius:999px;border:1px solid var(--s800);background:rgba(2,6,23,.7);white-space:nowrap}
+.chip b{color:var(--cyan);font-weight:600}
+.chip.ok b{color:var(--emerald)}
+.chip.bad b{color:var(--red)}
+
+/* 参考页主工作区：1fr + 640px */
+.workgrid{display:grid;grid-template-columns:minmax(0,1fr) 640px;gap:16px;align-items:start}
+@media(max-width:1023px){.workgrid{grid-template-columns:1fr}}
+.panel{background:rgba(2,6,23,.6);border:1px solid var(--s800);border-radius:8px;padding:12px;min-width:0}
+.panel-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.panel-title{font-size:12px;font-weight:600;color:var(--s200)}
+.panel-hint{font-size:10px;color:var(--s500)}
+.panel-icon{width:14px;height:14px;color:var(--cyan);flex:none}
+.panel-head .spacer{margin-left:auto}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{font-size:10px;padding:3px 8px;border-radius:4px;border:1px solid var(--s700);background:var(--s900);color:var(--s400);cursor:pointer}
+.tab:hover{color:var(--s200)}
+.tab.on{border-color:#0e7490;background:rgba(8,51,68,.7);color:#a5f3fc}
+.tabpane{display:none}.tabpane.active{display:block}
+.grid12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+.span5{grid-column:span 5}.span6{grid-column:span 6}.span7{grid-column:span 7}.span12{grid-column:span 12}
+@media(max-width:1023px){.span5,.span6,.span7,.span12{grid-column:span 12}}
+.lower{margin-top:16px}
+
+/* 字段与控件 */
+.field{background:rgba(15,23,42,.65);border:1px solid var(--s800);border-radius:8px;padding:10px}
+.field-title{font-size:11px;font-weight:600;color:var(--s200);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.field-title small{font-family:var(--mono);font-size:9px;color:var(--s500);font-weight:400}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.row+.row{margin-top:8px}
+.row label{font-size:10px;color:var(--s400);min-width:34px}
+select,input[type=text]{font-family:inherit;font-size:11px;background:var(--s900);border:1px solid var(--s700);border-radius:4px;padding:4px 7px;color:var(--s200);outline:none;max-width:100%}
+select:focus,input[type=text]:focus{border-color:var(--cyan)}
+input[type=range]{accent-color:#0891b2;max-width:100%}
+.mini{font-size:10.5px;padding:5px 8px;border-radius:6px;border:1px solid var(--s700);background:var(--s900);color:var(--s300);cursor:pointer;white-space:nowrap}
+.mini:hover:not(:disabled){border-color:var(--cyan);color:#fff;background:#16233d}
+.mini:disabled{opacity:.4;cursor:not-allowed}
+.mini.primary{background:#0e7490;border-color:#0e7490;color:#fff}
+.mini.on{background:rgba(6,78,59,.5);border-color:#059669;color:#a7f3d0}
+.btn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.btn-grid .mini{width:100%;text-align:left;font-size:10px;padding:5px 7px}
+.btn-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.screen-frame{background:#000;border:1px solid var(--s800);border-radius:8px;padding:6px;box-shadow:inset 0 0 28px rgba(34,211,238,.06)}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:crosshair;border-radius:4px}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.metric{background:var(--s900);border:1px solid var(--s800);border-radius:6px;padding:6px 8px;font-family:var(--mono);font-size:10px;color:var(--s400)}
+.metric .lbl{font-size:9px;color:var(--s600);text-transform:uppercase;letter-spacing:.06em}
+.metric .v{font-size:15px;color:var(--cyan);font-weight:700;line-height:1.2}
+.meter{margin-top:5px;height:5px;border-radius:99px;background:var(--s800);overflow:hidden}
+.meter>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0891b2,var(--cyan));transition:width .15s}
+.led{width:8px;height:8px;border-radius:50%;background:var(--s600);display:inline-block;margin-right:5px}
+.led.on{background:var(--emerald);box-shadow:0 0 8px var(--emerald)}
+.note{font-size:10px;color:var(--s400);background:rgba(15,23,42,.65);border-left:2px solid #155e75;padding:6px 9px;border-radius:0 6px 6px 0;margin-top:8px}
+.note.warn{border-left-color:#b45309}
+.kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border-radius:4px;background:#083344;border:1px solid #0e7490;color:#a5f3fc}
+
+/* 终端：参考页 height 420 的 term 面板 */
+.term-banner{font-family:var(--mono);font-size:10px;color:var(--s500);background:rgba(15,23,42,.6);border:1px solid var(--s800);border-radius:6px 6px 0 0;padding:6px 9px;border-bottom:none}
+.terminal{height:420px;overflow:auto;background:#020617;border:1px solid var(--s800);border-radius:0 0 6px 6px;padding:9px 10px;font-family:var(--mono);font-size:11px;line-height:1.65}
+.terminal.trace{border-radius:6px;height:100%}
+.entry{display:flex;gap:7px;padding:1px 0;white-space:pre-wrap;word-break:break-all}
+.entry .t{color:var(--s600);flex:0 0 88px}
+.entry .tag{flex:0 0 34px;font-size:9px;font-weight:700;padding:0 3px;border-radius:3px;border:1px solid var(--s700)}
+.entry .tag.TX{color:#a5b4fc;background:rgba(49,46,129,.4);border-color:#4338ca}
+.entry .tag.RX{color:#6ee7b7;background:rgba(6,78,59,.4);border-color:#065f46}
+.entry .tag.INFO{color:#67e8f9;background:rgba(8,51,68,.4);border-color:#0e7490}
+.entry .tag.ERR{color:#fca5a5;background:rgba(127,29,29,.4);border-color:#991b1b}
+.entry .msg{color:var(--s300);flex:1;min-width:0}
+.entry.TX .msg{color:#fcd34d}
+.cli-input{display:flex;gap:6px;align-items:center;margin-top:8px}
+.cli-input input{flex:1;font-family:var(--mono);font-size:11px}
+.prompt{font-family:var(--mono);font-size:12px;color:var(--cyan)}
+.quick{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.quick .mini{font-family:var(--mono);font-size:9.5px;padding:3px 6px;background:var(--s900);color:var(--s400)}
+
+/* 表格 / 清单 */
+table{width:100%;border-collapse:collapse;font-size:10px}
+th,td{text-align:left;padding:5px 7px;border-bottom:1px solid var(--s800);vertical-align:top;color:var(--s300)}
+th{color:var(--s400);font-weight:600}
+code,pre{font-family:var(--mono);font-size:10px;color:var(--cyan2)}
+pre{background:#020617;border:1px solid var(--s800);border-radius:6px;padding:9px;margin:8px 0;color:#a5f3fc;white-space:pre-wrap;word-break:break-all;max-height:150px;overflow:auto}
+.checklist{display:grid;gap:6px;font-size:10.5px;color:var(--s400)}
+.checklist label{display:flex;gap:7px;align-items:flex-start;cursor:pointer}
+.checklist input{margin-top:2px;accent-color:#0891b2}
+
+/* 底部 Live Bus Log：对齐参考页 */
+.logbar{border-top:1px solid var(--s800);background:var(--s900)}
+.logbar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;padding-bottom:8px}
+.logbar-title{display:flex;align-items:center;gap:8px;cursor:pointer}
+.logbar-title svg{width:14px;height:14px;color:var(--cyan)}
+.logbar-title b{font-size:12px;color:var(--s200);font-weight:600}
+.logbar-actions{display:flex;align-items:center;gap:6px}
+.logbar-actions .mini{font-size:10px;padding:3px 7px;background:transparent;border-color:transparent;color:var(--s400)}
+.logbar-actions .mini:hover{background:var(--s800);border-color:var(--s700)}
+.logbox{height:160px;overflow:auto;background:#020617;border:1px solid var(--s800);border-radius:8px;padding:10px;font-family:var(--mono);font-size:11px}
+.logbar.collapsed .logbox{display:none}
+.logbar.collapsed{padding-bottom:0}
+.log-empty{text-align:center;color:var(--s500);padding-top:36px;font-size:11px}
+
+/* 参考页 header UID / 未识别徽章 */
+.uid-badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:13px;padding:6px 12px;border-radius:6px;color:#6ee7b7;background:rgba(6,78,59,.45);border:1px solid #065f46;white-space:nowrap}
+.uid-badge svg{width:14px;height:14px}
+.warn-badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:6px 12px;border-radius:6px;color:#fcd34d;background:rgba(120,53,15,.4);border:1px solid #78350f;white-space:nowrap}
+
+/* 参考页「通用 I2C 工具箱」条 */
+.toolbox{background:rgba(15,23,42,.6);border:1px solid var(--s800);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:12px;justify-content:space-between;margin-bottom:12px}
+@media(min-width:1024px){.toolbox{flex-direction:row;align-items:center}}
+.toolbox-left{min-width:0}
+.toolbox-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toolbox-icon{width:32px;height:32px;flex:none;border-radius:8px;background:#083344;border:1px solid #155e75;display:flex;align-items:center;justify-content:center;color:var(--cyan)}
+.toolbox-icon svg{width:16px;height:16px}
+.toolbox-head h2{font-size:14px;font-weight:700;color:#f1f5f9;margin:0}
+.tag-mini{font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:4px;background:#020617;border:1px solid var(--s700);color:var(--cyan);white-space:nowrap}
+.toolbox-left p{margin:6px 0 0;font-size:11px;color:var(--s500);line-height:1.6}
+.toolbox-left p .cy{font-family:var(--mono);color:var(--cyan)}
+.toolbox-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none}
+.freq-label{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--s400);white-space:nowrap}
+.freq-label select{font-family:var(--mono);font-size:11px}
+
+/* 参考页固件状态条 Board / FW / UID / Reset / Bus / Uptime */
+.statusbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.status-fields{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.status-field{font-family:var(--mono);font-size:10px;color:var(--s400);background:rgba(15,23,42,.7);border:1px solid var(--s800);border-radius:4px;padding:4px 8px;white-space:nowrap}
+.status-field b{color:var(--s200);font-weight:500}
+.status-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.status-hint{font-family:var(--mono);font-size:10px;color:var(--s600);margin-bottom:16px}
+
+/* 红框「面板参数」整齐对齐 */
+.param-grid{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 8px;align-items:center}
+.param-grid label{font-size:10px;color:var(--s400);text-align:right;white-space:nowrap}
+.param-grid select{width:100%}
+.link-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid var(--s800);font-size:10px;color:var(--s400)}
+.link-row b{color:var(--s200)}
+
+/* footer */
+footer{border-top:1px solid var(--s900);background:rgba(2,6,23,.9);color:var(--s500);font-size:11px;padding:10px 20px}
+.footer-inner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+</style>
+<style id="uk55x-css">
+
+.ukx-fab{position:fixed;right:18px;bottom:18px;z-index:9998;display:flex;align-items:center;gap:7px;padding:9px 13px;border-radius:999px;border:1px solid #0e7490;background:#0f172a;color:#67e8f9;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.ukx-fab:hover{background:#164e63;color:#a5f3fc}
+.ukx-fab svg{width:15px;height:15px;flex:none}
+.ukx-panel{position:fixed;top:0;right:0;bottom:0;width:440px;max-width:92vw;z-index:9999;background:#0b1220;border-left:1px solid #0e7490;box-shadow:-18px 0 48px rgba(0,0,0,.55);transform:translateX(103%);transition:transform .22s ease;display:flex;flex-direction:column;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;font-size:12px}
+.ukx-panel.on{transform:translateX(0)}
+.ukx-head{padding:13px 16px;border-bottom:1px solid #1e293b;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;background:#0f172a}
+.ukx-head h2{margin:0;font-size:14px;color:#67e8f9;font-weight:700}
+.ukx-head p{margin:5px 0 0;font-size:11px;color:#94a3b8;line-height:1.5;word-break:break-word}
+.ukx-close{flex:none;background:#1e293b;border:1px solid #334155;color:#cbd5e1;border-radius:7px;width:26px;height:26px;line-height:1;cursor:pointer;font-size:15px}
+.ukx-close:hover{background:#334155;color:#fff}
+.ukx-body{flex:1;overflow-y:auto;padding:13px 16px 30px;scrollbar-color:#334155 #0b1220}
+.ukx-hero{background:linear-gradient(135deg,#082f49,#0f172a);border:1px solid #155e75;border-radius:10px;padding:11px 12px;margin-bottom:4px}
+.ukx-hero b{color:#a5f3fc;font-size:12.5px}
+.ukx-hero span{display:block;color:#94a3b8;font-size:11px;margin-top:5px;line-height:1.55}
+.ukx-sec{margin:12px 0 0;border:1px solid #1e293b;border-radius:10px;background:#0f172a;padding:10px 12px}
+.ukx-sec h3{margin:0 0 8px;font-size:11.5px;letter-spacing:.03em;color:#22d3ee;font-weight:700;border-bottom:1px solid #1e293b;padding-bottom:6px}
+.ukx-list{list-style:none;margin:0;padding:0}
+.ukx-list li{font-size:11.5px;line-height:1.65;color:#cbd5e1;padding:4px 0 4px 13px;position:relative;border-bottom:1px dashed #1e293b}
+.ukx-list li:last-child{border-bottom:0}
+.ukx-list li:before{content:"";position:absolute;left:1px;top:11px;width:4px;height:4px;border-radius:50%;background:#0e7490}
+.ukx-list li.ukx-kv{display:grid;grid-template-columns:104px 1fr;gap:8px;padding-left:2px}
+.ukx-list li.ukx-kv:before{display:none}
+.ukx-k{color:#94a3b8;font-size:11px}
+.ukx-v{color:#e2e8f0;font-size:11.5px;word-break:break-word}
+.ukx-list code,.ukx-tbl code{color:#fbbf24;background:#1e293b;padding:1px 4px;border-radius:3px;font-family:"JetBrains Mono",Consolas,monospace;font-size:10.5px}
+.ukx-tbl{width:100%;border-collapse:collapse;font-size:10.5px;margin-top:2px}
+.ukx-tbl th,.ukx-tbl td{border:1px solid #1e293b;padding:5px 6px;text-align:left;vertical-align:top;line-height:1.5}
+.ukx-tbl th{background:#1e293b;color:#67e8f9;font-weight:600;white-space:nowrap}
+.ukx-tbl td{color:#cbd5e1}
+.ukx-ok{color:#34d399;font-weight:700}
+.ukx-bad{color:#fb7185;font-weight:700}
+.ukx-foot{margin-top:14px;padding:10px 11px;border:1px dashed #334155;border-radius:9px;color:#64748b;font-size:10.5px;line-height:1.65}
+.ukx-banner{margin:0;padding:10px 16px;background:#451a03;border-bottom:1px solid #b45309;color:#fde68a;font:12px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;position:relative;z-index:9997}
+.ukx-banner b{color:#fbbf24}
+.ukx-banner code{color:#fcd34d;background:#78350f;padding:1px 4px;border-radius:3px}
+@media(max-width:520px){.ukx-panel{width:100vw;max-width:100vw}.ukx-fab{right:12px;bottom:12px}}
+
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div class="container header-inner">
+    <div class="brand">
+      <div class="logo">S</div>
+      <div class="brand-text">
+        <div class="brand-line">
+          <h1>SSD1306 OLED · UK557-WST2I2C</h1>
+          <span class="badge-mini">I2C</span>
+          <span class="badge-mini">v2026-11-26f</span>
+        </div>
+        <p class="subtitle">128×64 / 128×32 · GDDRAM 本地镜像 · 32 B 分块刷新 · 硬件滚动演示</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="uid-badge" id="uidBadge" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span id="uidText">—</span></span>
+      <span class="warn-badge" id="warnBadge" style="display:none">未识别</span>
+      <span class="baud">Baud 115200</span>
+      <span class="conn-badge" id="connBadge"><i class="led" id="ledLink"></i><span id="connText">Disconnected</span></span>
+      <button class="btn" id="btnDisconnect" disabled>断开</button>
+      <button class="btn primary" id="btnConnect">连接</button>
+    </div>
+  </div>
+</header>
+
+<main class="container main">
+  <div class="toolbox">
+    <div class="toolbox-left">
+      <div class="toolbox-head">
+        <div class="toolbox-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></div>
+        <h2>SSD1306 OLED 显示工具箱</h2>
+        <span class="tag-mini">GDDRAM 镜像</span><span class="tag-mini">32B 分块</span><span class="tag-mini">硬件滚动</span><span class="tag-mini">双尺寸</span>
+      </div>
+      <p>适配器: <span class="cy">UK557-WST2I2C</span> (Web Serial CLI) · I2C 0x3C / 0x3D · 128×64 / 128×32 · 单行 256 B / 64 token · 32 B 分块刷新</p>
+    </div>
+    <div class="toolbox-right">
+      <label class="freq-label">时钟频率:
+        <select id="selFreq" disabled>
+          <option value="10000">10 kHz</option>
+          <option value="50000">50 kHz</option>
+          <option value="100000" selected>100 kHz</option>
+          <option value="400000">400 kHz</option>
+          <option value="1000000">1 MHz</option>
+        </select>
+      </label>
+      <button class="btn primary" id="btnScan" disabled>扫描总线</button>
+    </div>
+  </div>
+  <div class="statusbar">
+    <div class="status-fields">
+      <span class="status-field">Board: <b id="cBoard">—</b></span>
+      <span class="status-field">FW: <b id="cFw">—</b></span>
+      <span class="status-field">UID: <b id="cUid">—</b></span>
+      <span class="status-field">Reset: <b id="cReset">—</b></span>
+      <span class="status-field">Bus: <b id="cBus">—</b></span>
+      <span class="status-field">Uptime: <b id="cUptime">—</b></span>
+    </div>
+    <div class="status-actions">
+      <span class="chip">状态 <b id="cState">未连接</b></span>
+      <span class="chip">地址 <b id="cAddr">0x3C</b></span>
+      <span class="chip">面板 <b id="cSize">128×64</b></span>
+      <button class="mini" id="btnPing" disabled>探测地址</button>
+      <button class="mini" id="btnAutoAddr" disabled>自动探测</button>
+      <button class="mini" id="btnIdent" disabled>刷新</button>
+      <button class="mini" id="btnAutoRefresh" disabled>自动刷新</button>
+    </div>
+  </div>
+  <div class="status-hint" id="statusHint">未连接适配器 —— 点击右上角「连接」选择 UK557 串口（Web Serial）；切勿设为 1200 bps（会触发 DUF）</div>
+
+  <div class="workgrid">
+    <section class="panel">
+      <div class="panel-head">
+        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+        <span class="panel-title">SSD1306 显示监视器 / 交互编辑</span>
+        <span class="panel-hint">GDDRAM 本地镜像 · 点击画布改像素</span>
+        <div class="spacer"></div>
+        <div class="tabs">
+          <button class="tab on" data-tab="live">实时预览</button>
+          <button class="tab" data-tab="params">参数与命令</button>
+          <button class="tab" data-tab="check">验证清单</button>
+        </div>
+      </div>
+
+      <div class="tabpane active" id="tab-live">
+        <div class="grid12">
+          <div class="span7">
+            <div class="field">
+              <div class="field-title">帧缓冲预览 <small id="mRes">128×64</small></div>
+              <div class="screen-frame"><canvas id="screen" width="128" height="64"></canvas></div>
+              <div class="metrics">
+                <div class="metric"><div class="lbl">显存</div><div id="mBytes">1024 B = 8 页 × 128 B</div></div>
+                <div class="metric"><div class="lbl">已写入</div><div class="v" id="mSent">0 B</div><div class="meter"><i id="prog"></i></div></div>
+              </div>
+            </div>
+            <div class="field" style="margin-top:12px">
+              <div class="field-title">图案 / 文字生成 <small>先绘制 → 再发送到 OLED</small></div>
+              <div class="row">
+                <button class="mini" id="patChecker" disabled>棋盘格</button>
+                <button class="mini" id="patGrid" disabled>网格线</button>
+                <button class="mini" id="patGradient" disabled>渐变</button>
+                <button class="mini" id="patBorder" disabled>边框十字</button>
+                <button class="mini" id="patInvertFb" disabled>帧缓冲反色</button>
+              </div>
+              <div class="row">
+                <label>文字</label><input id="txtMsg" type="text" value="UK557 SSD1306 OK" style="flex:1"/><button class="mini" id="patText" disabled>绘制</button>
+              </div>
+              <div class="row">
+                <label>对比度</label><input id="rngContrast" type="range" min="0" max="255" value="207" style="flex:1"/><span class="badge-mini" id="lblContrast">0xCF</span><button class="mini" id="btnContrast" disabled>下发 0x81</button>
+              </div>
+              <div class="note">SSD1306 不支持 GDDRAM 回读；画布只是本地镜像。所有图案先写本地帧缓冲，再按 32 B 分块下发。</div>
+            </div>
+          </div>
+
+          <div class="span5">
+            <div class="field">
+              <div class="field-title">面板参数 <small>切换后请重新初始化</small></div>
+              <div class="param-grid">
+                <label for="selSize">尺寸</label><select id="selSize"><option value="64" selected>128 × 64</option><option value="32">128 × 32</option></select>
+                <label for="selAddr">地址</label><select id="selAddr"><option value="60" selected>0x3C</option><option value="61">0x3D</option></select>
+                <label for="selVcc">VCC</label><select id="selVcc"><option value="pump" selected>电荷泵</option><option value="ext">外部 VCC</option></select>
+                <label for="selMode">寻址</label><select id="selMode"><option value="h" selected>水平</option><option value="p">页寻址</option></select>
+              </div>
+              <div class="link-row">
+                <span><i class="led" id="ledTextLed"></i>链路 <b id="ledText">离线</b></span>
+                <span><span class="kbd">0x00 命令</span> <span class="kbd">0x40 数据</span></span>
+              </div>
+            </div>
+            <div class="field" style="margin-top:12px">
+              <div class="field-title">显示控制 <small>命令字节流</small></div>
+              <div class="btn-grid">
+                <button class="mini" id="btnInit" disabled>① 初始化</button>
+                <button class="mini" id="btnClear" disabled>② 清屏</button>
+                <button class="mini primary" id="btnFlush" disabled>③ 发送到 OLED</button>
+                <button class="mini" id="btnInitFlush" disabled>一键演示</button>
+                <button class="mini" id="btnDemo" disabled>▶ 循环演示</button>
+                <button class="mini" id="btnDemoStop" disabled>■ 停止演示</button>
+                <button class="mini" id="btnFull" disabled>A5 全亮</button>
+                <button class="mini" id="btnResume" disabled>A4 正常</button>
+                <button class="mini" id="btnOff" disabled>AE 关显示</button>
+                <button class="mini" id="btnOn" disabled>AF 开显示</button>
+                <button class="mini" id="btnInvert" disabled>A7 反显</button>
+                <button class="mini" id="btnNormal" disabled>A6 正显</button>
+              </div>
+              <div class="field-title" style="margin-top:10px">硬件滚动 <small>0x26 / 0x27 / 0x2E</small></div>
+              <div class="row">
+                <button class="mini" id="btnScrollR" disabled>右移 0x26</button>
+                <button class="mini" id="btnScrollL" disabled>左移 0x27</button>
+                <button class="mini" id="btnScrollStop" disabled>停止 0x2E</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabpane" id="tab-params">
+        <table>
+          <thead><tr><th>参数</th><th>128×64</th><th>128×32</th></tr></thead>
+          <tbody>
+            <tr><td>MUX（A8）</td><td><code>0x3F</code></td><td><code>0x1F</code></td></tr>
+            <tr><td>COM 引脚（DA）</td><td><code>0x12</code></td><td><code>0x02</code></td></tr>
+            <tr><td>对比度（81）</td><td><code>0xCF</code></td><td><code>0x8F</code></td></tr>
+            <tr><td>页数 / 显存</td><td>8 页 / 1024 B</td><td>4 页 / 512 B</td></tr>
+            <tr><td>页窗口（22）</td><td><code>0x00 0x07</code></td><td><code>0x00 0x03</code></td></tr>
+            <tr><td>从机地址</td><td colspan="2"><code>0x3C</code> / <code>0x3D</code>（SA0）</td></tr>
+          </tbody>
+        </table>
+        <div class="field-title" style="margin-top:14px">初始化字节流（含控制字 0x00）</div>
+        <pre id="initPreview">选择尺寸后显示。</pre>
+        <div class="field-title">最近写事务</div>
+        <pre id="cmdPreview">尚未生成命令。</pre>
+        <div class="note warn">UK557 单行 256 B / 64 token；成功回显必须含 <code>Result: SUCCESS</code>；整屏刷新按 32 B 分包。</div>
+        <div class="note">资料依据：资料库 / SSD1306_技术资料 / SSD1306_资料整理.md（数据手册、Adafruit 开源库、应用笔记、UK557 固件约束）。</div>
+      </div>
+
+      <div class="tabpane" id="tab-check">
+        <div class="checklist">
+          <label><input type="checkbox" id="ck1"/> ping 或自动探测命中 0x3C / 0x3D</label>
+          <label><input type="checkbox" id="ck2"/> 初始化命令全部返回 Result: SUCCESS</label>
+          <label><input type="checkbox" id="ck3"/> A5 全亮 / A4 正常，肉眼可区分</label>
+          <label><input type="checkbox" id="ck4"/> A7 反显 / A6 正显，肉眼可区分</label>
+          <label><input type="checkbox" id="ck5"/> 128×32 使用 DA 02 + A8 1F，画面无错位</label>
+          <label><input type="checkbox" id="ck6"/> 水平寻址整屏刷新：棋盘 / 渐变无横向断层</label>
+          <label><input type="checkbox" id="ck7"/> 页寻址刷新：每页 128 B 分 4 笔，无页间错位</label>
+          <label><input type="checkbox" id="ck8"/> 100 kHz 与 400 kHz 刷新结果一致</label>
+        </div>
+        <div class="note">清单仅作人工记录；右侧 CLI 与底部 Live Bus Log 的 RX 行是判定依据。</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        <span class="panel-title">交互式 CLI 终端</span>
+        <span class="kbd">Ctrl+A C</span><span class="kbd">Ctrl+A V</span><span class="kbd">↑/↓ 历史</span>
+        <div class="spacer"></div>
+        <span class="panel-hint" id="logCount">0 条</span>
+        <button class="mini" id="btnClearLog">清空</button>
+      </div>
+      <div class="term-banner">UK557-WST2I2C · I2C&gt; 交互终端（115200 8N1）<br/>help 查看指令 · [0x3C 0x00 0xA5] 写帧 · ↑/↓ 历史</div>
+      <div class="terminal" id="log"></div>
+      <div class="cli-input"><span class="prompt">I2C&gt;</span><input id="cliInput" type="text" placeholder="输入命令，如 status / [0x3C 0x00 0xA5]（↑/↓ 历史）"/><button class="mini" id="btnCli" disabled>发送</button></div>
+      <div class="quick">
+        <button class="mini" data-cmd="status">status</button><button class="mini" data-cmd="scan">scan</button>
+        <button class="mini" data-cmd="ping 0x3C">ping 0x3C</button><button class="mini" data-cmd="ping 0x3D">ping 0x3D</button>
+        <button class="mini" data-cmd="config freq 100000">100 kHz</button><button class="mini" data-cmd="config freq 400000">400 kHz</button>
+        <button class="mini" data-cmd="[0x3C 0x00 0xA5]">A5 全亮</button><button class="mini" data-cmd="[0x3C 0x00 0xA4]">A4 正常</button>
+        <button class="mini" data-cmd="[0x3C 0x00 0x2E]">停止滚动</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid12 lower">
+    <div class="panel span6">
+      <div class="panel-head"><svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 2"/></svg><span class="panel-title">协议速查 · 控制字 / 寻址 / 固件上限</span></div>
+      <table><tbody>
+        <tr><th>控制字</th><td><code>0x00</code> 命令 / <code>0x40</code> 数据</td></tr>
+        <tr><th>水平窗口</th><td><code>0x21 col0 col1</code> + <code>0x22 page0 page1</code></td></tr>
+        <tr><th>页寻址</th><td><code>0xB0|p</code> <code>0x00|lo</code> <code>0x10|hi</code></td></tr>
+        <tr><th>硬件滚动</th><td><code>26/27 00 起始页 00 结束页 00 FF 2F</code>；停止 <code>2E</code></td></tr>
+        <tr><th>固件上限</th><td>单行 256 B · 64 token · 单事务 256 B，刷新按 32 B 分包</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel span6">
+      <div class="panel-head"><svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span class="panel-title">接线与资料依据</span></div>
+      <table><tbody>
+        <tr><th>引脚</th><td>VCC 3.3V / GND / SCL / SDA；SA0 决定 0x3C 或 0x3D</td></tr>
+        <tr><th>显示</th><td>128×64 与 128×32 共用控制器，初始化仅 MUX / DA / 对比度不同</td></tr>
+        <tr><th>资料</th><td>SSD1306 数据手册 Rev 1.7 · Adafruit SSD1306 库 · UK557 固件约束</td></tr>
+        <tr><th>版本</th><td><code>v2026-11-26f</code> · 布局与 AHT / PCF8591 专题页对齐</td></tr>
+      </tbody></table>
+      <div class="note">推荐流程：连接 → 自动探测 → 初始化 → 生成图案 → 发送到 OLED；底部 Live Bus Log 可复制完整回显。</div>
+    </div>
+  </div>
+</main>
+
+<div class="logbar" id="logbar">
+  <div class="container">
+    <div class="logbar-head">
+      <div class="logbar-title" id="traceToggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        <b>CLI 通信日志 (Live Bus Log)</b><span class="badge-mini gray" id="traceCount">0 条</span>
+      </div>
+      <div class="logbar-actions">
+        <button class="mini" id="btnTraceCopy">复制</button>
+        <button class="mini" id="btnTraceClear">清空</button>
+        <button class="mini" id="btnTraceToggle">展开 / 收起</button>
+      </div>
+    </div>
+    <div class="logbox" id="traceLog"><div class="log-empty">暂无通信数据：连接适配器后，扫描 / 初始化 / 刷新的每一条 CLI 命令与回显都会实时记录</div></div>
+  </div>
+</div>
+
+<footer>
+  <div class="container footer-inner">
+    <span>UK557-WST2I2C 单协议 USB 桥 · 固件 v2.0.0 · VID 16C0 / PID 27DD</span>
+    <span>Chrome / Edge 89+ · Web Serial API</span>
+  </div>
+</footer>
+
+<script>
+
+"use strict";
+/* ---------- 常量与工具 ---------- */
+const HEX = b => (b & 255).toString(16).toUpperCase().padStart(2, "0");
+const BAUD = 115200;
+const CHUNK = 32;
+const ANSI = /\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[@-Z\\-_]/g;
+const strip = s => s.replace(ANSI, "").replace(/\r/g, "");
+const now = () => new Date().toLocaleTimeString("zh-CN", { hour12: false }) + "." + String(new Date().getMilliseconds()).padStart(3, "0");
+
+/* 5x7 ASCII 字库（0x20–0x7E，Adafruit GFX glcdfont 风格） */
+const FONT5X7 = (
+  "0000000000" + "00005F0000" + "0007000700" + "147F147F14" + "242A7F2A12" +
+  "2313086462" + "3649552250" + "0005030000" + "001C224100" + "0041221C00" +
+  "14083E0814" + "08083E0808" + "0050300000" + "0808080808" + "0060600000" + "2010080402" +
+  "3E5149453E" + "00427F4000" + "4261514946" + "2141454B31" + "1814127F10" + "2745454539" +
+  "3C4A494930" + "0171090503" + "3649494936" + "064949291E" + "0036363600" + "0056363600" +
+  "0814224100" + "1414141414" + "0041221408" + "0201510906" + "324979413E" + "7E1111117E" +
+  "7F49494936" + "3E41414122" + "7F4141221C" + "7F49494941" + "7F09090901" + "3E4149497A" +
+  "7F0808087F" + "00417F4100" + "2040413F01" + "7F08142241" + "7F40404040" + "7F020C027F" +
+  "7F0408107F" + "3E4141413E" + "7F09090906" + "3E4151215E" + "7F09192946" + "4649494931" +
+  "01017F0101" + "3F4040403F" + "1F2040201F" + "3F4038403F" + "6314081463" + "0708700807" +
+  "6151494543" + "007F414100" + "0204081020" + "0041417F00" + "0402010204" + "4040404040" +
+  "0001020400" + "2054545478" + "7F48444438" + "3844444420" + "384444487F" + "3854545418" +
+  "087E090102" + "0C5252523E" + "7F08040478" + "00447D4000" + "2040443D00" + "7F10284400" +
+  "00417F4000" + "7C04180478" + "7C08040478" + "3844444438" + "7C14141408" + "081414187C" +
+  "7C08040408" + "4854545420" + "043F444020" + "3C4040207C" + "1C2040201C" + "3C4030403C" +
+  "4428102844" + "0C5050503C" + "4464544C44" + "0008364100" + "00007F0000" + "0041360800" +
+  "08082A1C08"
+).match(/.{10}/g).map(s => [...s.match(/../g)].map(h => parseInt(h, 16)));
+
+/* ---------- 串口 CLI（沿用 uk557 / AHT / PCF8591 页面的交互模型） ---------- */
+class UK557 {
+  constructor() {
+    this.port = null; this.writer = null; this.reader = null;
+    this.raw = ""; this.pendingLines = []; this.cmdResolve = null; this.cmdTimer = 0;
+    this.cmdChain = Promise.resolve(); this.discardUntilPrompt = false;
+    this.echoSigs = []; this.cmdNeedOutput = false; this.cmdSentAt = 0;
+    this.connected = false; this.verified = false; this.identity = null;
+    this.onLog = () => {}; this.onChange = () => {};
+  }
+  log(tag, text) { this.onLog(tag, text); }
+  isEchoFragment(line) {
+    for (const sig of this.echoSigs) {
+      if (!sig) continue;
+      if (sig.includes(line) || (line.startsWith(sig.split(" ")[0] + " ") && sig.includes(line.slice(sig.split(" ")[0].length + 1)))) return true;
+    }
+    return /^(I2C>|eeprom>)\s*$/.test(line);
+  }
+  async connect() {
+    if (!("serial" in navigator)) { this.log("ERR", "当前浏览器不支持 Web Serial API（需 Chrome/Edge 89+，https 或 localhost）"); return false; }
+    if (this.connected) return true;
+    try {
+      const port = await navigator.serial.requestPort();
+      await port.open({ baudRate: BAUD });
+      this.port = port; this.writer = port.writable.getWriter();
+      this.raw = ""; this.pendingLines = []; this.discardUntilPrompt = false;
+      this.readLoop(); this.connected = true; this.onChange();
+      this.log("INFO", `串口已打开 @ ${BAUD} 8N1`);
+      await this.waitPrompt(2500);
+      await this.identify();
+      return true;
+    } catch (e) {
+      this.log("ERR", "串口打开失败：" + (e?.message || e));
+      await this.cleanup(); return false;
+    }
+  }
+  async cleanup() {
+    try {
+      if (this.reader) { try { await this.reader.cancel(); } catch {} try { this.reader.releaseLock(); } catch {} this.reader = null; }
+      if (this.writer) { try { this.writer.releaseLock(); } catch {} this.writer = null; }
+      if (this.port) { try { await this.port.close(); } catch {} this.port = null; }
+    } catch {}
+    this.connected = false; this.verified = false; this.identity = null;
+    this.raw = ""; this.pendingLines = []; this.discardUntilPrompt = false;
+    if (this.cmdTimer) { clearTimeout(this.cmdTimer); this.cmdTimer = 0; }
+    if (this.cmdResolve) { const r = this.cmdResolve; this.cmdResolve = null; r([]); }
+    this.onChange();
+  }
+  async disconnect() { await this.cleanup(); this.log("INFO", "串口已断开"); }
+  async readLoop() {
+    try {
+      while (this.port?.readable) {
+        this.reader = this.port.readable.getReader();
+        try {
+          for (;;) {
+            const { value, done } = await this.reader.read();
+            if (done) break;
+            if (value) this.feed(value);
+          }
+        } finally { try { this.reader.releaseLock(); } catch {} this.reader = null; }
+      }
+    } catch (e) { if (this.connected) this.log("ERR", "读取串口异常：" + (e?.message || e)); }
+    if (this.connected) { this.log("ERR", "串口读取结束（设备拔出或链路断开）"); await this.cleanup(); }
+  }
+  feed(buf) {
+    this.raw += new TextDecoder().decode(buf);
+    let i;
+    while ((i = this.raw.search(/\r\n|\r|\n/)) >= 0) {
+      let line = strip(this.raw.slice(0, i)).trim();
+      const two = this.raw[i] === "\r" && this.raw[i + 1] === "\n";
+      this.raw = this.raw.slice(i + (two ? 2 : 1));
+      if (!line) continue;
+      if (this.discardUntilPrompt) { this.log("RX", line); continue; }
+      if (this.isEchoFragment(line)) continue;
+      this.pendingLines.push(line); this.log("RX", line);
+    }
+    if (this.atPrompt()) {
+      if (this.discardUntilPrompt) { this.discardUntilPrompt = false; this.raw = ""; this.pendingLines = []; return; }
+      if (this.cmdResolve && this.pendingLines.length === 0 && this.raw.length < 40 && Date.now() - this.cmdSentAt < 40) { this.raw = ""; return; }
+      if (this.cmdResolve && this.cmdNeedOutput && !this.pendingLines.some(l => /I2C WRITE ->/i.test(l))) { this.raw = ""; return; }
+      const rest = strip(this.raw).trim();
+      if (rest && !this.isEchoFragment(rest)) { this.pendingLines.push(rest); this.log("RX", rest); }
+      this.raw = "";
+      this.settle();
+    }
+  }
+  atPrompt() { return /(?:I2C>|eeprom>)\s*$/.test(strip(this.raw)); }
+  settle() {
+    if (!this.cmdResolve) return;
+    const resolve = this.cmdResolve, lines = this.pendingLines;
+    this.pendingLines = []; this.cmdResolve = null;
+    if (this.cmdTimer) { clearTimeout(this.cmdTimer); this.cmdTimer = 0; }
+    resolve(lines);
+  }
+  waitPrompt(ms) {
+    return new Promise(resolve => {
+      const t = setInterval(() => { if (this.atPrompt()) { this.raw = ""; clearInterval(t); resolve(); } }, 50);
+      setTimeout(() => { clearInterval(t); resolve(); }, ms);
+    });
+  }
+  cmd(text, timeout = 4000) {
+    if (!this.connected || !this.writer) return Promise.reject(new Error("串口未连接"));
+    if (!text.trim()) return Promise.reject(new Error("不允许发送空行（空行 = 重复上一条命令）"));
+    const run = async () => {
+      if (!this.connected || !this.writer) throw new Error("串口未连接");
+      if (this.discardUntilPrompt) {
+        const end = Date.now() + 600;
+        while (this.discardUntilPrompt && Date.now() < end) await new Promise(r => setTimeout(r, 20));
+        this.discardUntilPrompt = false; this.raw = "";
+      }
+      this.pendingLines = [];
+      this.echoSigs = ["I2C> " + text, "eeprom> " + text];
+      this.cmdNeedOutput = /^\s*\[/.test(text);
+      const p = new Promise(resolve => {
+        this.cmdResolve = resolve;
+        this.cmdTimer = setTimeout(() => {
+          this.log("ERR", `命令超时（${timeout}ms）：${text}`);
+          this.discardUntilPrompt = true;
+          const r = this.cmdResolve, lines = this.pendingLines;
+          this.pendingLines = []; this.cmdResolve = null;
+          if (r) r(lines);
+        }, timeout);
+      });
+      this.log("TX", text);
+      this.cmdSentAt = Date.now();
+      await this.writer.write(new TextEncoder().encode(text + "\n"));
+      return await p;
+    };
+    const r = this.cmdChain.then(run, run);
+    this.cmdChain = r.then(() => {}, () => {});
+    return r;
+  }
+  async identify() {
+    const lines = await this.cmd("status", 3000);
+    const get = k => lines.find(l => l.startsWith(k))?.slice(k.length).trim() || "";
+    const board = get("Board:");
+    this.identity = { board, fw: get("FW:"), serial: get("Serial:"), reset: get("Reset:"), uptime: get("Uptime:"), bus: get("Bus:") };
+    this.verified = /UK557/i.test(board);
+    this.onChange();
+    return this.verified;
+  }
+  async ping(addr, timeout = 1500) {
+    const lines = await this.cmd(`ping 0x${HEX(addr)}`, timeout);
+    return lines.some(l => /PING/i.test(l) && /\bACK\b/.test(l));
+  }
+  async scan() {
+    const lines = await this.cmd("scan", 16000);
+    return [...new Set(lines.map(l => l.match(/Found device at 0x([0-9A-Fa-f]{2})/)?.[1]).filter(Boolean).map(h => parseInt(h, 16)))];
+  }
+  async setFreq(hz) {
+    const lines = await this.cmd(`config freq ${hz}`, 2500);
+    if (!lines.some(l => /I2C frequency set to/i.test(l))) throw new Error("频率设置未确认：" + (lines.at(-1) || "无回显"));
+    return hz;
+  }
+  async writeFrame(bytes) {
+    const text = `[0x${HEX(state.addr)} ${bytes.map(b => "0x" + HEX(b)).join(" ")}]`;
+    preview(text);
+    const lines = await this.cmd(text, 5000);
+    if (!lines.some(l => /Result:\s*SUCCESS/i.test(l))) throw new Error("写事务未确认：" + (lines.at(-1) || "无回显"));
+    return lines;
+  }
+  async command(list) { return this.writeFrame([0x00, ...list]); }
+  async data(bytes) { return this.writeFrame([0x40, ...bytes]); }
+}
+
+/* ---------- 页面状态与帧缓冲 ---------- */
+const state = { h: 64, w: 128, addr: 0x3C, vcc: "pump", mode: "h" };
+let fb = new Uint8Array(128 * 64 / 8);
+let sentBytes = 0;
+let demoTimer = 0, demoBusy = false, demoStep = 0;
+const cli = new UK557();
+const $ = id => document.getElementById(id);
+const canvas = $("screen"), ctx = canvas.getContext("2d");
+
+function log(tag, text) {
+  const box = $("log"), el = document.createElement("div");
+  el.className = "entry " + tag;
+  el.innerHTML = `<span class="t">${now()}</span><span class="tag ${tag}">${tag}</span><span class="msg">${escapeHtml(text)}</span>`;
+  box.appendChild(el);
+  while (box.childElementCount > 400) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+  $("logCount").textContent = box.childElementCount + " 条";
+  const tb = $("traceLog");
+  if (tb.querySelector(".log-empty")) tb.innerHTML = "";
+  const te = document.createElement("div");
+  te.className = "entry " + tag;
+  te.innerHTML = `<span class="t">${now()}</span><span class="tag ${tag}">${tag}</span><span class="msg">${escapeHtml(text)}</span>`;
+  tb.appendChild(te);
+  while (tb.childElementCount > 240) tb.removeChild(tb.firstChild);
+  tb.scrollTop = tb.scrollHeight;
+  $("traceCount").textContent = tb.childElementCount + " 条";
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+function preview(text) { $("cmdPreview").textContent = text; }
+cli.onLog = log;
+cli.onChange = refreshStatus;
+
+function refreshStatus() {
+  $("btnConnect").disabled = cli.connected;
+  $("btnDisconnect").disabled = !cli.connected;
+  ["btnScan", "btnPing", "btnAutoAddr", "btnAutoRefresh", "btnIdent", "selFreq", "btnCli", "btnInit", "btnClear", "btnFull", "btnResume", "btnOff", "btnOn", "btnInvert", "btnNormal", "btnContrast", "btnScrollR", "btnScrollL", "btnScrollStop", "btnDemo", "patChecker", "patGrid", "patGradient", "patBorder", "patInvertFb", "patText", "btnFlush", "btnInitFlush"].forEach(id => $(id).disabled = !cli.connected);
+  $("btnDemoStop").disabled = !demoTimer;
+  const idn = cli.identity || {}, serial = idn.serial || "";
+  $("uidText").textContent = serial;
+  $("uidBadge").style.display = (cli.verified && serial) ? "inline-flex" : "none";
+  $("warnBadge").style.display = (cli.connected && !cli.verified) ? "inline-flex" : "none";
+  $("statusHint").textContent = cli.connected
+    ? (cli.verified ? "已校验 UK557 · 可开始初始化 / 生成图案 / 发送到 OLED" : "已连接，等待身份校验…")
+    : "未连接适配器 —— 点击右上角「连接」选择 UK557 串口（Web Serial）；切勿设为 1200 bps（会触发 DUF）";
+  $("connText").textContent = cli.connected ? "Connected" : "Disconnected";
+  $("connBadge").classList.toggle("on", cli.connected);
+  $("cState").textContent = cli.connected ? (cli.verified ? "已校验 UK557" : "已连接，身份未匹配") : "未连接";
+  $("cState").parentElement.className = "chip " + (cli.connected ? (cli.verified ? "ok" : "bad") : "");
+  $("cBoard").textContent = idn.board || "—";
+  $("cFw").textContent = idn.fw || "—";
+  $("cUid").textContent = serial || "—";
+  $("cReset").textContent = idn.reset || "—";
+  $("cUptime").textContent = idn.uptime || "—";
+  $("cBus").textContent = idn.bus || "—";
+  $("cAddr").textContent = "0x" + HEX(state.addr);
+  $("cSize").textContent = `${state.w}×${state.h}`;
+  $("ledLink").classList.toggle("on", cli.connected);
+  $("ledText").textContent = cli.connected ? "在线" : "离线";
+}
+
+function initSeq() {
+  const mux = state.h === 32 ? 0x1F : 0x3F;
+  const com = state.h === 32 ? 0x02 : 0x12;
+  const contrast = state.h === 32 ? 0x8F : (state.vcc === "ext" ? 0x9F : 0xCF);
+  const pump = state.vcc === "ext" ? 0x10 : 0x14;
+  const pre = state.vcc === "ext" ? 0x22 : 0xF1;
+  return [0xAE, 0xD5, 0x80, 0xA8, mux, 0xD3, 0x00, 0x40, 0x8D, pump, 0x20, 0x00,
+    0xA1, 0xC8, 0xDA, com, 0x81, contrast, 0xD9, pre, 0xDB, 0x40, 0xA4, 0xA6, 0x2E, 0xAF];
+}
+function updateInitPreview() {
+  const s = initSeq();
+  $("initPreview").textContent = `[0x${HEX(state.addr)} 0x00 ${s.map(b => HEX(b)).join(" ")}]\n\n` +
+    `说明：AE→D5 80→A8 ${HEX(s[4])}→…→DA ${HEX(s[15])}→81 ${HEX(s[17])}→…→AF\n` +
+    `128×${state.h} 共 ${s.length} 个命令字节；末尾 120 ms 电荷泵稳定等待。`;
+}
+
+function realloc() {
+  fb = new Uint8Array(state.w * state.h / 8);
+  canvas.height = state.h;
+  sentBytes = 0;
+  $("mRes").textContent = `${state.w}×${state.h}`;
+  $("mBytes").textContent = `${fb.length} B = ${state.h / 8} 页 × 128 B`;
+  $("mSent").textContent = "0 B";
+  $("prog").style.width = "0%";
+  drawCanvas();
+  updateInitPreview();
+  refreshStatus();
+}
+function drawCanvas() {
+  const img = ctx.createImageData(state.w, state.h);
+  for (let i = 0; i < fb.length; i++) {
+    const col = i % state.w, page = (i / state.w) | 0;
+    for (let bit = 0; bit < 8; bit++) {
+      const y = page * 8 + bit;
+      if (y >= state.h) continue;
+      const on = (fb[i] >> bit) & 1;
+      const p = (y * state.w + col) * 4;
+      img.data[p] = on ? 125 : 2; img.data[p + 1] = on ? 211 : 6; img.data[p + 2] = on ? 252 : 23; img.data[p + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+function setPixel(x, y, on = true) {
+  if (x < 0 || x >= state.w || y < 0 || y >= state.h) return;
+  const i = (y >> 3) * state.w + x, mask = 1 << (y & 7);
+  if (on) fb[i] |= mask; else fb[i] &= ~mask;
+}
+function fill(b) { fb.fill(b); drawCanvas(); }
+function drawText(x, y, str) {
+  let cx = x;
+  for (const ch of str) {
+    const code = ch.charCodeAt(0);
+    if (code < 32 || code > 126) { cx += 6; continue; }
+    const g = FONT5X7[code - 32];
+    for (let col = 0; col < 5; col++) for (let row = 0; row < 7; row++) {
+      if ((g[col] >> row) & 1) setPixel(cx + col, y + row, true);
+    }
+    cx += 6;
+  }
+  drawCanvas();
+}
+
+/* ---------- 业务动作 ---------- */
+async function guard() {
+  if (!cli.connected) { log("ERR", "请先连接 UK557"); return false; }
+  return true;
+}
+async function doInit() {
+  if (!await guard()) return;
+  log("INFO", `初始化 128×${state.h}，VCC=${state.vcc === "pump" ? "内部电荷泵" : "外部"}`);
+  await cli.command(initSeq());
+  await new Promise(r => setTimeout(r, 120));
+  if (state.mode === "p") await cli.command([0x20, 0x02]);
+  log("INFO", "初始化完成（Result: SUCCESS）");
+  $("ck2").checked = true;
+}
+async function doFlush() {
+  if (!await guard()) return;
+  const pages = state.h / 8;
+  $("prog").style.width = "0%";
+  try {
+    if (state.mode === "h") {
+      await cli.command([0x20, 0x00, 0x21, 0x00, 0x7F, 0x22, 0x00, pages - 1]);
+    }
+    let done = 0;
+    for (let p = 0; p < pages; p++) {
+      if (state.mode === "p") await cli.command([0x20, 0x02, 0xB0 | p, 0x00, 0x10]);
+      for (let off = 0; off < state.w; off += CHUNK) {
+        const chunk = fb.slice(p * state.w + off, p * state.w + off + CHUNK);
+        await cli.data([...chunk]);
+        done += chunk.length; sentBytes += chunk.length;
+        $("mSent").textContent = sentBytes + " B";
+        $("prog").style.width = (done / fb.length * 100).toFixed(1) + "%";
+      }
+    }
+    log("INFO", `整屏刷新完成：${fb.length} B / ${Math.ceil(fb.length / CHUNK)} 笔，${state.mode === "h" ? "水平" : "页"}寻址`);
+  } catch (e) { log("ERR", "刷新失败：" + e.message); }
+}
+async function runSequence() {
+  if (!await guard()) return;
+  await doInit();
+  fill(0x00); drawCanvas();
+  drawText(2, state.h === 32 ? 8 : 20, "UK557 SSD1306");
+  drawText(2, state.h === 32 ? 22 : 36, `${state.w}x${state.h} 100kHz OK`);
+  await doFlush();
+}
+async function autoDetectAddr() {
+  if (!await guard()) return;
+  for (const addr of [0x3C, 0x3D]) {
+    const ok = await cli.ping(addr);
+    log(ok ? "INFO" : "ERR", `自动探测 0x${HEX(addr)} → ${ok ? "ACK" : "NACK"}`);
+    if (ok) {
+      state.addr = addr; $("selAddr").value = String(addr);
+      updateInitPreview(); refreshStatus(); $("ck1").checked = true;
+      log("INFO", `已把从机地址切换为 0x${HEX(addr)}`);
+      return;
+    }
+  }
+  log("ERR", "0x3C / 0x3D 均未应答；请检查接线、地址选择脚 SA0 与电源");
+}
+async function doScroll(dir) {
+  if (!await guard()) return;
+  const lastPage = state.h / 8 - 1;
+  const op = dir === "r" ? 0x26 : 0x27;
+  const seq = [op, 0x00, 0x00, 0x00, lastPage, 0x00, 0xFF, 0x2F];
+  await cli.command(seq);
+  log("INFO", `硬件滚动已启动（${dir === "r" ? "右移" : "左移"}，页 0–${lastPage}）`);
+}
+async function stopScroll() {
+  if (!await guard()) return;
+  await cli.command([0x2E]);
+  log("INFO", "0x2E 已停止滚动");
+}
+function drawDemoFrame(step) {
+  fb.fill(0x00);
+  if (step === 0) {
+    drawText(2, state.h === 32 ? 8 : 22, "UK557 SSD1306");
+    drawText(2, state.h === 32 ? 22 : 38, `${state.w}x${state.h} DEMO`);
+    return "文字";
+  }
+  if (step === 1) {
+    for (let y = 0; y < state.h; y++) for (let x = 0; x < state.w; x++) setPixel(x, y, ((x >> 3) + (y >> 3)) % 2 === 0);
+    drawCanvas(); return "棋盘格";
+  }
+  if (step === 2) {
+    for (let x = 0; x < state.w; x++) { setPixel(x, 0, true); setPixel(x, state.h - 1, true); }
+    for (let y = 0; y < state.h; y++) { setPixel(0, y, true); setPixel(state.w - 1, y, true); }
+    for (let x = 0; x < state.w; x++) setPixel(x, state.h >> 1, true);
+    for (let y = 0; y < state.h; y++) setPixel(state.w >> 1, y, true);
+    drawCanvas(); return "边框 + 十字";
+  }
+  for (let x = 0; x < state.w; x++) {
+    const level = Math.floor(x / state.w * 256);
+    for (let y = 0; y < state.h; y++) setPixel(x, y, !!((level >> (7 - (y & 7))) & 1));
+  }
+  drawCanvas(); return "逐列渐变";
+}
+async function demoTick() {
+  if (!demoTimer || demoBusy) return;
+  demoBusy = true;
+  try {
+    const name = drawDemoFrame(demoStep++ % 4);
+    await doFlush();
+    log("INFO", `自动演示第 ${demoStep} 帧：${name}`);
+  } finally { demoBusy = false; }
+}
+function startDemo() {
+  if (demoTimer || !cli.connected) return;
+  demoStep = 0; demoTick();
+  demoTimer = setInterval(demoTick, 1400);
+  refreshStatus();
+  log("INFO", "自动演示已启动（每 1.4 s 一帧）");
+}
+function stopDemo() {
+  if (demoTimer) { clearInterval(demoTimer); demoTimer = 0; }
+  refreshStatus();
+  log("INFO", "自动演示已停止");
+}
+
+/* ---------- 事件绑定 ---------- */
+$("btnConnect").onclick = async () => { await cli.connect(); refreshStatus(); };
+$("btnDisconnect").onclick = async () => { stopDemo(); await cli.disconnect(); refreshStatus(); };
+$("btnIdent").onclick = async () => { if (await guard()) { await cli.identify(); log("INFO", cli.verified ? "身份校验通过：" + cli.identity.board : "身份未匹配 UK557"); } };
+$("btnPing").onclick = async () => { if (!await guard()) return; const ok = await cli.ping(state.addr); log(ok ? "INFO" : "ERR", `ping 0x${HEX(state.addr)} → ${ok ? "ACK" : "NACK"}`); if (ok) $("ck1").checked = true; };
+$("btnAutoAddr").onclick = autoDetectAddr;
+$("btnScan").onclick = async () => { if (!await guard()) return; log("INFO", "开始扫描 0x01–0x7E（约 12 s）"); const found = await cli.scan(); log("INFO", found.length ? "发现：" + found.map(a => "0x" + HEX(a)).join(" ") : "未发现器件"); if (found.includes(state.addr)) $("ck1").checked = true; };
+$("selFreq").onchange = async e => { if (!cli.connected) return; try { await cli.setFreq(+e.target.value); log("INFO", "I²C 速率已设为 " + e.target.value + " Hz"); } catch (err) { log("ERR", err.message); } };
+$("selSize").onchange = e => { stopDemo(); state.h = +e.target.value; realloc(); };
+$("selAddr").onchange = e => { state.addr = +e.target.value; updateInitPreview(); refreshStatus(); };
+$("selVcc").onchange = e => { state.vcc = e.target.value; updateInitPreview(); };
+$("selMode").onchange = e => { state.mode = e.target.value; log("INFO", "寻址模式切换为 " + (state.mode === "h" ? "水平" : "页") + "；请重新初始化并刷新"); };
+$("btnInit").onclick = doInit;
+$("btnClear").onclick = () => { fill(0x00); log("INFO", "帧缓冲已清空，点「发送到 OLED」生效"); };
+$("btnFull").onclick = async () => { if (await guard()) { await cli.command([0xA5]); log("INFO", "A5 全亮已下发"); } };
+$("btnResume").onclick = async () => { if (await guard()) { await cli.command([0xA4]); log("INFO", "A4 恢复正常显示已下发"); } };
+$("btnOff").onclick = async () => { if (await guard()) { await cli.command([0xAE]); log("INFO", "AE 关闭显示已下发"); } };
+$("btnOn").onclick = async () => { if (await guard()) { await cli.command([0xAF]); log("INFO", "AF 打开显示已下发"); } };
+$("btnInvert").onclick = async () => { if (await guard()) { await cli.command([0xA7]); log("INFO", "A7 反显已下发"); } };
+$("btnNormal").onclick = async () => { if (await guard()) { await cli.command([0xA6]); log("INFO", "A6 正显已下发"); } };
+$("btnContrast").onclick = async () => { if (!await guard()) return; const v = +$("rngContrast").value; await cli.command([0x81, v]); log("INFO", `对比度设为 0x${HEX(v)}`); };
+$("rngContrast").oninput = e => { $("lblContrast").textContent = "0x" + HEX(+e.target.value); };
+$("patChecker").onclick = () => { for (let y = 0; y < state.h; y++) for (let x = 0; x < state.w; x++) setPixel(x, y, ((x >> 3) + (y >> 3)) % 2 === 0); drawCanvas(); log("INFO", "棋盘格已绘制（8×8 块）"); };
+$("patGrid").onclick = () => { fb.fill(0); for (let y = 0; y < state.h; y += 8) for (let x = 0; x < state.w; x++) setPixel(x, y, true); for (let x = 0; x < state.w; x += 16) for (let y = 0; y < state.h; y++) setPixel(x, y, true); drawCanvas(); log("INFO", "网格线已绘制"); };
+$("patGradient").onclick = () => { for (let x = 0; x < state.w; x++) { const level = Math.floor(x / state.w * 256); for (let y = 0; y < state.h; y++) { const bit = y & 7; const on = (level >> (7 - bit)) & 1; setPixel(x, y, !!on); } } drawCanvas(); log("INFO", "逐列亮度渐变已绘制"); };
+$("patBorder").onclick = () => { fb.fill(0); for (let x = 0; x < state.w; x++) { setPixel(x, 0, true); setPixel(x, state.h - 1, true); } for (let y = 0; y < state.h; y++) { setPixel(0, y, true); setPixel(state.w - 1, y, true); } for (let x = 0; x < state.w; x++) setPixel(x, state.h >> 1, true); for (let y = 0; y < state.h; y++) setPixel(state.w >> 1, y, true); drawCanvas(); log("INFO", "边框 + 十字已绘制"); };
+$("patInvertFb").onclick = () => { for (let i = 0; i < fb.length; i++) fb[i] = ~fb[i] & 255; drawCanvas(); log("INFO", "本地帧缓冲已反色（不下发命令）"); };
+$("patText").onclick = () => { const s = $("txtMsg").value || "UK557"; fb.fill(0); drawText(2, 2, s.slice(0, 21)); drawCanvas(); log("INFO", "ASCII 文字已绘制：" + s.slice(0, 21)); };
+$("btnFlush").onclick = doFlush;
+$("btnInitFlush").onclick = runSequence;
+$("btnScrollR").onclick = () => doScroll("r");
+$("btnScrollL").onclick = () => doScroll("l");
+$("btnScrollStop").onclick = stopScroll;
+$("btnDemo").onclick = startDemo;
+$("btnDemoStop").onclick = stopDemo;
+$("btnClearLog").onclick = () => { $("log").innerHTML = ""; $("logCount").textContent = "0 条"; };
+$("btnTraceClear").onclick = () => { $("traceLog").innerHTML = '<div class="log-empty">暂无通信数据：连接适配器后，扫描 / 初始化 / 刷新的每一条 CLI 命令与回显都会实时记录</div>'; $("traceCount").textContent = "0 条"; };
+$("btnTraceCopy").onclick = async () => {
+  const text = [...$("traceLog").querySelectorAll(".entry")].map(x => "[" + x.querySelector(".t").textContent + "] [" + x.querySelector(".tag").textContent + "] " + x.querySelector(".msg").textContent).join("\r\n");
+  try { await navigator.clipboard.writeText(text); $("btnTraceCopy").textContent = "已复制"; setTimeout(() => $("btnTraceCopy").textContent = "复制", 2000); } catch {}
+};
+const toggleTrace = () => $("logbar").classList.toggle("collapsed");
+$("traceToggle").onclick = toggleTrace;
+$("btnTraceToggle").onclick = toggleTrace;
+
+canvas.addEventListener("pointerdown", e => {
+  const r = canvas.getBoundingClientRect();
+  const x = Math.floor((e.clientX - r.left) / r.width * state.w);
+  const y = Math.floor((e.clientY - r.top) / r.height * state.h);
+  if (x < 0 || x >= state.w || y < 0 || y >= state.h) return;
+  const i = (y >> 3) * state.w + x, mask = 1 << (y & 7);
+  fb[i] ^= mask; drawCanvas();
+  log("INFO", `切换像素 (${x},${y}) → ${(fb[i] & mask) ? "亮" : "灭"}，需刷新生效`);
+});
+
+const cliInput = $("cliInput");
+const hist = []; let histIdx = -1;
+async function sendCli() {
+  const text = cliInput.value.trim();
+  if (!text || !await guard()) return;
+  hist.push(text); histIdx = hist.length;
+  cliInput.value = "";
+  try { const lines = await cli.cmd(text, text.startsWith("scan") ? 16000 : 6000); log("INFO", "命令返回 " + lines.length + " 行"); }
+  catch (e) { log("ERR", e.message); }
+}
+$("btnCli").onclick = sendCli;
+cliInput.addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); sendCli(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); if (histIdx > 0) cliInput.value = hist[--histIdx]; }
+  else if (e.key === "ArrowDown") { e.preventDefault(); if (histIdx < hist.length - 1) cliInput.value = hist[++histIdx]; else { histIdx = hist.length; cliInput.value = ""; } }
+});
+
+/* ---------- 初始化 ---------- */
+realloc();
+refreshStatus();
+log("INFO", "UK557 SSD1306 测试页已就绪；连接串口后可扫描、初始化并刷新 128×64 / 128×32 面板。");
+
+
+/* ---------- GUI：标签页 / 快捷命令 / 自动刷新 ---------- */
+let autoTimer = 0;
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === btn));
+    document.querySelectorAll(".tabpane").forEach(x => x.classList.toggle("active", x.id === "tab-" + btn.dataset.tab));
+  };
+});
+document.querySelectorAll("[data-cmd]").forEach(btn => {
+  btn.onclick = () => {
+    if (!cli.connected) { log("ERR", "请先连接 UK557"); return; }
+    cliInput.value = btn.dataset.cmd;
+    sendCli();
+  };
+});
+$("btnAutoRefresh").onclick = () => {
+  if (autoTimer) {
+    clearInterval(autoTimer); autoTimer = 0;
+    $("btnAutoRefresh").classList.remove("on");
+    $("btnAutoRefresh").textContent = "自动刷新";
+    log("INFO", "自动刷新已停止");
+  } else {
+    if (!cli.connected) { log("ERR", "请先连接 UK557"); return; }
+    autoTimer = setInterval(() => { if (!demoBusy) doFlush(); }, 2000);
+    $("btnAutoRefresh").classList.add("on");
+    $("btnAutoRefresh").textContent = "● 自动刷新中";
+    log("INFO", "自动刷新已启动（2 s / 帧）");
+  }
+};
+const oldDisconnect = $("btnDisconnect").onclick;
+$("btnDisconnect").onclick = async () => {
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = 0; $("btnAutoRefresh").classList.remove("on"); $("btnAutoRefresh").textContent = "自动刷新"; }
+  await oldDisconnect();
+};
+</script>
+<script id="uk55x-js">
+
+(function () {
+  var DATA = {"title": "UK557 · SSD1306 OLED 测试 / 演示", "fw": "目标板 UK557-WST2I2C-PRO v2.0.0 · I²C 0x3C / 0x3D", "sections": [{"t": "SSD1306 协议要点", "items": [{"k": "地址 / 控制字", "v": "«0x3C»（或 0x3D）；«0x00» 后跟命令、«0x40» 后跟显存数据"}, {"k": "寻址", "v": "支持«水平 / 页寻址»，列 / 页窗口用 «0x21» / «0x22» 设置"}, {"k": "硬件滚动", "v": "«0x26 / 0x27» 连续水平滚动、«0x2E» 停止、«0x2F» 启动（SH1106 没有此能力）"}, {"k": "分辨率", "v": "128×64 常规初始化；128×32 用 «A8 20» + «D3 0F»"}, {"k": "总线前提", "v": "沿用 UK557 的上拉与频率结论：10 kΩ 仅适合 ≤100 kHz，400 kHz+ 需 2.2–4.7 kΩ"}]}]};
+  var COMMON = [{"t": "运行环境自检", "dynamic": "env"}, {"t": "为什么会出现「不支持 Web Serial API」", "items": ["页面初始化时用 «'serial' in navigator» 判断环境；为 false 时显示常驻琥珀提示，点击「连接」时 CLI 也会打同一条 ERR。", "这是 Web Serial 的浏览器 + 安全上下文前提没满足，不是页面故障、也不是 UK557 固件或驱动故障。", {"k": "必须条件", "v": "Chromium 系浏览器（Chrome / Edge 89+）且处于安全上下文（https、http://localhost、http://127.0.0.1；实测 file:// 在 Edge 也可用）"}, {"k": "会失败", "v": "http + 局域网 IP（如 «http://192.168.2.123»）、Firefox / Safari / 微信等内置浏览器、旧版 Chrome、部分预览面板 / 受限 webview"}, {"k": "iframe", "v": "跨域嵌入时父页需 «allow=\"serial\"»，否则 «requestPort()» 会被权限策略拒绝"}, "实测（Edge 155）：file:// / localhost / 127.0.0.1 → «navigator.serial» 存在；http://192.168.2.123 → «isSecureContext=false» 且 «navigator.serial» 消失。"]}, {"t": "USB 身份与连接（四板一致）", "items": [{"k": "VID / PID", "v": "«16C0:27DD» 全员统一；多板靠 96-bit UID 序列号区分，格式 «UK55x-<24 hex>»（30 字符）"}, {"k": "iProduct", "v": "«UK55x-WST2xxx-PRO»（banner / status / Zadig / 落地页显示名）；目录与产物名仍为 «*-WST2PROD*»"}, {"k": "CDC 参数", "v": "各测试页默认 «115200 8N1»；index 终端可在 1200–2M 间选择，«1200» 仅用于 DUF"}, {"k": "DUF 升级", "v": "以 «1200bps» 打开并保持 «≥1.3s»（固件去抖阈值 ≥1s 且 DTR 有效）才软复位进 bootloader；瞬态 1200 不触发"}, {"k": "落地页", "v": "«pythoniot.github.io/WebSerial/duf.html»；«www <url|default>» 写 Flash 保留页 «0x0800F300»（magic «WBU1»），v2.0.0 起写后逐字节回读校验"}, {"k": "重连 banner", "v": "每次 Web Serial 连接上升沿重打 «<显示名> Ready! Type 'help' or 'h' for commands.»"}]}, {"t": "固件基线与可靠性（v2.0.0）", "items": [{"k": "硬件底座", "v": "Adafruit QT Py «CH32V203G6»，144 MHz HSI，TinyUSB CDC；上限 62,464 B Flash / 10,240 B SRAM"}, {"k": "IWDG", "v": "独立看门狗 «LSI/32, reload 2000 ≈ 1.6s»；«status» 的 «Reset:» 行上报 IWDG / software / external pin / power-on"}, {"k": "config", "v": "仅 RAM 快照，«save/load» 不写 Flash，«掉电丢失»（防 USB 掉线重枚举的设计取舍）"}, {"k": "Shell", "v": "行编辑（←→/Home/End/Ctrl+A·E·U·K·W/↑↓ 历史）、空行重复上一条命令、help 分 «BUS / SET / CLI / GEN» 四段且 «|» 全局对齐"}, {"k": "修复派生", "v": "UK550-WST2PRODURT «v2.0.1»、UK550-WST2MOD «v1.0.1»：修复 uartScan 1.8s 超 IWDG 1.6s 导致 921600 附近复位（循环内补 «safeYield()»）"}]}, {"t": "串口稳定性统一模式（页面实现依据）", "items": ["«cmdChain» 串行命令队列，避免并发写端口；", "«discardUntilPrompt» 丢弃上一条命令的迟到响应；", "«generation» 断连代次，旧回显作废；", "«40 ms 最小回显窗口»：快速 ACK 场景不误判超时；", "明确禁止「提示符前必须有换行」判据（历史上曾导致全量超时）。", "固件侧 «WT_LINE_MAX=256» / «WT_MAX_TOKENS=64» / Wire 32B TX 缓冲边际，长事务需分块。"]}, {"t": "验证结论（来自 05_工具与测试）", "items": [{"k": "UK557", "v": "v2.0.0 四板量产套件 «67/67 PASS»（COM15 实板，T0–T16 + 真 Sr 回归）；历史 v1.2.3 基线 «65/65»"}, {"k": "UK559", "v": "三合一 «46/46 PASS»（2026-11-25，COM19，I2C 真硬件；1-Wire / SPI 仅软件层——板上未接器件）"}, {"k": "UK550/551/554", "v": "脚本静态校验通过；实板前置：TX↔RX 短接（--loopback）/ 接 DS18B20（--ds18b20）/ 接 SPI Flash"}, {"k": "未覆盖", "v": "UK559 的 1-Wire 与 SPI 硬件命令；被动嗅探四板均不支持"}]}, {"t": "已知限制（写数据手册「限制」章节的原始结论）", "items": ["«config» 掉电丢失；«www» 仍可写任意 http(s) 域名（P1-2 收紧项保留）。", "UK554 SCK 8 档分频但«实际仅 5 个可用落点»，无法输出 ≤400 kHz，故 «spi sdcard» 未实现。", "I2C 外部 10 kΩ + ~100 pF 上升时间 ≈2.2 µs，仅适合 ≤100 kHz 短线；400 kHz+ 需换 2.2–4.7 kΩ。", "WCH core 的 «HardwareSerial::available()/peek()» 是 stub，固件一律用 «USART_GetFlagStatus(RXNE)» 轮询。", "1-Wire DQ 需外部 «4.7 kΩ» 上拉，overdrive 对线长 / 上拉敏感。", "«serprog» PGMNAME 固定 16 B，只能显示 «WST2SPI-PRO»。"]}];
+  var NOTE = "数据来源：UK55x_五芯片资料统一修订版_2026-11-26.zip —— 00_阶段总结、02_数据手册与应用笔记（WST2PROD 四板 v2.0.0 权威底稿 / AT24C02 测试手册 / 量产交付说明 / 量产就绪评估）、03_对比分析、04_图表、05_工具与测试。口径以 WST2PROD v2.0.0 量产基线为准；历史 WBP2 / TinyUSBWire v1.x 结论仅作对照。整合批次 v2026-11-28b。";
+  var BATCH = "v2026-11-28b";
+
+  function esc(s) {
+    var d = document.createElement("span");
+    d.textContent = String(s);
+    return d.innerHTML;
+  }
+  function fmt(s) {
+    return esc(s).replace(/«([^»]*)»/g, "<code>$1</code>");
+  }
+  function envInfo() {
+    var ua = navigator.userAgent || "";
+    var m = ua.match(/(?:Edg|Chrome|Version)\/([\d.]+)/);
+    var name = /Edg\//.test(ua) ? "Edge" : (/Chrome\//.test(ua) ? "Chrome" : "非 Chromium");
+    return {
+      protocol: location.protocol,
+      host: location.hostname || "(空)",
+      secure: !!window.isSecureContext,
+      serial: ("serial" in navigator),
+      iframe: (window.top !== window.self),
+      uaShort: name + (m ? " " + m[1] : ""),
+      ua: ua
+    };
+  }
+  function reason(e) {
+    if (!e.serial && e.protocol === "http:" && !/^(localhost|127\.|\[::1\])/i.test(e.host)) {
+      return "非安全上下文：http 且主机不是 localhost / 127.0.0.1，Chromium 直接不暴露 navigator.serial";
+    }
+    if (e.protocol !== "https:" && e.protocol !== "http:" && e.protocol !== "file:") {
+      return "页面运行在自定义协议 " + e.protocol + " 下（预览面板 / 内嵌 webview 常见），该环境不提供 Web Serial";
+    }
+    if (!/Chrome|Edg|Chromium/i.test(e.ua)) {
+      return "当前浏览器不是 Chromium 89+（Firefox / Safari / 微信等内置浏览器均不支持 Web Serial）";
+    }
+    if (e.iframe) {
+      return "页面嵌在 iframe 中，父页未声明 allow=\"serial\"，requestPort() 会被权限策略拒绝";
+    }
+    return "当前环境未暴露 navigator.serial（受限 webview / 旧版浏览器 / 组织策略禁用）";
+  }
+  function envSection() {
+    var e = envInfo();
+    var ok = e.serial && e.secure;
+    var items = [
+      { k: "检测结果", v: ok ? "«可用»：已暴露 navigator.serial" : "«不可用»：未暴露 navigator.serial" },
+      { k: "协议 / 主机", v: e.protocol + "，" + e.host },
+      { k: "安全上下文", v: String(e.secure) },
+      { k: "navigator.serial", v: e.serial ? "存在" : "不存在" },
+      { k: "iframe 嵌入", v: e.iframe ? "是（父页需 allow=\"serial\"）" : "否" },
+      { k: "浏览器", v: e.uaShort }
+    ];
+    if (!ok) {
+      items.push({ k: "判定原因", v: reason(e) });
+      items.push({ k: "处理办法", v: "① Chrome / Edge 89+ 普通标签页；② https 或 http://localhost（127.0.0.1）；③ 不要用 http://192.168.x.x 等局域网地址；④ 不要在预览面板 / 内嵌浏览器里打开。" });
+    }
+    return { t: "运行环境自检（实时）", items: items, ok: ok };
+  }
+  function renderSection(sec) {
+    var h = '<section class="ukx-sec"><h3>' + esc(sec.t) + "</h3>";
+    if (sec.table) {
+      h += '<table class="ukx-tbl"><thead><tr>';
+      sec.table.head.forEach(function (x) { h += "<th>" + fmt(x) + "</th>"; });
+      h += "</tr></thead><tbody>";
+      sec.table.rows.forEach(function (r) {
+        h += "<tr>";
+        r.forEach(function (x) { h += "<td>" + fmt(x) + "</td>"; });
+        h += "</tr>";
+      });
+      h += "</tbody></table>";
+    } else {
+      h += '<ul class="ukx-list">';
+      (sec.items || []).forEach(function (it) {
+        if (typeof it === "string") h += "<li>" + fmt(it) + "</li>";
+        else h += '<li class="ukx-kv"><span class="ukx-k">' + fmt(it.k) + '</span><span class="ukx-v">' + fmt(it.v) + "</span></li>";
+      });
+      h += "</ul>";
+    }
+    return h + "</section>";
+  }
+  function buildBody() {
+    var e = envInfo();
+    var ok = e.serial && e.secure;
+    var h = '<div class="ukx-hero"><b>' + esc(DATA.title) + "</b><span>" + fmt(DATA.fw) +
+      '<br>结论整合批次 ' + esc(BATCH) + " · 运行环境 " +
+      (ok ? '<span class="ukx-ok">正常</span>' : '<span class="ukx-bad">不满足</span>') +
+      "</span></div>";
+    h += renderSection(envSection());
+    (DATA.sections || []).forEach(function (s) { h += renderSection(s); });
+    COMMON.forEach(function (s) {
+      if (s.dynamic === "env") return;
+      h += renderSection(s);
+    });
+    h += '<div class="ukx-foot">' + esc(NOTE) + "</div>";
+    return h;
+  }
+  function mountBanner() {
+    var e = envInfo();
+    if (e.serial && e.secure) return;
+    var d = document.createElement("div");
+    d.className = "ukx-banner";
+    d.innerHTML = "<b>Web Serial 不可用</b> —— 这不是页面故障。当前协议 " + esc(e.protocol) + "，主机 " + esc(e.host) +
+      "，isSecureContext=" + e.secure + "，navigator.serial=" + (e.serial ? "有" : "无") +
+      "，iframe=" + (e.iframe ? "是" : "否") + "。<br>原因：" + esc(reason(e)) +
+      "<br>处理：用 Chrome / Edge 89+ 普通标签页，通过 https 或 http://localhost（127.0.0.1）打开；" +
+      "不要用局域网 IP 的 http，也不要在预览面板 / 内嵌浏览器里打开。详见右下角「结论速查 → 运行环境自检」。";
+    try { document.body.insertBefore(d, document.body.firstChild); } catch (err) {}
+  }
+  function mount() {
+    var fab = document.createElement("button");
+    fab.className = "ukx-fab";
+    fab.type = "button";
+    fab.title = "查看本页对应的固件结论与运行环境自检";
+    fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>结论速查';
+    var panel = document.createElement("div");
+    panel.className = "ukx-panel";
+    panel.innerHTML = '<div class="ukx-head"><div><h2>UK55x 固件结论速查</h2><p>' + esc(DATA.title) +
+      " · 点击外部或按 Esc 关闭</p></div><button class=\"ukx-close\" type=\"button\" aria-label=\"关闭\">×</button></div>" +
+      '<div class="ukx-body">' + buildBody() + "</div>";
+    var on = false;
+    function toggle(v) {
+      on = (v === undefined) ? !on : v;
+      panel.classList.toggle("on", on);
+    }
+    fab.addEventListener("click", function (ev) { ev.stopPropagation(); toggle(); });
+    panel.querySelector(".ukx-close").addEventListener("click", function () { toggle(false); });
+    document.addEventListener("click", function (ev) {
+      if (on && !panel.contains(ev.target) && ev.target !== fab) toggle(false);
+    });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") toggle(false); });
+    document.body.appendChild(fab);
+    document.body.appendChild(panel);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { mountBanner(); mount(); });
+  } else {
+    mountBanner(); mount();
+  }
+})();
+
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Web Serial Terminal for UK524-CDC2I2C, UK527-WEB2I2C and UK529-USB2WST</title>
+<title>Web Serial Terminal for UK55x, UK524-CDC2I2C, UK527-WEB2I2C and UK529-USB2WST</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Cpath d='M8 11h4l3 10h2l3-10h4' stroke='%2322d3ee' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <!--
   term.js
@@ -320,6 +320,46 @@
   }
   footer b { color: #94a3b8; }
 </style>
+<style id="uk55x-css">
+
+.ukx-fab{position:fixed;right:18px;bottom:18px;z-index:9998;display:flex;align-items:center;gap:7px;padding:9px 13px;border-radius:999px;border:1px solid #0e7490;background:#0f172a;color:#67e8f9;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.ukx-fab:hover{background:#164e63;color:#a5f3fc}
+.ukx-fab svg{width:15px;height:15px;flex:none}
+.ukx-panel{position:fixed;top:0;right:0;bottom:0;width:440px;max-width:92vw;z-index:9999;background:#0b1220;border-left:1px solid #0e7490;box-shadow:-18px 0 48px rgba(0,0,0,.55);transform:translateX(103%);transition:transform .22s ease;display:flex;flex-direction:column;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;font-size:12px}
+.ukx-panel.on{transform:translateX(0)}
+.ukx-head{padding:13px 16px;border-bottom:1px solid #1e293b;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;background:#0f172a}
+.ukx-head h2{margin:0;font-size:14px;color:#67e8f9;font-weight:700}
+.ukx-head p{margin:5px 0 0;font-size:11px;color:#94a3b8;line-height:1.5;word-break:break-word}
+.ukx-close{flex:none;background:#1e293b;border:1px solid #334155;color:#cbd5e1;border-radius:7px;width:26px;height:26px;line-height:1;cursor:pointer;font-size:15px}
+.ukx-close:hover{background:#334155;color:#fff}
+.ukx-body{flex:1;overflow-y:auto;padding:13px 16px 30px;scrollbar-color:#334155 #0b1220}
+.ukx-hero{background:linear-gradient(135deg,#082f49,#0f172a);border:1px solid #155e75;border-radius:10px;padding:11px 12px;margin-bottom:4px}
+.ukx-hero b{color:#a5f3fc;font-size:12.5px}
+.ukx-hero span{display:block;color:#94a3b8;font-size:11px;margin-top:5px;line-height:1.55}
+.ukx-sec{margin:12px 0 0;border:1px solid #1e293b;border-radius:10px;background:#0f172a;padding:10px 12px}
+.ukx-sec h3{margin:0 0 8px;font-size:11.5px;letter-spacing:.03em;color:#22d3ee;font-weight:700;border-bottom:1px solid #1e293b;padding-bottom:6px}
+.ukx-list{list-style:none;margin:0;padding:0}
+.ukx-list li{font-size:11.5px;line-height:1.65;color:#cbd5e1;padding:4px 0 4px 13px;position:relative;border-bottom:1px dashed #1e293b}
+.ukx-list li:last-child{border-bottom:0}
+.ukx-list li:before{content:"";position:absolute;left:1px;top:11px;width:4px;height:4px;border-radius:50%;background:#0e7490}
+.ukx-list li.ukx-kv{display:grid;grid-template-columns:104px 1fr;gap:8px;padding-left:2px}
+.ukx-list li.ukx-kv:before{display:none}
+.ukx-k{color:#94a3b8;font-size:11px}
+.ukx-v{color:#e2e8f0;font-size:11.5px;word-break:break-word}
+.ukx-list code,.ukx-tbl code{color:#fbbf24;background:#1e293b;padding:1px 4px;border-radius:3px;font-family:"JetBrains Mono",Consolas,monospace;font-size:10.5px}
+.ukx-tbl{width:100%;border-collapse:collapse;font-size:10.5px;margin-top:2px}
+.ukx-tbl th,.ukx-tbl td{border:1px solid #1e293b;padding:5px 6px;text-align:left;vertical-align:top;line-height:1.5}
+.ukx-tbl th{background:#1e293b;color:#67e8f9;font-weight:600;white-space:nowrap}
+.ukx-tbl td{color:#cbd5e1}
+.ukx-ok{color:#34d399;font-weight:700}
+.ukx-bad{color:#fb7185;font-weight:700}
+.ukx-foot{margin-top:14px;padding:10px 11px;border:1px dashed #334155;border-radius:9px;color:#64748b;font-size:10.5px;line-height:1.65}
+.ukx-banner{margin:0;padding:10px 16px;background:#451a03;border-bottom:1px solid #b45309;color:#fde68a;font:12px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;position:relative;z-index:9997}
+.ukx-banner b{color:#fbbf24}
+.ukx-banner code{color:#fcd34d;background:#78350f;padding:1px 4px;border-radius:3px}
+@media(max-width:520px){.ukx-panel{width:100vw;max-width:100vw}.ukx-fab{right:12px;bottom:12px}}
+
+</style>
 </head>
 
 <body>
@@ -352,18 +392,24 @@
 
       <div class="chip-row">
         <span class="row-tag live">Gen-2</span>
-        <a class="chip link" href="./uk550.html" target="_blank" rel="noopener" title="打开 UK550-MOD 控制台">UK550-MOD</a>
-        <a class="chip link" href="./uk551.html" target="_blank" rel="noopener" title="打开 UK551-1WR 控制台">UK551-1WR</a>
+        <a class="chip link" href="./uk550.html?v=20261128b" target="_blank" rel="noopener" title="打开 UK550-MOD 控制台">UK550-MOD</a>
+        <a class="chip link" href="./uk551.html?v=20261128b" target="_blank" rel="noopener" title="打开 UK551-1WR 控制台">UK551-1WR</a>
 
         <span class="chip dual" title="UK554-SPI · Flash 烧录器 / 通用 SPI">
-          <a class="name" href="./uk554.html" target="_blank" rel="noopener" title="打开 UK554-SPI 通用控制台">UK554-SPI</a>
-          <a href="./uk554-flash.html" target="_blank" rel="noopener">Flash</a>
+          <a class="name" href="./uk554.html?v=20261128b" target="_blank" rel="noopener" title="打开 UK554-SPI 通用控制台">UK554-SPI</a>
+          <a href="./uk554-flash.html?v=20261128b" target="_blank" rel="noopener">Flash</a>
         </span>
 
-        <span class="chip dual" title="UK557-I2C · EEPROM 烧写 / 通用 I2C">
-          <a class="name" href="./uk557.html" target="_blank" rel="noopener" title="打开 UK557-I2C 通用控制台">UK557-I2C</a>
-          <a href="./uk557-eeprom.html" target="_blank" rel="noopener">EEPROM</a>
+        <span class="chip dual" title="UK557-I2C · EEPROM 烧写 / OLED 测试 / AHT 温湿度 / PCF8591 ADC-DAC / 通用 I2C">
+          <a class="name" href="./uk557.html?v=20261128b" target="_blank" rel="noopener" title="打开 UK557-I2C 通用控制台">UK557-I2C</a>
+          <a href="./uk557-eeprom.html?v=20261128b" target="_blank" rel="noopener">EEPROM</a>
+          <a href="./uk557-ssd1306.html?v=20261128b" target="_blank" rel="noopener">SSD1306</a>
+          <a href="./uk557-sh1106.html?v=20261128b" target="_blank" rel="noopener" title="打开 SH1106 OLED 测试页（132×64 / 列偏移 2 / 仅页寻址）">SH1106</a>
+           <a href="./uk557-aht.html?v=20261128b" target="_blank" rel="noopener" title="打开 AHT10/20/24/30 温湿度测试页">AHT</a>
+           <a href="./uk557-pcf8591.html?v=20261128b" target="_blank" rel="noopener" title="打开 PCF8591 ADC/DAC 测试页">PCF8591</a>
         </span>
+
+        <span class="chip plain" title="UK559-WST2S4S 三合一：请用本通用终端，先输入 m i2c / m 1wire / m spi 切换总线；暂无专用工具页">UK559-3in1 · 通用终端</span>
       </div>
     </nav>
   </div>
@@ -371,7 +417,26 @@
 
 <main>
 
-  <div class="toolbar">
+<details id="uk55x-overview" style="max-width:var(--content-max);margin:0 auto 14px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px 14px;color:var(--text)">
+  <summary style="cursor:pointer;color:var(--cyan);font-weight:600;font-size:13px;list-style:none">UK55x 五芯片结论总览 · WST2PROD v2.0.0（来自 2026-11-26 资料总成）</summary>
+  <div style="margin-top:10px;font-size:12px;line-height:1.7;color:var(--muted)">
+    <table style="width:100%;border-collapse:collapse;font-size:11.5px">
+      <thead><tr><th style="border:1px solid var(--border);padding:6px;text-align:left;color:var(--cyan)">板 / 工程</th><th style="border:1px solid var(--border);padding:6px;text-align:left;color:var(--cyan)">协议</th><th style="border:1px solid var(--border);padding:6px;text-align:left;color:var(--cyan)">显示名 / 版本</th><th style="border:1px solid var(--border);padding:6px;text-align:left;color:var(--cyan)">验证结论</th></tr></thead>
+      <tbody>
+        <tr><td style="border:1px solid var(--border);padding:6px">UK557-WST2PRODI2C</td><td style="border:1px solid var(--border);padding:6px">I2C</td><td style="border:1px solid var(--border);padding:6px">UK557-WST2I2C-PRO v2.0.0</td><td style="border:1px solid var(--border);padding:6px;color:var(--green)">67/67 PASS</td></tr>
+        <tr><td style="border:1px solid var(--border);padding:6px">UK550-WST2PRODURT</td><td style="border:1px solid var(--border);padding:6px">UART</td><td style="border:1px solid var(--border);padding:6px">UK550-WST2URT-PRO v2.0.0 / v2.0.1</td><td style="border:1px solid var(--border);padding:6px">脚本 + 实板（需短接 TX↔RX）</td></tr>
+        <tr><td style="border:1px solid var(--border);padding:6px">UK551-WST2PROD1WR</td><td style="border:1px solid var(--border);padding:6px">1-Wire</td><td style="border:1px solid var(--border);padding:6px">UK551-WST21WR-PRO v2.0.0</td><td style="border:1px solid var(--border);padding:6px">脚本 + 实板（需 DS18B20）</td></tr>
+        <tr><td style="border:1px solid var(--border);padding:6px">UK554-WST2PRODSPI</td><td style="border:1px solid var(--border);padding:6px">SPI</td><td style="border:1px solid var(--border);padding:6px">UK554-WST2SPI-PRO v2.0.0</td><td style="border:1px solid var(--border);padding:6px">脚本 + 实板（需 SPI Flash）</td></tr>
+        <tr><td style="border:1px solid var(--border);padding:6px">UK559-WST2S4S</td><td style="border:1px solid var(--border);padding:6px">I2C+1W+SPI</td><td style="border:1px solid var(--border);padding:6px">三合一 v2.0.0 r8</td><td style="border:1px solid var(--border);padding:6px;color:var(--green)">46/46 PASS</td></tr>
+      </tbody>
+    </table>
+    <p style="margin:10px 0 0">统一底座：CH32V203G6 / QT Py、144 MHz HSI、TinyUSB CDC、VID/PID <code style="color:var(--amber)">16C0:27DD</code>、UID 序列号、1200 bps DUF（保持 ≥1.3s）、IWDG ≈1.6s、config 仅 RAM 快照。</p>
+    <p style="margin:6px 0 0">Web Serial 前提：Chrome / Edge 89+ 且 https 或 localhost；局域网 IP 的 http、Firefox / Safari / 预览面板均会显示「不支持」。各页右下角「结论速查」含完整参数、限制与实时环境自检。</p>
+  </div>
+</details>
+
+
+<div class="toolbar">
     <label for="SerialSpeed">Baud&nbsp;rate</label>
     <select name="speed" id="SerialSpeed">
       <option value="500000">500000</option>
@@ -385,6 +450,7 @@
       <option value="9600">9600</option>
       <option value="19200">19200</option>
     </select>
+    <span style="color:#f59e0b;font-size:12px;margin-left:8px">1200 bps 会触发 DUF 固件更新；普通连接请勿选择。</span>
     <button id="SerialConnectButton" type="button" disabled>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
       <span>Connect</span>
@@ -611,5 +677,150 @@ async function getReader() {
       }
 </script>
 
+<script id="uk55x-js">
+
+(function () {
+  var DATA = {"title": "Web Serial Terminal · 五芯片成果总览", "fw": "UK550 / UK551 / UK554 / UK557 / UK559 · WST2PROD v2.0.0 + UK559 v2.0.0 r8", "sections": [{"t": "五芯片定位与验证结论", "table": {"head": ["板 / 工程", "协议", "显示名 / 版本", "定位", "验证"], "rows": [["UK557-WST2PRODI2C", "I2C", "«UK557-WST2I2C-PRO» v2.0.0", "Wire + twi.c 补丁；EEPROM / OLED / 通用 I2C", "«67/67 PASS»"], ["UK550-WST2PRODURT", "UART", "«UK550-WST2URT-PRO» v2.0.0 / v2.0.1", "3.3 V UART 桥、自动波特率、AT 助手", "脚本 + 用户实测"], ["UK551-WST2PROD1WR", "1-Wire", "«UK551-WST21WR-PRO» v2.0.0", "DS18B20 / ROM 命令主机，位 bang", "脚本 + 用户实测"], ["UK554-WST2PRODSPI", "SPI", "«UK554-WST2SPI-PRO» v2.0.0", "全双工 SPI + flashrom serprog", "脚本 + 用户实测"], ["UK559-WST2S4S", "I2C+1W+SPI", "三合一 v2.0.0 r8（osstd）", "三总线统一 / WebUSB / DUF / UID", "«46/46 PASS»"]]}}, {"t": "四板能力矩阵（摘自权威底稿 §4）", "table": {"head": ["特性", "UK557 I2C", "UK550 UART", "UK551 1-Wire", "UK554 SPI"], "rows": [["扫描", "«scan» 0x01–0x7E", "«scan» 活动检测", "«scan»/«search» ROM", "—（无地址）"], ["读 / 写", "«read»/«dump»/«write»", "«rx <n>»/«tx»/bridge", "«read»/«write»/«temp»", "«x ... r:N» / 子 shell"], ["子 shell", "«eeprom <a>»（24xx）", "—", "—", "«eeprom» / «flash»"], ["频率", "«config freq» 10k–1M", "«config baud» 标准集", "«config speed» std/overdrive", "«config freq» 5 落点"], ["嗅探", "不支持", "不支持", "不支持", "«sniff» 已删（R8）"]]}}, {"t": "本页使用提醒", "items": ["本页是原始串口终端，波特率下拉里 «1200» 会触发 DUF 固件更新，普通连接请勿选择。", "各功能页请从顶部 chip 区打开；若出现「不支持 Web Serial API」，看下面「运行环境自检」。", "成果包内 «8 张 SVG 图表»、«.ino/.bin/.hex»、产线烧录脚本未整合进页面：与在线测试无关，且 SVG 为浅色底、与深色页面配色冲突，其结论已用上表覆盖。"]}]};
+  var COMMON = [{"t": "运行环境自检", "dynamic": "env"}, {"t": "为什么会出现「不支持 Web Serial API」", "items": ["页面初始化时用 «'serial' in navigator» 判断环境；为 false 时显示常驻琥珀提示，点击「连接」时 CLI 也会打同一条 ERR。", "这是 Web Serial 的浏览器 + 安全上下文前提没满足，不是页面故障、也不是 UK557 固件或驱动故障。", {"k": "必须条件", "v": "Chromium 系浏览器（Chrome / Edge 89+）且处于安全上下文（https、http://localhost、http://127.0.0.1；实测 file:// 在 Edge 也可用）"}, {"k": "会失败", "v": "http + 局域网 IP（如 «http://192.168.2.123»）、Firefox / Safari / 微信等内置浏览器、旧版 Chrome、部分预览面板 / 受限 webview"}, {"k": "iframe", "v": "跨域嵌入时父页需 «allow=\"serial\"»，否则 «requestPort()» 会被权限策略拒绝"}, "实测（Edge 155）：file:// / localhost / 127.0.0.1 → «navigator.serial» 存在；http://192.168.2.123 → «isSecureContext=false» 且 «navigator.serial» 消失。"]}, {"t": "USB 身份与连接（四板一致）", "items": [{"k": "VID / PID", "v": "«16C0:27DD» 全员统一；多板靠 96-bit UID 序列号区分，格式 «UK55x-<24 hex>»（30 字符）"}, {"k": "iProduct", "v": "«UK55x-WST2xxx-PRO»（banner / status / Zadig / 落地页显示名）；目录与产物名仍为 «*-WST2PROD*»"}, {"k": "CDC 参数", "v": "各测试页默认 «115200 8N1»；index 终端可在 1200–2M 间选择，«1200» 仅用于 DUF"}, {"k": "DUF 升级", "v": "以 «1200bps» 打开并保持 «≥1.3s»（固件去抖阈值 ≥1s 且 DTR 有效）才软复位进 bootloader；瞬态 1200 不触发"}, {"k": "落地页", "v": "«pythoniot.github.io/WebSerial/duf.html»；«www <url|default>» 写 Flash 保留页 «0x0800F300»（magic «WBU1»），v2.0.0 起写后逐字节回读校验"}, {"k": "重连 banner", "v": "每次 Web Serial 连接上升沿重打 «<显示名> Ready! Type 'help' or 'h' for commands.»"}]}, {"t": "固件基线与可靠性（v2.0.0）", "items": [{"k": "硬件底座", "v": "Adafruit QT Py «CH32V203G6»，144 MHz HSI，TinyUSB CDC；上限 62,464 B Flash / 10,240 B SRAM"}, {"k": "IWDG", "v": "独立看门狗 «LSI/32, reload 2000 ≈ 1.6s»；«status» 的 «Reset:» 行上报 IWDG / software / external pin / power-on"}, {"k": "config", "v": "仅 RAM 快照，«save/load» 不写 Flash，«掉电丢失»（防 USB 掉线重枚举的设计取舍）"}, {"k": "Shell", "v": "行编辑（←→/Home/End/Ctrl+A·E·U·K·W/↑↓ 历史）、空行重复上一条命令、help 分 «BUS / SET / CLI / GEN» 四段且 «|» 全局对齐"}, {"k": "修复派生", "v": "UK550-WST2PRODURT «v2.0.1»、UK550-WST2MOD «v1.0.1»：修复 uartScan 1.8s 超 IWDG 1.6s 导致 921600 附近复位（循环内补 «safeYield()»）"}]}, {"t": "串口稳定性统一模式（页面实现依据）", "items": ["«cmdChain» 串行命令队列，避免并发写端口；", "«discardUntilPrompt» 丢弃上一条命令的迟到响应；", "«generation» 断连代次，旧回显作废；", "«40 ms 最小回显窗口»：快速 ACK 场景不误判超时；", "明确禁止「提示符前必须有换行」判据（历史上曾导致全量超时）。", "固件侧 «WT_LINE_MAX=256» / «WT_MAX_TOKENS=64» / Wire 32B TX 缓冲边际，长事务需分块。"]}, {"t": "验证结论（来自 05_工具与测试）", "items": [{"k": "UK557", "v": "v2.0.0 四板量产套件 «67/67 PASS»（COM15 实板，T0–T16 + 真 Sr 回归）；历史 v1.2.3 基线 «65/65»"}, {"k": "UK559", "v": "三合一 «46/46 PASS»（2026-11-25，COM19，I2C 真硬件；1-Wire / SPI 仅软件层——板上未接器件）"}, {"k": "UK550/551/554", "v": "脚本静态校验通过；实板前置：TX↔RX 短接（--loopback）/ 接 DS18B20（--ds18b20）/ 接 SPI Flash"}, {"k": "未覆盖", "v": "UK559 的 1-Wire 与 SPI 硬件命令；被动嗅探四板均不支持"}]}, {"t": "已知限制（写数据手册「限制」章节的原始结论）", "items": ["«config» 掉电丢失；«www» 仍可写任意 http(s) 域名（P1-2 收紧项保留）。", "UK554 SCK 8 档分频但«实际仅 5 个可用落点»，无法输出 ≤400 kHz，故 «spi sdcard» 未实现。", "I2C 外部 10 kΩ + ~100 pF 上升时间 ≈2.2 µs，仅适合 ≤100 kHz 短线；400 kHz+ 需换 2.2–4.7 kΩ。", "WCH core 的 «HardwareSerial::available()/peek()» 是 stub，固件一律用 «USART_GetFlagStatus(RXNE)» 轮询。", "1-Wire DQ 需外部 «4.7 kΩ» 上拉，overdrive 对线长 / 上拉敏感。", "«serprog» PGMNAME 固定 16 B，只能显示 «WST2SPI-PRO»。"]}];
+  var NOTE = "数据来源：UK55x_五芯片资料统一修订版_2026-11-26.zip —— 00_阶段总结、02_数据手册与应用笔记（WST2PROD 四板 v2.0.0 权威底稿 / AT24C02 测试手册 / 量产交付说明 / 量产就绪评估）、03_对比分析、04_图表、05_工具与测试。口径以 WST2PROD v2.0.0 量产基线为准；历史 WBP2 / TinyUSBWire v1.x 结论仅作对照。整合批次 v2026-11-28b。";
+  var BATCH = "v2026-11-28b";
+
+  function esc(s) {
+    var d = document.createElement("span");
+    d.textContent = String(s);
+    return d.innerHTML;
+  }
+  function fmt(s) {
+    return esc(s).replace(/«([^»]*)»/g, "<code>$1</code>");
+  }
+  function envInfo() {
+    var ua = navigator.userAgent || "";
+    var m = ua.match(/(?:Edg|Chrome|Version)\/([\d.]+)/);
+    var name = /Edg\//.test(ua) ? "Edge" : (/Chrome\//.test(ua) ? "Chrome" : "非 Chromium");
+    return {
+      protocol: location.protocol,
+      host: location.hostname || "(空)",
+      secure: !!window.isSecureContext,
+      serial: ("serial" in navigator),
+      iframe: (window.top !== window.self),
+      uaShort: name + (m ? " " + m[1] : ""),
+      ua: ua
+    };
+  }
+  function reason(e) {
+    if (!e.serial && e.protocol === "http:" && !/^(localhost|127\.|\[::1\])/i.test(e.host)) {
+      return "非安全上下文：http 且主机不是 localhost / 127.0.0.1，Chromium 直接不暴露 navigator.serial";
+    }
+    if (e.protocol !== "https:" && e.protocol !== "http:" && e.protocol !== "file:") {
+      return "页面运行在自定义协议 " + e.protocol + " 下（预览面板 / 内嵌 webview 常见），该环境不提供 Web Serial";
+    }
+    if (!/Chrome|Edg|Chromium/i.test(e.ua)) {
+      return "当前浏览器不是 Chromium 89+（Firefox / Safari / 微信等内置浏览器均不支持 Web Serial）";
+    }
+    if (e.iframe) {
+      return "页面嵌在 iframe 中，父页未声明 allow=\"serial\"，requestPort() 会被权限策略拒绝";
+    }
+    return "当前环境未暴露 navigator.serial（受限 webview / 旧版浏览器 / 组织策略禁用）";
+  }
+  function envSection() {
+    var e = envInfo();
+    var ok = e.serial && e.secure;
+    var items = [
+      { k: "检测结果", v: ok ? "«可用»：已暴露 navigator.serial" : "«不可用»：未暴露 navigator.serial" },
+      { k: "协议 / 主机", v: e.protocol + "，" + e.host },
+      { k: "安全上下文", v: String(e.secure) },
+      { k: "navigator.serial", v: e.serial ? "存在" : "不存在" },
+      { k: "iframe 嵌入", v: e.iframe ? "是（父页需 allow=\"serial\"）" : "否" },
+      { k: "浏览器", v: e.uaShort }
+    ];
+    if (!ok) {
+      items.push({ k: "判定原因", v: reason(e) });
+      items.push({ k: "处理办法", v: "① Chrome / Edge 89+ 普通标签页；② https 或 http://localhost（127.0.0.1）；③ 不要用 http://192.168.x.x 等局域网地址；④ 不要在预览面板 / 内嵌浏览器里打开。" });
+    }
+    return { t: "运行环境自检（实时）", items: items, ok: ok };
+  }
+  function renderSection(sec) {
+    var h = '<section class="ukx-sec"><h3>' + esc(sec.t) + "</h3>";
+    if (sec.table) {
+      h += '<table class="ukx-tbl"><thead><tr>';
+      sec.table.head.forEach(function (x) { h += "<th>" + fmt(x) + "</th>"; });
+      h += "</tr></thead><tbody>";
+      sec.table.rows.forEach(function (r) {
+        h += "<tr>";
+        r.forEach(function (x) { h += "<td>" + fmt(x) + "</td>"; });
+        h += "</tr>";
+      });
+      h += "</tbody></table>";
+    } else {
+      h += '<ul class="ukx-list">';
+      (sec.items || []).forEach(function (it) {
+        if (typeof it === "string") h += "<li>" + fmt(it) + "</li>";
+        else h += '<li class="ukx-kv"><span class="ukx-k">' + fmt(it.k) + '</span><span class="ukx-v">' + fmt(it.v) + "</span></li>";
+      });
+      h += "</ul>";
+    }
+    return h + "</section>";
+  }
+  function buildBody() {
+    var e = envInfo();
+    var ok = e.serial && e.secure;
+    var h = '<div class="ukx-hero"><b>' + esc(DATA.title) + "</b><span>" + fmt(DATA.fw) +
+      '<br>结论整合批次 ' + esc(BATCH) + " · 运行环境 " +
+      (ok ? '<span class="ukx-ok">正常</span>' : '<span class="ukx-bad">不满足</span>') +
+      "</span></div>";
+    h += renderSection(envSection());
+    (DATA.sections || []).forEach(function (s) { h += renderSection(s); });
+    COMMON.forEach(function (s) {
+      if (s.dynamic === "env") return;
+      h += renderSection(s);
+    });
+    h += '<div class="ukx-foot">' + esc(NOTE) + "</div>";
+    return h;
+  }
+  function mountBanner() {
+    var e = envInfo();
+    if (e.serial && e.secure) return;
+    var d = document.createElement("div");
+    d.className = "ukx-banner";
+    d.innerHTML = "<b>Web Serial 不可用</b> —— 这不是页面故障。当前协议 " + esc(e.protocol) + "，主机 " + esc(e.host) +
+      "，isSecureContext=" + e.secure + "，navigator.serial=" + (e.serial ? "有" : "无") +
+      "，iframe=" + (e.iframe ? "是" : "否") + "。<br>原因：" + esc(reason(e)) +
+      "<br>处理：用 Chrome / Edge 89+ 普通标签页，通过 https 或 http://localhost（127.0.0.1）打开；" +
+      "不要用局域网 IP 的 http，也不要在预览面板 / 内嵌浏览器里打开。详见右下角「结论速查 → 运行环境自检」。";
+    try { document.body.insertBefore(d, document.body.firstChild); } catch (err) {}
+  }
+  function mount() {
+    var fab = document.createElement("button");
+    fab.className = "ukx-fab";
+    fab.type = "button";
+    fab.title = "查看本页对应的固件结论与运行环境自检";
+    fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>结论速查';
+    var panel = document.createElement("div");
+    panel.className = "ukx-panel";
+    panel.innerHTML = '<div class="ukx-head"><div><h2>UK55x 固件结论速查</h2><p>' + esc(DATA.title) +
+      " · 点击外部或按 Esc 关闭</p></div><button class=\"ukx-close\" type=\"button\" aria-label=\"关闭\">×</button></div>" +
+      '<div class="ukx-body">' + buildBody() + "</div>";
+    var on = false;
+    function toggle(v) {
+      on = (v === undefined) ? !on : v;
+      panel.classList.toggle("on", on);
+    }
+    fab.addEventListener("click", function (ev) { ev.stopPropagation(); toggle(); });
+    panel.querySelector(".ukx-close").addEventListener("click", function () { toggle(false); });
+    document.addEventListener("click", function (ev) {
+      if (on && !panel.contains(ev.target) && ev.target !== fab) toggle(false);
+    });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") toggle(false); });
+    document.body.appendChild(fab);
+    document.body.appendChild(panel);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { mountBanner(); mount(); });
+  } else {
+    mountBanner(); mount();
+  }
+})();
+
+</script>
 </body>
 </html>
