@@ -169,11 +169,7 @@ Error generating stack: `+e.message+`
     if (e.serial && e.secure) return;
     var d = document.createElement("div");
     d.className = "ukx-banner";
-    d.innerHTML = "<b>Web Serial 不可用</b> —— 这不是页面故障。当前协议 " + esc(e.protocol) + "，主机 " + esc(e.host) +
-      "，isSecureContext=" + e.secure + "，navigator.serial=" + (e.serial ? "有" : "无") +
-      "，iframe=" + (e.iframe ? "是" : "否") + "。<br>原因：" + esc(reason(e)) +
-      "<br>处理：用 Chrome / Edge 89+ 普通标签页，通过 https 或 http://localhost（127.0.0.1）打开；" +
-      "不要用局域网 IP 的 http，也不要在预览面板 / 内嵌浏览器里打开。详见右下角「结论速查 → 运行环境自检」。";
+    d.textContent = "Web Serial 不可用：当前浏览器不是 Chromium 89+（Firefox / Safari 等浏览器均不支持 Web Serial）";
     try { document.body.insertBefore(d, document.body.firstChild); } catch (err) {}
   }
   function mount() {
