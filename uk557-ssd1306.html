@@ -258,7 +258,6 @@ footer{border-top:1px solid var(--s900);background:rgba(2,6,23,.9);color:var(--s
         <h2>SSD1306 OLED 显示工具箱</h2>
         <span class="tag-mini">GDDRAM 镜像</span><span class="tag-mini">32B 分块</span><span class="tag-mini">硬件滚动</span><span class="tag-mini">双尺寸</span>
       </div>
-      <p>适配器: <span class="cy">UK557-WST2I2C</span> (Web Serial CLI) · I2C 0x3C / 0x3D · 128×64 / 128×32 · 单行 256 B / 64 token · 32 B 分块刷新</p>
     </div>
     <div class="toolbox-right">
       <label class="freq-label">时钟频率:
@@ -274,14 +273,6 @@ footer{border-top:1px solid var(--s900);background:rgba(2,6,23,.9);color:var(--s
     </div>
   </div>
   <div class="statusbar">
-    <div class="status-fields">
-      <span class="status-field">Board: <b id="cBoard">—</b></span>
-      <span class="status-field">FW: <b id="cFw">—</b></span>
-      <span class="status-field">UID: <b id="cUid">—</b></span>
-      <span class="status-field">Reset: <b id="cReset">—</b></span>
-      <span class="status-field">Bus: <b id="cBus">—</b></span>
-      <span class="status-field">Uptime: <b id="cUptime">—</b></span>
-    </div>
     <div class="status-actions">
       <span class="chip">状态 <b id="cState">未连接</b></span>
       <span class="chip">地址 <b id="cAddr">0x3C</b></span>
@@ -729,12 +720,6 @@ function refreshStatus() {
   $("connBadge").classList.toggle("on", cli.connected);
   $("cState").textContent = cli.connected ? (cli.verified ? "已校验 UK557" : "已连接，身份未匹配") : "未连接";
   $("cState").parentElement.className = "chip " + (cli.connected ? (cli.verified ? "ok" : "bad") : "");
-  $("cBoard").textContent = idn.board || "—";
-  $("cFw").textContent = idn.fw || "—";
-  $("cUid").textContent = serial || "—";
-  $("cReset").textContent = idn.reset || "—";
-  $("cUptime").textContent = idn.uptime || "—";
-  $("cBus").textContent = idn.bus || "—";
   $("cAddr").textContent = "0x" + HEX(state.addr);
   $("cSize").textContent = `${state.w}×${state.h}`;
   $("ledLink").classList.toggle("on", cli.connected);
