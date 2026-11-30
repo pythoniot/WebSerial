@@ -515,6 +515,7 @@ class UK557 {
     this.cmdChain = Promise.resolve(); this.discardUntilPrompt = false;
     this.echoSigs = []; this.cmdNeedOutput = false; this.cmdSentAt = 0;
     this.connected = false; this.verified = false; this.identity = null;
+    this.fastBin = false;   // 固件 v2.2.0+ 才启用 wb 二进制批量写
     this.onLog = () => {}; this.onChange = () => {};
   }
   log(tag, text) { this.onLog(tag, text); }
@@ -607,7 +608,7 @@ class UK557 {
       setTimeout(() => { clearInterval(t); resolve(); }, ms);
     });
   }
-  cmd(text, timeout = 4000) {
+  cmd(text, timeout = 4000, payload = null) {
     if (!this.connected || !this.writer) return Promise.reject(new Error("串口未连接"));
     if (!text.trim()) return Promise.reject(new Error("不允许发送空行（空行 = 重复上一条命令）"));
     const run = async () => {
@@ -633,6 +634,10 @@ class UK557 {
       this.log("TX", text);
       this.cmdSentAt = Date.now();
       await this.writer.write(new TextEncoder().encode(text + "\n"));
+      if (payload && payload.length) {
+        await this.writer.write(payload);
+        this.log("TX", `>> ${payload.length} B 原始二进制 payload`);
+      }
       return await p;
     };
     const r = this.cmdChain.then(run, run);
@@ -643,8 +648,13 @@ class UK557 {
     const lines = await this.cmd("status", 3000);
     const get = k => lines.find(l => l.startsWith(k))?.slice(k.length).trim() || "";
     const board = get("Board:");
-    this.identity = { board, fw: get("FW:"), serial: get("Serial:"), reset: get("Reset:"), uptime: get("Uptime:"), bus: get("Bus:") };
+    const fw = get("FW:");
+    this.identity = { board, fw, serial: get("Serial:"), reset: get("Reset:"), uptime: get("Uptime:"), bus: get("Bus:") };
     this.verified = /UK557/i.test(board);
+    // v2.2.0+ 支持 wb 二进制批量写；旧固件自动走文本分块路径。
+    const m = fw.match(/v(\d+)\.(\d+)\.(\d+)/);
+    this.fastBin = !!m && ((+m[1] > 2) || (+m[1] === 2 && (+m[2] > 2 || (+m[2] === 2 && +m[3] >= 0))));
+    this.log("INFO", this.fastBin ? `固件 ${fw}：启用二进制批量刷新` : `固件 ${fw || "未知"}：使用文本分块刷新（兼容模式）`);
     this.onChange();
     return this.verified;
   }
@@ -666,6 +676,15 @@ class UK557 {
     preview(text);
     const lines = await this.cmd(text, 5000);
     if (!lines.some(l => /Result:\s*SUCCESS/i.test(l))) throw new Error("写事务未确认：" + (lines.at(-1) || "无回显"));
+    return lines;
+  }
+  // v2.2.0 二进制快路径：一次 CDC 往返写入整帧，0x40 数据控制字由固件逐帧加。
+  async writeBulk(bytes) {
+    if (!this.fastBin) throw new Error("固件不支持 wb 二进制批量写");
+    const text = `wb 0x${HEX(state.addr)} ${bytes.length} 0x40`;
+    preview(text + `  + ${bytes.length} B payload`);
+    const lines = await this.cmd(text, 6000, bytes);
+    if (!lines.some(l => /Result:\s*SUCCESS/i.test(l))) throw new Error("批量写未确认：" + (lines.at(-1) || "无回显"));
     return lines;
   }
   async command(list) { return this.writeFrame([0x00, ...list]); }
@@ -806,22 +825,33 @@ async function doFlush() {
   if (!await guard()) return;
   const pages = state.h / 8;
   $("prog").style.width = "0%";
+  const t0 = performance.now();
   try {
     if (state.mode === "h") {
       await cli.command([0x20, 0x00, 0x21, 0x00, 0x7F, 0x22, 0x00, pages - 1]);
     }
-    let done = 0;
-    for (let p = 0; p < pages; p++) {
-      if (state.mode === "p") await cli.command([0x20, 0x02, 0xB0 | p, 0x00, 0x10]);
-      for (let off = 0; off < state.w; off += CHUNK) {
-        const chunk = fb.slice(p * state.w + off, p * state.w + off + CHUNK);
-        await cli.data([...chunk]);
-        done += chunk.length; sentBytes += chunk.length;
-        $("mSent").textContent = sentBytes + " B";
-        $("prog").style.width = (done / fb.length * 100).toFixed(1) + "%";
+    if (cli.fastBin && state.mode === "h") {
+      // 二进制快路径：水平寻址下 1024 B 显存连续，一次写入。
+      await cli.writeBulk(fb);
+      sentBytes += fb.length;
+      $("mSent").textContent = sentBytes + " B";
+      $("prog").style.width = "100%";
+    } else {
+      // 兼容路径 / 页寻址：保留原文本分块逐笔写入。
+      let done = 0;
+      for (let p = 0; p < pages; p++) {
+        if (state.mode === "p") await cli.command([0x20, 0x02, 0xB0 | p, 0x00, 0x10]);
+        for (let off = 0; off < state.w; off += CHUNK) {
+          const chunk = fb.slice(p * state.w + off, p * state.w + off + CHUNK);
+          await cli.data([...chunk]);
+          done += chunk.length; sentBytes += chunk.length;
+          $("mSent").textContent = sentBytes + " B";
+          $("prog").style.width = (done / fb.length * 100).toFixed(1) + "%";
+        }
       }
     }
-    log("INFO", `整屏刷新完成：${fb.length} B / ${Math.ceil(fb.length / CHUNK)} 笔，${state.mode === "h" ? "水平" : "页"}寻址`);
+    const ms = Math.round(performance.now() - t0);
+    log("INFO", `整屏刷新完成：${fb.length} B · ${cli.fastBin && state.mode === "h" ? "二进制批量" : Math.ceil(fb.length / CHUNK) + " 笔文本"} · ${ms} ms · ${state.mode === "h" ? "水平" : "页"}寻址`);
   } catch (e) { log("ERR", "刷新失败：" + e.message); }
 }
 async function runSequence() {
