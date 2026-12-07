@@ -1,0 +1,1257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MPU6050 六轴 IMU · UK557-WST2I2C</title>
+<style>
+:root{
+  --s950:#020617;--s900:#0f172a;--s850:#0b1220;--s800:#1e293b;--s700:#334155;
+  --s600:#475569;--s500:#64748b;--s400:#94a3b8;--s300:#cbd5e1;--s200:#e2e8f0;
+  --cyan:#22d3ee;--cyan2:#67e8f9;--emerald:#34d399;--amber:#fbbf24;--red:#f87171;--indigo:#818cf8;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--s950);color:var(--s200);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:12px;line-height:1.55}
+.container{max-width:1280px;margin:0 auto;padding-left:20px;padding-right:20px}
+@media(min-width:640px){.container{padding-left:24px;padding-right:24px}}
+
+/* header：对齐参考页 sticky header */
+.app-header{position:sticky;top:0;z-index:10;border-bottom:1px solid var(--s900);background:rgba(2,6,23,.95);backdrop-filter:blur(8px)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:36px;height:36px;flex:none;border-radius:8px;border:1px solid #155e75;background:#083344;display:flex;align-items:center;justify-content:center;color:var(--cyan);font-weight:800;font-size:16px}
+.brand-text{min-width:0}
+.brand-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brand-line h1{font-size:18px;font-weight:700;color:#fff;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.subtitle{margin:1px 0 0;color:var(--s500);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge-mini{font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:4px;background:var(--s900);border:1px solid var(--s700);color:var(--cyan);white-space:nowrap}
+.badge-mini.gray{color:var(--s400)}
+.header-actions{display:flex;align-items:center;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.conn-badge{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:14px;padding:6px 12px;border-radius:6px;border:1px solid var(--s700);background:var(--s900);color:var(--s400)}
+.conn-badge.on{color:var(--emerald);border-color:#065f46;background:rgba(6,78,59,.35)}
+.baud{font-family:var(--mono);font-size:14px;padding:6px 12px;border-radius:6px;border:1px solid var(--s700);background:var(--s900);color:var(--s300)}
+.btn{font-family:inherit;font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:8px;border:1px solid var(--s700);background:var(--s900);color:var(--s200);cursor:pointer;transition:.15s;white-space:nowrap}
+.btn:hover:not(:disabled){background:#1e293b;border-color:var(--s600);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:#0891b2;border-color:#0891b2;color:#fff}
+.btn.primary:hover:not(:disabled){background:#06b6d4;border-color:#06b6d4}
+.btn.emerald{color:#6ee7b7;border-color:#065f46;background:rgba(6,78,59,.4)}
+.btn.amber{color:#fcd34d;border-color:#78350f;background:rgba(120,53,15,.35)}
+
+/* main / toolbar */
+.main{flex:1;width:100%;padding-top:24px;padding-bottom:24px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--s200)}
+.toolbar-title .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px rgba(34,211,238,.8)}
+.status-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;font-family:var(--mono);font-size:10px;color:var(--s400)}
+.chip{padding:3px 8px;border-radius:999px;border:1px solid var(--s800);background:rgba(2,6,23,.7);white-space:nowrap}
+.chip b{color:var(--cyan);font-weight:600}
+.chip.ok b{color:var(--emerald)}
+.chip.bad b{color:var(--red)}
+
+/* 参考页主工作区：1fr + 640px */
+.workgrid{display:grid;grid-template-columns:minmax(0,1fr) 640px;gap:16px;align-items:start}
+@media(max-width:1023px){.workgrid{grid-template-columns:1fr}}
+.rightcol{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel{background:rgba(2,6,23,.6);border:1px solid var(--s800);border-radius:8px;padding:12px;min-width:0}
+.panel-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.panel-title{font-size:12px;font-weight:600;color:var(--s200)}
+.panel-hint{font-size:10px;color:var(--s500)}
+.panel-icon{width:14px;height:14px;color:var(--cyan);flex:none}
+.panel-head .spacer{margin-left:auto}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{font-size:10px;padding:3px 8px;border-radius:4px;border:1px solid var(--s700);background:var(--s900);color:var(--s400);cursor:pointer}
+.tab:hover{color:var(--s200)}
+.tab.on{border-color:#0e7490;background:rgba(8,51,68,.7);color:#a5f3fc}
+.tabpane{display:none}.tabpane.active{display:block}
+.grid12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+.span5{grid-column:span 5}.span6{grid-column:span 6}.span7{grid-column:span 7}.span12{grid-column:span 12}
+@media(max-width:1023px){.span5,.span6,.span7,.span12{grid-column:span 12}}
+.lower{margin-top:16px}
+
+/* 字段与控件 */
+.field{background:rgba(15,23,42,.65);border:1px solid var(--s800);border-radius:8px;padding:10px}
+.field-title{font-size:11px;font-weight:600;color:var(--s200);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.field-title small{font-family:var(--mono);font-size:9px;color:var(--s500);font-weight:400}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.row+.row{margin-top:8px}
+.row label{font-size:10px;color:var(--s400);min-width:34px}
+select,input[type=text]{font-family:inherit;font-size:11px;background:var(--s900);border:1px solid var(--s700);border-radius:4px;padding:4px 7px;color:var(--s200);outline:none;max-width:100%}
+select:focus,input[type=text]:focus{border-color:var(--cyan)}
+input[type=range]{accent-color:#0891b2;max-width:100%}
+.mini{font-size:10.5px;padding:5px 8px;border-radius:6px;border:1px solid var(--s700);background:var(--s900);color:var(--s300);cursor:pointer;white-space:nowrap}
+.mini:hover:not(:disabled){border-color:var(--cyan);color:#fff;background:#16233d}
+.mini:disabled{opacity:.4;cursor:not-allowed}
+.mini.primary{background:#0e7490;border-color:#0e7490;color:#fff}
+.mini.on{background:rgba(6,78,59,.5);border-color:#059669;color:#a7f3d0}
+.btn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.btn-grid .mini{width:100%;text-align:left;font-size:10px;padding:5px 7px}
+.btn-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.screen-frame{background:#000;border:1px solid var(--s800);border-radius:8px;padding:6px;box-shadow:inset 0 0 28px rgba(34,211,238,.06)}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:crosshair;border-radius:4px}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.metric{background:var(--s900);border:1px solid var(--s800);border-radius:6px;padding:6px 8px;font-family:var(--mono);font-size:10px;color:var(--s400)}
+.metric .lbl{font-size:9px;color:var(--s600);text-transform:uppercase;letter-spacing:.06em}
+.metric .v{font-size:15px;color:var(--cyan);font-weight:700;line-height:1.2}
+.meter{margin-top:5px;height:5px;border-radius:99px;background:var(--s800);overflow:hidden}
+.meter>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0891b2,var(--cyan));transition:width .15s}
+.led{width:8px;height:8px;border-radius:50%;background:var(--s600);display:inline-block;margin-right:5px}
+.led.on{background:var(--emerald);box-shadow:0 0 8px var(--emerald)}
+.note{font-size:10px;color:var(--s400);background:rgba(15,23,42,.65);border-left:2px solid #155e75;padding:6px 9px;border-radius:0 6px 6px 0;margin-top:8px}
+.note.warn{border-left-color:#b45309}
+
+/* LM75 实时读数区：左右列等高，读数垂直居中，按钮两列铺开 */
+.lm75-live>.span5,.lm75-live>.span7{display:flex;flex-direction:column;min-width:0}
+.lm75-gauge{flex:1;display:flex;flex-direction:column}
+.lm75-screen{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 16px;min-height:110px}
+.lm75-temp{font-family:var(--mono);font-size:38px;color:var(--cyan);font-weight:700;line-height:1.1;letter-spacing:.01em}
+.lm75-unit{font-size:11px;color:var(--s500);margin-top:6px}
+.lm75-actions{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.lm75-poll{width:100%}
+.kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border-radius:4px;background:#083344;border:1px solid #0e7490;color:#a5f3fc}
+
+/* 终端：参考页 height 420 的 term 面板 */
+.term-banner{font-family:var(--mono);font-size:10px;color:var(--s500);background:rgba(15,23,42,.6);border:1px solid var(--s800);border-radius:6px 6px 0 0;padding:6px 9px;border-bottom:none}
+.terminal{height:258px;overflow:auto;background:#020617;border:1px solid var(--s800);border-radius:0 0 6px 6px;padding:9px 10px;font-family:var(--mono);font-size:11px;line-height:1.65}
+.terminal.trace{border-radius:6px;height:100%}
+.entry{display:flex;gap:7px;padding:1px 0;white-space:pre-wrap;word-break:break-all}
+.entry .t{color:var(--s600);flex:0 0 88px}
+.entry .tag{flex:0 0 34px;font-size:9px;font-weight:700;padding:0 3px;border-radius:3px;border:1px solid var(--s700)}
+.entry .tag.TX{color:#a5b4fc;background:rgba(49,46,129,.4);border-color:#4338ca}
+.entry .tag.RX{color:#6ee7b7;background:rgba(6,78,59,.4);border-color:#065f46}
+.entry .tag.INFO{color:#67e8f9;background:rgba(8,51,68,.4);border-color:#0e7490}
+.entry .tag.ERR{color:#fca5a5;background:rgba(127,29,29,.4);border-color:#991b1b}
+.entry .msg{color:var(--s300);flex:1;min-width:0}
+.entry.TX .msg{color:#fcd34d}
+.cli-input{display:flex;gap:6px;align-items:center;margin-top:8px}
+.cli-input input{flex:1;font-family:var(--mono);font-size:11px}
+.prompt{font-family:var(--mono);font-size:12px;color:var(--cyan)}
+.quick{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.quick .mini{font-family:var(--mono);font-size:9.5px;padding:3px 6px;background:var(--s900);color:var(--s400)}
+
+/* 表格 / 清单 */
+table{width:100%;border-collapse:collapse;font-size:10px}
+th,td{text-align:left;padding:5px 7px;border-bottom:1px solid var(--s800);vertical-align:top;color:var(--s300)}
+th{color:var(--s400);font-weight:600}
+code,pre{font-family:var(--mono);font-size:10px;color:var(--cyan2)}
+pre{background:#020617;border:1px solid var(--s800);border-radius:6px;padding:9px;margin:8px 0;color:#a5f3fc;white-space:pre-wrap;word-break:break-all;max-height:150px;overflow:auto}
+.checklist{display:grid;gap:6px;font-size:10.5px;color:var(--s400)}
+.checklist label{display:flex;gap:7px;align-items:flex-start;cursor:pointer}
+.checklist input{margin-top:2px;accent-color:#0891b2}
+
+/* 底部 Live Bus Log：对齐参考页 */
+.logbar{border-top:1px solid var(--s800);background:var(--s900)}
+.logbar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;padding-bottom:8px}
+.logbar-title{display:flex;align-items:center;gap:8px;cursor:pointer}
+.logbar-title svg{width:14px;height:14px;color:var(--cyan)}
+.logbar-title b{font-size:12px;color:var(--s200);font-weight:600}
+.logbar-actions{display:flex;align-items:center;gap:6px}
+.logbar-actions .mini{font-size:10px;padding:3px 7px;background:transparent;border-color:transparent;color:var(--s400)}
+.logbar-actions .mini:hover{background:var(--s800);border-color:var(--s700)}
+.logbox{height:160px;overflow:auto;background:#020617;border:1px solid var(--s800);border-radius:8px;padding:10px;font-family:var(--mono);font-size:11px}
+.logbar.collapsed .logbox{display:none}
+.logbar.collapsed{padding-bottom:0}
+.log-empty{text-align:center;color:var(--s500);padding-top:36px;font-size:11px}
+
+/* 参考页 header UID / 未识别徽章 */
+.uid-badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:13px;padding:6px 12px;border-radius:6px;color:#6ee7b7;background:rgba(6,78,59,.45);border:1px solid #065f46;white-space:nowrap}
+.uid-badge svg{width:14px;height:14px}
+.warn-badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:6px 12px;border-radius:6px;color:#fcd34d;background:rgba(120,53,15,.4);border:1px solid #78350f;white-space:nowrap}
+
+/* 参考页「通用 I2C 工具箱」条 */
+.toolbox{background:rgba(15,23,42,.6);border:1px solid var(--s800);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:12px;justify-content:space-between;margin-bottom:12px}
+@media(min-width:1024px){.toolbox{flex-direction:row;align-items:center}}
+.toolbox-left{min-width:0}
+.toolbox-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toolbox-icon{width:32px;height:32px;flex:none;border-radius:8px;background:#083344;border:1px solid #155e75;display:flex;align-items:center;justify-content:center;color:var(--cyan)}
+.toolbox-icon svg{width:16px;height:16px}
+.toolbox-head h2{font-size:14px;font-weight:700;color:#f1f5f9;margin:0}
+.tag-mini{font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:4px;background:#020617;border:1px solid var(--s700);color:var(--cyan);white-space:nowrap}
+.toolbox-left p{margin:6px 0 0;font-size:11px;color:var(--s500);line-height:1.6}
+.toolbox-left p .cy{font-family:var(--mono);color:var(--cyan)}
+.toolbox-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none}
+.freq-label{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--s400);white-space:nowrap}
+.freq-label select{font-family:var(--mono);font-size:11px}
+
+/* 参考页固件状态条 Board / FW / UID / Reset / Bus / Uptime */
+.statusbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.status-fields{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.status-field{font-family:var(--mono);font-size:10px;color:var(--s400);background:rgba(15,23,42,.7);border:1px solid var(--s800);border-radius:4px;padding:4px 8px;white-space:nowrap}
+.status-field b{color:var(--s200);font-weight:500}
+.status-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.status-hint{font-family:var(--mono);font-size:10px;color:var(--s600);margin-bottom:16px}
+
+/* 红框「面板参数」整齐对齐 */
+.param-grid{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 8px;align-items:center}
+.param-grid label{font-size:10px;color:var(--s400);text-align:right;white-space:nowrap}
+.param-grid select{width:100%}
+.link-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid var(--s800);font-size:10px;color:var(--s400)}
+.link-row b{color:var(--s200)}
+
+/* footer */
+footer{border-top:1px solid var(--s900);background:rgba(2,6,23,.9);color:var(--s500);font-size:11px;padding:10px 20px}
+.footer-inner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+</style>
+<style id="uk55x-css">
+
+.ukx-fab{position:fixed;right:18px;bottom:18px;z-index:9998;display:flex;align-items:center;gap:7px;padding:9px 13px;border-radius:999px;border:1px solid #0e7490;background:#0f172a;color:#67e8f9;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.ukx-fab:hover{background:#164e63;color:#a5f3fc}
+.ukx-fab svg{width:15px;height:15px;flex:none}
+.ukx-panel{position:fixed;top:0;right:0;bottom:0;width:440px;max-width:92vw;z-index:9999;background:#0b1220;border-left:1px solid #0e7490;box-shadow:-18px 0 48px rgba(0,0,0,.55);transform:translateX(103%);transition:transform .22s ease;display:flex;flex-direction:column;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;font-size:12px}
+.ukx-panel.on{transform:translateX(0)}
+.ukx-head{padding:13px 16px;border-bottom:1px solid #1e293b;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;background:#0f172a}
+.ukx-head h2{margin:0;font-size:14px;color:#67e8f9;font-weight:700}
+.ukx-head p{margin:5px 0 0;font-size:11px;color:#94a3b8;line-height:1.5;word-break:break-word}
+.ukx-close{flex:none;background:#1e293b;border:1px solid #334155;color:#cbd5e1;border-radius:7px;width:26px;height:26px;line-height:1;cursor:pointer;font-size:15px}
+.ukx-close:hover{background:#334155;color:#fff}
+.ukx-body{flex:1;overflow-y:auto;padding:13px 16px 30px;scrollbar-color:#334155 #0b1220}
+.ukx-hero{background:linear-gradient(135deg,#082f49,#0f172a);border:1px solid #155e75;border-radius:10px;padding:11px 12px;margin-bottom:4px}
+.ukx-hero b{color:#a5f3fc;font-size:12.5px}
+.ukx-hero span{display:block;color:#94a3b8;font-size:11px;margin-top:5px;line-height:1.55}
+.ukx-sec{margin:12px 0 0;border:1px solid #1e293b;border-radius:10px;background:#0f172a;padding:10px 12px}
+.ukx-sec h3{margin:0 0 8px;font-size:11.5px;letter-spacing:.03em;color:#22d3ee;font-weight:700;border-bottom:1px solid #1e293b;padding-bottom:6px}
+.ukx-list{list-style:none;margin:0;padding:0}
+.ukx-list li{font-size:11.5px;line-height:1.65;color:#cbd5e1;padding:4px 0 4px 13px;position:relative;border-bottom:1px dashed #1e293b}
+.ukx-list li:last-child{border-bottom:0}
+.ukx-list li:before{content:"";position:absolute;left:1px;top:11px;width:4px;height:4px;border-radius:50%;background:#0e7490}
+.ukx-list li.ukx-kv{display:grid;grid-template-columns:104px 1fr;gap:8px;padding-left:2px}
+.ukx-list li.ukx-kv:before{display:none}
+.ukx-k{color:#94a3b8;font-size:11px}
+.ukx-v{color:#e2e8f0;font-size:11.5px;word-break:break-word}
+.ukx-list code,.ukx-tbl code{color:#fbbf24;background:#1e293b;padding:1px 4px;border-radius:3px;font-family:"JetBrains Mono",Consolas,monospace;font-size:10.5px}
+.ukx-tbl{width:100%;border-collapse:collapse;font-size:10.5px;margin-top:2px}
+.ukx-tbl th,.ukx-tbl td{border:1px solid #1e293b;padding:5px 6px;text-align:left;vertical-align:top;line-height:1.5}
+.ukx-tbl th{background:#1e293b;color:#67e8f9;font-weight:600;white-space:nowrap}
+.ukx-tbl td{color:#cbd5e1}
+.ukx-ok{color:#34d399;font-weight:700}
+.ukx-bad{color:#fb7185;font-weight:700}
+.ukx-foot{margin-top:14px;padding:10px 11px;border:1px dashed #334155;border-radius:9px;color:#64748b;font-size:10.5px;line-height:1.65}
+.ukx-banner{margin:0;padding:10px 16px;background:#451a03;border-bottom:1px solid #b45309;color:#fde68a;font:12px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;position:relative;z-index:9997}
+.ukx-banner b{color:#fbbf24}
+.ukx-banner code{color:#fcd34d;background:#78350f;padding:1px 4px;border-radius:3px}
+@media(max-width:520px){.ukx-panel{width:100vw;max-width:100vw}.ukx-fab{right:12px;bottom:12px}}
+
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div class="container header-inner">
+    <div class="brand">
+      <div class="logo">M</div>
+      <div class="brand-text">
+        <div class="brand-line">
+          <h1>MPU6050 六轴 IMU · UK557-WST2I2C</h1>
+          <span class="badge-mini">I2C</span>
+          <span class="badge-mini gray">6-axis IMU</span>
+        </div>
+        <p class="subtitle">三轴加速度 + 三轴陀螺 + 温度 · 0x68 / 0x69 · WHO_AM_I 0x68 / 0x70 · 14 字节突发读</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="uid-badge" id="uidBadge" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span id="uidText"></span></span>
+      <span class="warn-badge" id="warnBadge" style="display:none">未识别</span>
+      <span class="baud">Baud 115200</span>
+      <span class="conn-badge" id="connBadge"><i class="led" id="ledLink"></i><span id="connText">Disconnected</span></span>
+      <button class="btn" id="btnDisconnect" disabled>断开</button>
+      <button class="btn primary" id="btnConnect">连接</button>
+    </div>
+  </div>
+</header>
+
+<main class="container main">
+  <div class="toolbox">
+    <div class="toolbox-left">
+      <div class="toolbox-head">
+        <div class="toolbox-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></div>
+        <h2>MPU6050 六轴测试工具箱</h2>
+        <span class="tag-mini">0x68 / 0x69</span><span class="tag-mini">ACC+GYRO+TEMP</span><span class="tag-mini">0x3B r:14</span><span class="tag-mini">ID 0x68</span>
+      </div>
+    </div>
+    <div class="toolbox-right">
+      <label class="freq-label">时钟频率:
+        <select id="selFreq" disabled>
+          <option value="10000">10 kHz</option><option value="50000">50 kHz</option>
+          <option value="100000" selected>100 kHz</option><option value="400000">400 kHz</option>
+          <option value="1000000">1 MHz</option>
+        </select>
+      </label>
+      <button class="btn primary" id="btnScan" disabled>扫描总线</button>
+    </div>
+  </div>
+  <div class="workgrid">
+    <section class="panel">
+      <div class="panel-head">
+        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+        <span class="panel-title">MPU6050 六轴监视器 / 寄存器</span>
+        <span class="panel-hint">默认量程换算：ACC ±2 g / GYRO ±250 °/s</span>
+        <div class="spacer"></div>
+        <div class="tabs">
+          <button class="tab on" data-tab="live">实时监视</button>
+          <button class="tab" data-tab="tests">测试套件</button>
+          <button class="tab" data-tab="check">验证清单</button>
+        </div>
+      </div>
+
+      <div class="tabpane active" id="tab-live">
+
+        <div class="grid12">
+          <div class="span12">
+            <div class="field">
+              <div class="field-title">六轴实时读数 <small>由寄存器 / 测量帧换算</small></div>
+
+              <div style="margin-bottom:10px;border:1px solid var(--s700);border-radius:8px;background:linear-gradient(180deg,rgba(8,51,68,.30),rgba(15,23,42,.55));overflow:hidden">
+                <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:7px 10px;border-bottom:1px solid var(--s800);background:rgba(2,6,23,.35)">
+                  <button class="mini primary" id="btnHeroPoll">▶ 开始实测</button>
+                  <label style="font-size:9px;color:var(--s400);display:flex;align-items:center;gap:4px">间隔
+                    <select id="selPollMs" style="font-size:9px;padding:2px 4px">
+                      <option value="100">100 ms</option><option value="200">200 ms</option>
+                      <option value="300" selected>300 ms</option><option value="500">500 ms</option>
+                      <option value="1000">1 s</option></select></label>
+<label style="font-size:9px;color:var(--s400);display:flex;align-items:center;gap:4px">ACC FS<select id="selHero_afs" data-hero-param="afs" style="font-size:9px;padding:2px 4px"><option value="2" selected>±2 g</option><option value="4">±4 g</option><option value="8">±8 g</option><option value="16">±16 g</option></select></label>
+                  <label style="font-size:9px;color:var(--s400);display:flex;align-items:center;gap:4px">GYRO FS<select id="selHero_gfs" data-hero-param="gfs" style="font-size:9px;padding:2px 4px"><option value="250" selected>±250 °/s</option><option value="500">±500 °/s</option><option value="1000">±1000 °/s</option><option value="2000">±2000 °/s</option></select></label>
+                  <span style="flex:1"></span>
+                  <span class="tag-mini" id="heroState">待机</span>
+                  <button class="mini" id="btnHeroDemo" style="padding:3px 8px">载入演示帧</button>
+                </div>
+                <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px 9px">
+                  <div style="min-width:0">
+                    <div style="font-size:10px;color:var(--s400);letter-spacing:.4px">|a| 合成加速度</div>
+                    <div style="display:flex;align-items:baseline;gap:8px;margin-top:1px">
+                      <b id="heroVal" style="font-family:var(--mono);font-size:40px;font-weight:700;line-height:1.1;color:#818cf8;text-shadow:0 0 14px rgba(129,140,248,.35)">—</b>
+                      <span style="font-family:var(--mono);font-size:13px;color:var(--s400)">g</span>
+                    </div>
+                    <div id="heroSub" style="font-family:var(--mono);font-size:9px;color:var(--s500);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">0x3B 一次读 14 B（ACC/TEMP/GYRO）· T = raw/333.87 + 21 °C（MPU6500）</div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end;font-size:9px;color:var(--s500);white-space:nowrap">
+                    <span class="tag-mini" id="heroAddr">地址 0x68 / 0x69</span>
+                    <span class="tag-mini">WHO_AM_I 0x68 / 0x70</span>
+                    <span class="tag-mini">SLEEP = 0</span>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-top:1px solid var(--s800);background:rgba(2,6,23,.4);font-family:var(--mono);font-size:9px">
+                  <span style="color:var(--s600);flex:none">最近命令</span>
+                  <code id="heroCmd" style="flex:1;min-width:0;color:var(--cyan2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</code>
+                  <span id="heroEcho" style="color:var(--s500);flex:none">PWR_MGMT_1 = 0x6B（上电默认 SLEEP = 1）</span>
+                </div>
+              </div>
+
+              <div class="metrics" style="grid-template-columns:repeat(6,minmax(0,1fr))">
+                <div class="metric"><div class="lbl">WHO_AM_I</div><div class="v" id="mWho">—</div></div>
+                <div class="metric"><div class="lbl">电源状态</div><div class="v" id="mSleep">—</div></div>
+                <div class="metric"><div class="lbl">|加速度|</div><div class="v" id="mAcc">—</div></div>
+                <div class="metric"><div class="lbl">芯片温度</div><div class="v" id="mTemp">—</div></div>
+                <div class="metric"><div class="lbl">|角速度|</div><div class="v" id="mGyro">—</div></div>
+                <div class="metric"><div class="lbl">中断状态</div><div class="v" id="mInt">—</div></div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:minmax(0,1fr) 176px;gap:12px;align-items:center;margin-top:12px">
+                <div style="min-width:0">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;color:var(--s500);margin-bottom:4px">
+                    <span>X 轴加速度历史（最近 32 帧）</span>
+                    <span style="display:flex;align-items:center;gap:8px;flex:none">
+                      <b id="gValue" style="font-family:var(--mono);font-size:12px;color:var(--cyan2)">—</b>
+                      <button class="mini" id="btnGaugeDemo" style="padding:1px 6px">演示帧</button>
+                    </span>
+                  </div>
+                  <svg id="gChart" viewBox="0 0 200 46" preserveAspectRatio="none" style="display:block;width:100%;height:62px;background:rgba(15,23,42,.55);border:1px solid var(--s800);border-radius:6px">
+                    <line x1="0" y1="23" x2="200" y2="23" stroke="#1e293b" stroke-width="1" vector-effect="non-scaling-stroke"/>
+                    <polyline id="gPoly" fill="none" stroke="#22d3ee" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points=""/>
+                  </svg>
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px;font-size:9px">
+                    <span style="color:var(--s600)">±2 g 表盘</span>
+                    <span id="gMinMax" style="color:var(--s500);white-space:nowrap">min — / max —</span>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:104px">
+<div style="width:100%;text-align:center"><div style="font-size:9px;color:var(--s500);margin-bottom:4px">6 轴 IMU</div><div id="vzImuState" style="font-size:11px;color:var(--amber);margin-bottom:6px">—</div><svg id="vzCompass" viewBox="0 0 120 82" style="width:140px;height:96px"><circle cx="60" cy="40" r="36" fill="#0f172a" stroke="#1e293b" stroke-width="2"/><circle cx="60" cy="40" r="24" fill="none" stroke="#1e293b" stroke-width="1"/><line x1="24" y1="40" x2="96" y2="40" stroke="#1e293b"/><line x1="60" y1="4" x2="60" y2="76" stroke="#1e293b"/><circle id="vzBubble2" cx="60" cy="40" r="6" fill="#22d3ee" opacity="0.9"/><text x="60" y="80" text-anchor="middle" font-size="7" fill="#64748b">姿态罗盘 ACC</text></svg></div>
+                </div>
+              </div>
+
+              <div class="row" style="margin-top:10px">
+                <button class="mini primary" id="btnReadAll" disabled>读取全部</button>
+                <button class="mini" id="btnPoll" disabled>自动轮询</button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabpane" id="tab-tests">
+        <div class="panel-head" style="margin-bottom:10px">
+          <button class="mini primary" id="btnRunTests" disabled>▶ 全部运行</button>
+          <button class="mini" id="btnExportReport" disabled>导出报告</button>
+          <span class="panel-hint" id="testSummary">—</span>
+        </div>
+        <div class="note">测试按表格顺序执行；标记「写」的项目会修改器件寄存器或输出，请知悉恢复方式。只读项目可安全重复运行。</div>
+        <table id="testTable" style="margin-top:10px">
+          <thead><tr><th>#</th><th>项目</th><th>CLI 命令</th><th>预期判据</th><th>结果</th><th>操作</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="field" style="margin-top:12px">
+          <div class="field-title">CLI 回显预览 <small>最近一条命令</small></div>
+          <pre id="cmdPreview">—</pre>
+        </div>
+      </div>
+
+      <div class="tabpane" id="tab-check">
+        <div class="checklist">
+        <label><input type="checkbox" id="ck1"/> 扫描发现 0x68（AD0 低）或 0x69（AD0 高）；WHO_AM_I 始终为 0x68</label>
+        <label><input type="checkbox" id="ck2"/> 上电默认 PWR_MGMT_1=0x40（SLEEP=1）；写 0x01 唤醒并选择陀螺 X PLL</label>
+        <label><input type="checkbox" id="ck3"/> 0x3B 起一次读 14 字节，顺序为 ACC_X/Y/Z、TEMP、GYRO_X/Y/Z</label>
+        <label><input type="checkbox" id="ck4"/> 静止时加速度合矢量约 1 g、陀螺三轴接近 0；温度换算 T/333.87 + 21 °C（MPU6500）</label>
+        <label><input type="checkbox" id="ck5"/> FS_SEL / AFS_SEL 改变后换算灵敏度同步改变；默认 ±250 °/s 与 ±2 g</label>
+        <label><input type="checkbox" id="ck6"/> INT_STATUS 读后相关位自动清零；DRDY 需读走数据寄存器才能解除粘滞</label>
+        <label><input type="checkbox" id="ck7"/> 自检的官方判据依赖 Product Specification，且要求陀螺 ±250 °/s、加速度 ±8 g</label>
+        <label><input type="checkbox" id="ck8"/> DMP / FIFO 属进阶功能；本页仅验证寄存器访问与原始帧换算</label>
+        </div>
+        <div class="note">勾选用于人工记录；自动化判定请以「测试套件」结果为准。验证顺序遵循故障复盘：写入 → 直接校验（不读回）→ 读回核对 → 独立比对。</div>
+      </div>
+    </section>
+
+    <div class="rightcol">
+    <section class="panel">
+      <div class="panel-head">
+        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        <span class="panel-title">交互式 CLI 终端</span>
+        <span class="panel-hint">115200 8N1 · ↑/↓ 历史 · 命令直接下发固件</span>
+      </div>
+      <div class="term-banner">UK557-WST2I2C · I2C 交互终端 · help 查看指令 · Ctrl+L 清屏</div>
+      <div class="terminal" id="log"></div>
+      <div class="cli-input">
+        <span class="prompt">I2C&gt;</span>
+        <input id="cliInput" type="text" placeholder="例如：read 0x68 0x00 4" autocomplete="off" />
+        <button class="mini primary" id="btnCli" disabled>发送</button>
+      </div>
+      <div class="quick">
+        <button class="mini" data-cmd-tpl="scan">scan</button>
+        <button class="mini" data-cmd-tpl="ping @A">ping @A</button>
+        <button class="mini" data-cmd-tpl="{@A 0x75 r:1}">读 ID</button>
+        <button class="mini" data-cmd-tpl="{@A 0x6B r:1}">读电源</button>
+        <button class="mini" data-cmd-tpl="{@A 0x3B r:14}">读 14 字节</button>
+        <button class="mini" data-cmd-tpl="[@A 0x6B 0x01]">唤醒</button>
+        <button class="mini" data-cmd-tpl="{@A 0x3A r:1}">读中断</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span class="panel-title">加速度 / 陀螺仪 / 温度（单次读回 14 字节）</span>
+      </div>
+      <div style="padding:2px 0"><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><div><div style="font-size:9px;color:var(--s500);margin-bottom:6px">ACC ±2 g</div><div style="display:flex;align-items:center;gap:6px;font-size:9px;font-family:var(--mono)"><span style="width:26px;color:#f87171">AX</span><div style="position:relative;flex:1;height:9px;background:var(--s800);border-radius:5px;overflow:hidden"><div style="position:absolute;left:50%;top:0;width:1px;height:9px;background:var(--s600)"></div><i id="vzA0" style="position:absolute;top:0;height:9px;left:50%;width:0;border-radius:4px;background:#f87171"></i></div><b id="vzA0V" style="width:58px;text-align:right;color:var(--s300);font-weight:500">—</b></div><div style="height:5px"></div><div style="display:flex;align-items:center;gap:6px;font-size:9px;font-family:var(--mono)"><span style="width:26px;color:#34d399">AY</span><div style="position:relative;flex:1;height:9px;background:var(--s800);border-radius:5px;overflow:hidden"><div style="position:absolute;left:50%;top:0;width:1px;height:9px;background:var(--s600)"></div><i id="vzA1" style="position:absolute;top:0;height:9px;left:50%;width:0;border-radius:4px;background:#34d399"></i></div><b id="vzA1V" style="width:58px;text-align:right;color:var(--s300);font-weight:500">—</b></div><div style="height:5px"></div><div style="display:flex;align-items:center;gap:6px;font-size:9px;font-family:var(--mono)"><span style="width:26px;color:#818cf8">AZ</span><div style="position:relative;flex:1;height:9px;background:var(--s800);border-radius:5px;overflow:hidden"><div style="position:absolute;left:50%;top:0;width:1px;height:9px;background:var(--s600)"></div><i id="vzA2" style="position:absolute;top:0;height:9px;left:50%;width:0;border-radius:4px;background:#818cf8"></i></div><b id="vzA2V" style="width:58px;text-align:right;color:var(--s300);font-weight:500">—</b></div><div style="height:5px"></div></div><div><div style="font-size:9px;color:var(--s500);margin-bottom:6px">GYRO ±250 °/s</div><div style="display:flex;align-items:center;gap:6px;font-size:9px;font-family:var(--mono)"><span style="width:26px;color:#f87171">GX</span><div style="position:relative;flex:1;height:9px;background:var(--s800);border-radius:5px;overflow:hidden"><div style="position:absolute;left:50%;top:0;width:1px;height:9px;background:var(--s600)"></div><i id="vzG0" style="position:absolute;top:0;height:9px;left:50%;width:0;border-radius:4px;background:#f87171"></i></div><b id="vzG0V" style="width:58px;text-align:right;color:var(--s300);font-weight:500">—</b></div><div style="height:5px"></div><div style="display:flex;align-items:center;gap:6px;font-size:9px;font-family:var(--mono)"><span style="width:26px;color:#34d399">GY</span><div style="position:relative;flex:1;height:9px;background:var(--s800);border-radius:5px;overflow:hidden"><div style="position:absolute;left:50%;top:0;width:1px;height:9px;background:var(--s600)"></div><i id="vzG1" style="position:absolute;top:0;height:9px;left:50%;width:0;border-radius:4px;background:#34d399"></i></div><b id="vzG1V" style="width:58px;text-align:right;color:var(--s300);font-weight:500">—</b></div><div style="height:5px"></div><div style="display:flex;align-items:center;gap:6px;font-size:9px;font-family:var(--mono)"><span style="width:26px;color:#818cf8">GZ</span><div style="position:relative;flex:1;height:9px;background:var(--s800);border-radius:5px;overflow:hidden"><div style="position:absolute;left:50%;top:0;width:1px;height:9px;background:var(--s600)"></div><i id="vzG2" style="position:absolute;top:0;height:9px;left:50%;width:0;border-radius:4px;background:#818cf8"></i></div><b id="vzG2V" style="width:58px;text-align:right;color:var(--s300);font-weight:500">—</b></div><div style="height:5px"></div></div></div><div style="margin-top:8px"><div style="display:flex;align-items:center;gap:6px;font-size:9px;font-family:var(--mono)"><span style="width:26px;color:#fbbf24">TEMP</span><div style="position:relative;flex:1;height:9px;background:var(--s800);border-radius:5px;overflow:hidden"><i id="vzTempBar" style="position:absolute;top:0;height:9px;left:0;width:0;border-radius:4px;background:#fbbf24"></i></div><b id="vzTempBarV" style="width:58px;text-align:right;color:var(--s300);font-weight:500">—</b></div></div><div style="display:flex;justify-content:space-between;gap:8px;margin-top:9px;font-size:9px;color:var(--s400)"><span>|ω| <b id="vzOmega" style="color:var(--cyan2)">—</b></span><span>芯片温度 <b id="vzTempVal" style="color:var(--amber)">—</b></span><span>PWR <b id="vzSleep" style="color:var(--s300)">—</b></span></div></div>
+    </section>
+    </div>
+  </div>
+
+  <div class="logbar collapsed" id="logbar">
+    <div class="logbar-head">
+      <div class="logbar-title" id="traceToggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><b>Live Bus Log</b><span class="panel-hint" id="traceCount">0 条</span></div>
+      <div class="logbar-actions">
+        <button class="mini" id="btnTraceToggle">展开</button>
+        <button class="mini" id="btnTraceCopy">复制</button>
+        <button class="mini" id="btnTraceClear">清空</button>
+        <button class="mini" id="btnClearLog">清主终端</button>
+      </div>
+    </div>
+    <div class="logbox" id="traceLog"><div class="log-empty">暂无通信数据：连接适配器后，每条 CLI 命令与回显都会实时记录</div></div>
+  </div>
+</main>
+
+<footer><div class="container footer-inner"><span>UK557-WST2I2C · MPU6050 六轴 IMU 测试验证页</span><span id="logCount">0 条</span></div></footer>
+
+<script>
+const PAGE_TITLE = "MPU6050 六轴 IMU";
+const state = {"addr": 104, "who": 0x70};
+class UK557 {
+  constructor() {
+    this.port = null; this.writer = null; this.reader = null;
+    this.raw = ""; this.pendingLines = []; this.cmdResolve = null; this.cmdTimer = 0;
+    this.cmdChain = Promise.resolve(); this.discardUntilPrompt = false;
+    this.echoSigs = []; this.cmdNeedOutput = false; this.cmdExpectRead = false; this.cmdSentAt = 0;
+    this.connected = false; this.verified = false; this.identity = null;
+    this.onLog = () => {}; this.onChange = () => {};
+  }
+  log(tag, text) { this.onLog(tag, text); }
+  isEchoFragment(line) {
+    const s = strip(line);
+    if (!s) return true;
+    for (const sig of this.echoSigs) {
+      if (!sig) continue;
+      // 行编辑器逐字符回显会产出 "I2C> {0x48 0x00" / "{0x48 0x00" 等前缀碎片，
+      // 只要 stripped 行是本次命令的前缀子串即判为回显。
+      if (sig.includes(s)) return true;
+    }
+    return /^(I2C>|eeprom>)\s*$/.test(s);
+  }
+  async connect() {
+    if (!("serial" in navigator)) { this.log("ERR", "当前浏览器不支持 Web Serial API（需 Chrome/Edge 89+，https 或 localhost）"); return false; }
+    if (this.connected) return true;
+    try {
+      const port = await navigator.serial.requestPort();
+      await port.open({ baudRate: BAUD });
+      this.port = port; this.writer = port.writable.getWriter();
+      this.raw = ""; this.pendingLines = []; this.discardUntilPrompt = false;
+      this.readLoop(); this.connected = true; this.onChange();
+      this.log("INFO", `串口已打开 @ ${BAUD} 8N1`);
+      await this.waitPrompt(2500);
+      await this.identify();
+      return true;
+    } catch (e) {
+      this.log("ERR", "串口打开失败：" + (e?.message || e));
+      await this.cleanup(); return false;
+    }
+  }
+  async cleanup() {
+    // 先摘引用并清标志，阻止 readLoop 在 cancel 后重新 getReader() 抢锁；
+    // 否则 port.close() 会因 readable 被新 reader 锁住而抛错，串口实际不关闭。
+    const port = this.port;
+    this.port = null;
+    this.connected = false;
+    try {
+      if (this.reader) { try { await this.reader.cancel(); } catch {} try { this.reader.releaseLock(); } catch {} this.reader = null; }
+      if (this.writer) { try { this.writer.releaseLock(); } catch {} this.writer = null; }
+      if (port) { try { await port.close(); } catch {} }
+    } catch {}
+    this.verified = false; this.identity = null;
+    this.raw = ""; this.pendingLines = []; this.discardUntilPrompt = false;
+    if (this.cmdTimer) { clearTimeout(this.cmdTimer); this.cmdTimer = 0; }
+    if (this.cmdResolve) { const r = this.cmdResolve; this.cmdResolve = null; r([]); }
+    this.onChange();
+  }
+  async disconnect() { await this.cleanup(); this.log("INFO", "串口已断开"); }
+  async readLoop() {
+    try {
+      while (this.port?.readable) {
+        this.reader = this.port.readable.getReader();
+        try {
+          for (;;) {
+            const { value, done } = await this.reader.read();
+            if (done) break;
+            if (value) this.feed(value);
+          }
+        } finally { try { this.reader.releaseLock(); } catch {} this.reader = null; }
+      }
+    } catch (e) { if (this.connected) this.log("ERR", "读取串口异常：" + (e?.message || e)); }
+    if (this.connected) { this.log("ERR", "串口读取结束（设备拔出或链路断开）"); await this.cleanup(); }
+  }
+  feed(buf) {
+    this.raw += new TextDecoder().decode(buf);
+    let i;
+    while ((i = this.raw.search(/\r\n|\r|\n/)) >= 0) {
+      let line = strip(this.raw.slice(0, i)).trim();
+      const two = this.raw[i] === "\r" && this.raw[i + 1] === "\n";
+      this.raw = this.raw.slice(i + (two ? 2 : 1));
+      if (!line) continue;
+      if (this.discardUntilPrompt) { this.log("RX", line); continue; }
+      if (this.isEchoFragment(line)) continue;
+      this.pendingLines.push(line); this.log("RX", line);
+    }
+    if (this.atPrompt()) {
+      if (this.discardUntilPrompt) { this.discardUntilPrompt = false; this.raw = ""; this.pendingLines = []; return; }
+      if (this.cmdResolve && this.pendingLines.length === 0 && this.raw.length < 40 && Date.now() - this.cmdSentAt < 40) { this.raw = ""; return; }
+      if (this.cmdResolve && this.cmdNeedOutput && !this.pendingLines.some(l => /I2C WRITE ->|I2C READ <-/i.test(l))) { this.raw = ""; return; }
+      // 复合读结果可能比提示符晚一个 CDC 分片；未拿到 Hex/错误行前不提前 settle。
+      if (this.cmdResolve && this.cmdExpectRead && !this.pendingLines.some(l => /Hex:|ERROR|no ack|failed to write register/i.test(l))) { this.raw = ""; return; }
+      const rest = strip(this.raw).trim();
+      if (rest && !this.isEchoFragment(rest)) { this.pendingLines.push(rest); this.log("RX", rest); }
+      this.raw = "";
+      this.settle();
+    }
+  }
+  atPrompt() { return /(?:I2C>|eeprom>)\s*$/.test(strip(this.raw)); }
+  settle() {
+    if (!this.cmdResolve) return;
+    const resolve = this.cmdResolve, lines = this.pendingLines;
+    this.pendingLines = []; this.cmdResolve = null;
+    if (this.cmdTimer) { clearTimeout(this.cmdTimer); this.cmdTimer = 0; }
+    resolve(lines);
+  }
+  waitPrompt(ms) {
+    return new Promise(resolve => {
+      const t = setInterval(() => { if (this.atPrompt()) { this.raw = ""; clearInterval(t); resolve(); } }, 50);
+      setTimeout(() => { clearInterval(t); resolve(); }, ms);
+    });
+  }
+  cmd(text, timeout = 4000, payload = null) {
+    if (!this.connected || !this.writer) return Promise.reject(new Error("串口未连接"));
+    if (!text.trim()) return Promise.reject(new Error("不允许发送空行（空行 = 重复上一条命令）"));
+    const run = async () => {
+      if (!this.connected || !this.writer) throw new Error("串口未连接");
+      if (this.discardUntilPrompt) {
+        const end = Date.now() + 600;
+        while (this.discardUntilPrompt && Date.now() < end) await new Promise(r => setTimeout(r, 20));
+        this.discardUntilPrompt = false; this.raw = "";
+      }
+      this.pendingLines = [];
+      this.echoSigs = ["I2C> " + text, "eeprom> " + text, text.trim()];
+      this.cmdNeedOutput = /^\s*\[/.test(text);
+      this.cmdExpectRead = /^\s*\{/.test(text);
+      const p = new Promise(resolve => {
+        this.cmdResolve = resolve;
+        this.cmdTimer = setTimeout(() => {
+          this.log("ERR", `命令超时（${timeout}ms）：${text}`);
+          this.discardUntilPrompt = true;
+          const r = this.cmdResolve, lines = this.pendingLines;
+          this.pendingLines = []; this.cmdResolve = null;
+          if (r) r(lines);
+        }, timeout);
+      });
+      this.log("TX", text);
+      this.cmdSentAt = Date.now();
+      await this.writer.write(new TextEncoder().encode(text + "\n"));
+      if (payload && payload.length) {
+        await this.writer.write(payload);
+        this.log("TX", `>> ${payload.length} B 原始二进制 payload`);
+      }
+      return await p;
+    };
+    const r = this.cmdChain.then(run, run);
+    this.cmdChain = r.then(() => {}, () => {});
+    return r;
+  }
+  async identify() {
+    const lines = await this.cmd("status", 3000);
+    const get = k => lines.find(l => l.startsWith(k))?.slice(k.length).trim() || "";
+    const board = get("Board:");
+    const fw = get("FW:");
+    this.identity = { board, fw, serial: get("Serial:"), reset: get("Reset:"), uptime: get("Uptime:"), bus: get("Bus:") };
+    this.verified = /UK557/i.test(board);
+    this.onChange();
+    return this.verified;
+  }
+  async ping(addr, timeout = 1500) {
+    const lines = await this.cmd(`ping 0x${HEX(addr)}`, timeout);
+    return lines.some(l => /PING/i.test(l) && /\bACK\b/.test(l));
+  }
+  async scan() {
+    const lines = await this.cmd("scan", 16000);
+    return [...new Set(lines.map(l => l.match(/Found device at 0x([0-9A-Fa-f]{2})/)?.[1]).filter(Boolean).map(h => parseInt(h, 16)))];
+  }
+  async setFreq(hz) {
+    const lines = await this.cmd(`config freq ${hz}`, 2500);
+    if (!lines.some(l => /I2C frequency set to/i.test(l))) throw new Error("频率设置未确认：" + (lines.at(-1) || "无回显"));
+    return hz;
+  }
+  async writeFrame(bytes) {
+    const text = `[0x${HEX(state.addr)} ${bytes.map(b => "0x" + HEX(b)).join(" ")}]`;
+    preview(text);
+    const lines = await this.cmd(text, 5000);
+    if (!lines.some(l => /Result:\s*SUCCESS/i.test(l))) throw new Error("写事务未确认：" + (lines.at(-1) || "无回显"));
+    return lines;
+  }
+  // v2.2.0 二进制快路径：一次 CDC 往返写入整帧，0x40 数据控制字由固件逐帧加。
+  async writeBulk(bytes) {
+    if (!this.fastBin) throw new Error("固件不支持 wb 二进制批量写");
+    const text = `wb 0x${HEX(state.addr)} ${bytes.length} 0x40`;
+    preview(text + `  + ${bytes.length} B payload`);
+    const lines = await this.cmd(text, 6000, bytes);
+    if (!lines.some(l => /Result:\s*SUCCESS/i.test(l))) throw new Error("批量写未确认：" + (lines.at(-1) || "无回显"));
+    return lines;
+  }
+  async command(list) { return this.writeFrame([0x00, ...list]); }
+  async data(bytes) { return this.writeFrame([0x40, ...bytes]); }
+}
+/* ===== UK55x I2C 器件测试页 · 公共逻辑（所有页面共享） ===== */
+const $ = id => document.getElementById(id);
+const HEX = n => (n & 255).toString(16).toUpperCase().padStart(2, "0");
+const now = () => { const d = new Date(); return d.toTimeString().slice(0, 8) + "." + String(d.getMilliseconds()).padStart(3, "0"); };
+function cmdOf(t) { return typeof t.cmd === "function" ? t.cmd(state) : t.cmd; }
+const BAUD = 115200;
+// 固件行编辑器会输出 \x1b[K（擦除行尾），原仅清 SGR 颜色序列，导致回显碎片漏网。
+function strip(s) { return String(s).replace(/\x1b\[[0-9;?]*[A-Za-z]/g, ""); }
+const cli = new UK557();
+
+function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+function log(tag, text) {
+  const box = $("log"), el = document.createElement("div");
+  el.className = "entry " + tag;
+  el.innerHTML = `<span class="t">${now()}</span><span class="tag ${tag}">${tag}</span><span class="msg">${escapeHtml(text)}</span>`;
+  if (box) { box.appendChild(el); while (box.childElementCount > 400) box.removeChild(box.firstChild); box.scrollTop = box.scrollHeight; }
+  const tb = $("traceLog");
+  if (tb) {
+    const emp = tb.querySelector(".log-empty"); if (emp) emp.remove();
+    const te = document.createElement("div"); te.className = "entry " + tag;
+    te.innerHTML = `<span class="t">${now()}</span><span class="tag ${tag}">${tag}</span><span class="msg">${escapeHtml(text)}</span>`;
+    tb.appendChild(te); while (tb.childElementCount > 240) tb.removeChild(tb.firstChild); tb.scrollTop = tb.scrollHeight;
+    if ($("traceCount")) $("traceCount").textContent = tb.childElementCount + " 条";
+  }
+  if ($("logCount")) $("logCount").textContent = box ? box.childElementCount + " 条" : "0 条";
+}
+function preview(text) { if ($("cmdPreview")) $("cmdPreview").textContent = text; }
+cli.onLog = log;
+cli.onChange = refreshStatus;
+
+/* 每页定制：返回需要随连接禁用的按钮 id 列表 + 附加状态刷新 */
+function extraControlIds() { return []; }
+function extraRefresh() {}
+
+function refreshStatus() {
+  $("btnConnect").disabled = cli.connected;
+  $("btnDisconnect").disabled = !cli.connected;
+  const base = ["btnScan", "btnPing", "btnIdent", "selFreq", "btnCli", "btnRunTests", "btnExportReport"];
+  (base.concat(extraControlIds())).forEach(id => { const e = $(id); if (e) e.disabled = !cli.connected; });
+  const idn = cli.identity || {}, serial = idn.serial || "";
+  if ($("uidText")) $("uidText").textContent = serial;
+  if ($("uidBadge")) $("uidBadge").style.display = (cli.verified && serial) ? "inline-flex" : "none";
+  if ($("warnBadge")) $("warnBadge").style.display = (cli.connected && !cli.verified) ? "inline-flex" : "none";
+  if ($("statusHint")) $("statusHint").textContent = cli.connected
+    ? (cli.verified ? "已校验 UK557 · 可开始器件测试（写操作请注意恢复原值）" : "已连接，等待身份校验…")
+    : "未连接适配器 —— 点击右上角「连接」选择 UK557 串口（Web Serial）；切勿设为 1200 bps（会触发 DUF）";
+  $("connText").textContent = cli.connected ? "Connected" : "Disconnected";
+  $("connBadge").classList.toggle("on", cli.connected);
+  if ($("cState")) { $("cState").textContent = cli.connected ? (cli.verified ? "已校验 UK557" : "已连接，身份未匹配") : "未连接"; $("cState").parentElement.className = "chip " + (cli.connected ? (cli.verified ? "ok" : "bad") : ""); }
+  if ($("cAddr")) $("cAddr").textContent = "0x" + HEX(state.addr);
+  if ($("ledLink")) $("ledLink").classList.toggle("on", cli.connected);
+  if ($("ledText")) $("ledText").textContent = cli.connected ? "在线" : "离线";
+  extraRefresh();
+}
+async function guard() { if (!cli.connected) { log("ERR", "请先连接 UK557"); return false; } return true; }
+
+/* ---------- 测试套件 ---------- */
+/* TESTS 每项：{id,name,cmd,expect,timeout,safe,desc,check:(lines,state)=>bool} */
+let testResults = [];
+function renderTests() {
+  const tb = document.querySelector("#testTable tbody"); if (!tb) return;
+  tb.innerHTML = "";
+  TESTS.forEach((t, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${t.id}</td><td>${escapeHtml(t.name)}${t.safe ? "" : ' <span class="tag-mini" style="color:#fcd34d">写</span>'}</td>` +
+      `<td><code>${escapeHtml(cmdOf(t))}</code></td><td>${escapeHtml(t.expect || "")}</td>` +
+      `<td id="res-${t.id}">—</td><td><button class="mini" data-run="${i}">运行</button></td>`;
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll("[data-run]").forEach(b => b.onclick = () => runOne(TESTS[+b.dataset.run]));
+  if ($("testSummary")) $("testSummary").textContent = `共 ${TESTS.length} 项`;
+}
+async function runOne(t) {
+  if (!await guard()) return null;
+  const cell = $("res-" + t.id); if (cell) { cell.textContent = "运行中…"; cell.style.color = "#fbbf24"; }
+  // r 必须在 try 之外声明：否则 return r 在块外访问 const r 会抛 ReferenceError，
+  // 导致 runAll 在首项之后整体中断（曾使导出报告只剩 T0 一行）。
+  let r = { id: t.id, name: t.name, ok: false, detail: "" };
+  try {
+    const lines = await cli.cmd(cmdOf(t), t.timeout || 6000);
+    let ok = false;
+    try { ok = !!t.check(lines, state); } catch (e) { ok = false; }
+    r = { id: t.id, name: t.name, ok, detail: lines.slice(-3).join(" | ") };
+    if (cell) { cell.textContent = ok ? "PASS" : "FAIL"; cell.style.color = ok ? "#34d399" : "#fb7185"; }
+    log(ok ? "INFO" : "ERR", `[${t.id}] ${t.name} → ${ok ? "PASS" : "FAIL"}`);
+  } catch (e) {
+    r = { id: t.id, name: t.name, ok: false, detail: e.message || String(e) };
+    if (cell) { cell.textContent = "ERR"; cell.style.color = "#fb7185"; }
+    log("ERR", `[${t.id}] ${t.name} → 异常：${r.detail}`);
+  }
+  const idx = testResults.findIndex(x => x.id === t.id);
+  if (idx >= 0) testResults[idx] = r; else testResults.push(r);
+  updateSummary();
+  return r;
+}
+function updateSummary() {
+  if (!$("testSummary")) return;
+  const p = testResults.filter(x => x.ok).length, f = testResults.filter(x => !x.ok).length;
+  $("testSummary").textContent = `PASS ${p} / FAIL ${f} / 共 ${TESTS.length}`;
+}
+let testsRunning = false;
+async function runAll() {
+  if (!await guard()) return;
+  if (testsRunning) { log("ERR", "测试套件正在运行，请等待完成"); return; }
+  testsRunning = true;
+  const btn = $("btnRunTests"); if (btn) btn.disabled = true;
+  testResults = [];
+  try {
+    for (const t of TESTS) {
+      try { await runOne(t); }
+      catch (e) { log("ERR", `[${t.id}] 调度异常，已跳过：${e && e.message || e}`); }
+    }
+    log("INFO", `测试套件完成：PASS ${testResults.filter(x => x.ok).length} / ${TESTS.length}`);
+  } finally {
+    testsRunning = false;
+    if (btn) btn.disabled = false;
+  }
+}
+function exportReport() {
+  const head = `# ${PAGE_TITLE} 测试验证报告\n\n时间：${new Date().toLocaleString()}\n设备：${(cli.identity && cli.identity.board) || "未校验"}\n\n| 项目 | 结果 |\n|---|---|\n`;
+  const byId = new Map(testResults.map(r => [r.id, r]));
+  const body = TESTS.map(t => {
+    const r = byId.get(t.id);
+    return r ? `| ${r.id} ${r.name} | ${r.ok ? "PASS" : "FAIL"} |` : `| ${t.id} ${t.name} | 未运行 |`;
+  }).join("\n");
+  const blob = new Blob([head + body + "\n"], { type: "text/markdown;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "uk557-test-report.md"; a.click();
+}
+
+/* ---------- CLI ---------- */
+const cliInput = $("cliInput"); const hist = []; let histIdx = -1;
+async function sendCli() {
+  const text = cliInput.value.trim(); if (!text || !await guard()) return;
+  hist.push(text); histIdx = hist.length; cliInput.value = "";
+  try { const lines = await cli.cmd(text, /scan/.test(text) ? 16000 : 6000); log("INFO", "命令返回 " + lines.length + " 行"); }
+  catch (e) { log("ERR", e.message); }
+}
+
+/* ---------- 事件绑定（通用） ---------- */
+$("btnConnect").onclick = async () => { await cli.connect(); refreshStatus(); };
+$("btnDisconnect").onclick = async () => { stopPolling(); await cli.disconnect(); refreshStatus(); };
+if ($("btnIdent")) $("btnIdent").onclick = async () => { if (await guard()) { await cli.identify(); log("INFO", cli.verified ? "身份校验通过：" + cli.identity.board : "身份未匹配 UK557"); } };
+if ($("btnPing")) $("btnPing").onclick = async () => { if (!await guard()) return; const ok = await cli.ping(state.addr); log(ok ? "INFO" : "ERR", `ping 0x${HEX(state.addr)} → ${ok ? "ACK" : "NACK"}`); };
+$("btnScan").onclick = async () => { if (!await guard()) return; log("INFO", "开始扫描 0x01–0x7E（约 12 s）"); const found = await cli.scan(); log("INFO", found.length ? "发现：" + found.map(a => "0x" + HEX(a)).join(" ") : "未发现器件"); if (window.onScanFound) onScanFound(found); };
+$("selFreq").onchange = async e => { if (!cli.connected) return; try { await cli.setFreq(+e.target.value); log("INFO", "I²C 速率已设为 " + e.target.value + " Hz"); } catch (err) { log("ERR", err.message); } };
+$("btnCli").onclick = sendCli;
+cliInput.addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); sendCli(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); if (histIdx > 0) cliInput.value = hist[--histIdx]; }
+  else if (e.key === "ArrowDown") { e.preventDefault(); if (histIdx < hist.length - 1) cliInput.value = hist[++histIdx]; else { histIdx = hist.length; cliInput.value = ""; } }
+});
+$("btnRunTests").onclick = runAll;
+if ($("btnExportReport")) $("btnExportReport").onclick = exportReport;
+$("btnClearLog").onclick = () => { $("log").innerHTML = ""; $("logCount").textContent = "0 条"; };
+if ($("btnTraceClear")) $("btnTraceClear").onclick = () => { $("traceLog").innerHTML = '<div class="log-empty">暂无通信数据：连接适配器后，每条 CLI 命令与回显都会实时记录</div>'; $("traceCount").textContent = "0 条"; };
+if ($("btnTraceCopy")) $("btnTraceCopy").onclick = async () => {
+  const text = [...$("traceLog").querySelectorAll(".entry")].map(x => "[" + x.querySelector(".t").textContent + "] [" + x.querySelector(".tag").textContent + "] " + x.querySelector(".msg").textContent).join("\r\n");
+  try { await navigator.clipboard.writeText(text); $("btnTraceCopy").textContent = "已复制"; setTimeout(() => $("btnTraceCopy").textContent = "复制", 2000); } catch {}
+};
+const toggleTrace = () => { const bar = $("logbar"); bar.classList.toggle("collapsed"); const b = $("btnTraceToggle"); if (b) b.textContent = bar.classList.contains("collapsed") ? "展开" : "折叠"; };
+if ($("traceToggle")) $("traceToggle").onclick = toggleTrace;
+if ($("btnTraceToggle")) $("btnTraceToggle").onclick = toggleTrace;
+document.querySelectorAll(".tab").forEach(btn => { btn.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === btn));
+  document.querySelectorAll(".tabpane").forEach(x => x.classList.toggle("active", x.id === "tab-" + btn.dataset.tab));
+}; });
+document.querySelectorAll("[data-cmd]").forEach(btn => { btn.onclick = () => { if (!cli.connected) { log("ERR", "请先连接 UK557"); return; } cliInput.value = btn.dataset.cmd; sendCli(); }; });
+
+/* 每页定制初始化：renderTests() 由定制 JS 在 TESTS 定义后调用 */
+// setTimeout / setInterval 共用同一 ID 池，两种计时器都用 clearTimeout 停止。
+function stopPolling() { if (window.pollTimer) { clearTimeout(window.pollTimer); window.pollTimer = 0; const b = $("btnPoll"); if (b) { b.classList.remove("on"); b.textContent = "自动轮询"; } } }
+refreshStatus();
+log("INFO", PAGE_TITLE + " 测试页已就绪；连接串口后可扫描、读取并运行器件测试套件。");
+
+/* ---------- 本页定制 ---------- */
+
+const REG_ROWS = [
+  {
+    "key": "who",
+    "addr": "0x75",
+    "name": "WHO_AM_I",
+    "cmd": "{@A 0x75 r:1}",
+    "want": 1,
+    "timeout": 5000
+  },
+  {
+    "key": "pwr",
+    "addr": "0x6B",
+    "name": "PWR_MGMT_1",
+    "cmd": "{@A 0x6B r:1}",
+    "want": 1,
+    "timeout": 5000
+  },
+  {
+    "key": "frame",
+    "addr": "0x3B",
+    "name": "ACCEL/TEMP/GYRO 14B",
+    "cmd": "{@A 0x3B r:14}",
+    "want": 14,
+    "timeout": 7000
+  },
+  {
+    "key": "int",
+    "addr": "0x3A",
+    "name": "INT_STATUS",
+    "cmd": "{@A 0x3A r:1}",
+    "want": 1,
+    "timeout": 5000
+  }
+];
+const ACCEPT_ADDR = (a) => a === 0x68 || a === 0x69;
+const PICK_HIT = (hits) => hits.find(a => a === 0x68) || hits[0];
+function quickCmdStr(tpl) { return String(tpl).replace(/@A/g, "0x" + HEX(state.addr)); }
+function quickCmd(btn) { return quickCmdStr(btn.dataset.cmdTpl); }
+function updateQuick() {
+  document.querySelectorAll("[data-cmd-tpl]").forEach(b => {
+    const c = quickCmd(b);
+    b.dataset.cmd = c;
+    b.title = "下发：" + c;
+    if (b.dataset.cmdTpl.indexOf("ping") === 0) b.textContent = c;
+  });
+}
+// 只采集读事务之后的 Hex；写事务回显的 Hex 与固件 dump 的 0xNN: 行分别处理。
+function extractHex(lines) {
+  const out = [];
+  let inRead = false;
+  for (const l of lines) {
+    const s = strip(l).trim();
+    if (/I2C WRITE/i.test(s)) { inRead = false; continue; }
+    if (/I2C READ/i.test(s)) { inRead = true; continue; }
+    const dm = s.match(/^0x[0-9A-Fa-f]{2}:\s*((?:[0-9A-Fa-f]{2}\s*)+)$/i);
+    if (dm) {
+      out.push(...dm[1].trim().split(/\s+/).filter(x => /^[0-9A-Fa-f]{2}$/.test(x)).map(x => parseInt(x, 16)));
+      continue;
+    }
+    if (!inRead) continue;
+    const m = s.match(/Hex:\s*((?:[0-9A-Fa-f]{2}\s*)+)/i);
+    if (m) out.push(...m[1].trim().split(/\s+/).filter(x => /^[0-9A-Fa-f]{2}$/.test(x)).map(x => parseInt(x, 16)));
+  }
+  return out;
+}
+function u16(hi, lo) { return ((hi << 8) | lo) & 0xFFFF; }
+function u16le(lo, hi) { return ((hi << 8) | lo) & 0xFFFF; }
+function s16(hi, lo) { let v = ((hi << 8) | lo) & 0xFFFF; return v & 0x8000 ? v - 0x10000 : v; }
+function s16le(lo, hi) { return s16(hi, lo); }
+function setMetric(id, v) { const e = $(id); if (e) e.textContent = v; }
+function showBytes(key, raw) {
+  const re = $("r-" + key), de = $("d-" + key);
+  if (re) re.textContent = raw.map(b => HEX(b)).join(" ");
+  // 关键寄存器表已移除：解析结果仍须计算，用于驱动实时指标卡
+  const parsed = decodeReg(key, raw);
+  if (de) de.textContent = parsed;
+  if (GAUGE_CFG.keys.indexOf(key) >= 0) {
+    // 参考页副信息为动态原始帧：实测时把静态说明替换为本次读回的 Raw 字节
+    try {
+      const hs = $("heroSub");
+      if (hs) hs.textContent = "Raw " + raw.slice(0, 8).map(b => HEX(b)).join(" ") +
+        (raw.length > 8 ? " …" : "") + " · " + raw.length + " B";
+    } catch (e) {}
+    try { setGauge(gaugeValue(raw, key)); } catch (e) {}
+  }
+  if (typeof vizFeed === "function") { try { vizFeed(key, raw); } catch (e) {} }
+}
+// 温度换算随器件而定：MPU6050(0x68) 与 MPU6500(0x70) 系数不同
+function tempC(rawT) {
+  return state.who === 0x68 ? rawT / 340 + 36.53 : rawT / 333.87 + 21.0;
+}
+function decodeReg(key, raw) {
+  switch (key) {
+
+    case "who": {
+      setMetric("mWho", "0x" + HEX(raw[0] || 0));
+      state.who = raw[0] || 0x70;
+      return [0x68, 0x70].includes(raw[0]) ? "WHO_AM_I = 0x" + HEX(raw[0]) : "WHO_AM_I 非 0x68 / 0x70";
+    }
+    case "pwr": {
+      const b = raw[0] || 0;
+      setMetric("mSleep", (b & 0x40) ? "睡眠" : "唤醒");
+      return "SLEEP=" + !!(b & 0x40) + " · CLKSEL=" + (b & 7);
+    }
+    case "frame": {
+      const ax=s16(raw[0],raw[1]), ay=s16(raw[2],raw[3]), az=s16(raw[4],raw[5]);
+      const t=s16(raw[6],raw[7]);
+      const gx=s16(raw[8],raw[9]), gy=s16(raw[10],raw[11]), gz=s16(raw[12],raw[13]);
+      setMetric("mAcc", (Math.sqrt(ax*ax+ay*ay+az*az)/16384).toFixed(3) + " g");
+      setMetric("mTemp", tempC(t).toFixed(2) + " °C");
+      setMetric("mGyro", (Math.sqrt(gx*gx+gy*gy+gz*gz)/131).toFixed(2) + " °/s");
+      return "ACC=" + [ax,ay,az].join("/") + " · TEMP=" + t + " · GYRO=" + [gx,gy,gz].join("/");
+    }
+    case "int": {
+      setMetric("mInt", "0x" + HEX(raw[0] || 0));
+      return "INT_STATUS = 0x" + HEX(raw[0] || 0) + "（读取后相关位清零）";
+    }
+  }
+  return "—";
+}
+async function readReg(key, poll) {
+  const row = REG_ROWS.find(r => r.key === key);
+  if (!row || !await guard()) return null;
+  const cmd = quickCmdStr(row.cmd);
+  const lines = await cli.cmd(cmd, row.timeout || 6000);
+  const raw = extractHex(lines);
+  if (raw.length < row.want) {
+    if (!poll) log("ERR", row.name + " 本次无应答（仅 " + raw.length + "/" + row.want + " 字节），保留上次读数");
+    return null;
+  }
+  showBytes(key, raw);
+  return raw;
+}
+async function readAll(poll) {
+  let ok = 0;
+  for (const r of REG_ROWS) if (await readReg(r.key, poll)) ok++;
+  if (!poll) log("INFO", "寄存器读取完成：成功 " + ok + "/" + REG_ROWS.length);
+  return ok;
+}
+$("btnReadAll").onclick = () => readAll(false);
+document.querySelectorAll("[data-reg]").forEach(b => b.onclick = () => readReg(b.dataset.reg, false));
+if ($("selAddr")) $("selAddr").onchange = e => {
+  state.addr = +e.target.value;
+
+  updateQuick(); refreshStatus();
+  log("INFO", "目标地址 → 0x" + HEX(state.addr));
+};
+function pollTick() {
+  if (!window.pollTimer) return;
+  Promise.resolve()
+    .then(() => readAll(true))
+    .catch(e => { log("ERR", "轮询读取异常：" + (e && e.message || e)); stopPolling(); if (typeof heroState === "function") heroState("待机", false); })
+    .finally(() => { if (window.pollTimer) window.pollTimer = setTimeout(pollTick, heroPollMs()); });
+}
+$("btnPoll").onclick = () => {
+  if (window.pollTimer) { stopPolling(); if (typeof heroState === "function") heroState("待机", false); log("INFO", "自动轮询已停止"); return; }
+  if (!cli.connected) { log("ERR", "请先连接 UK557"); return; }
+  window.pollTimer = -1;
+  $("btnPoll").classList.add("on"); $("btnPoll").textContent = "● 轮询中";
+  if (typeof heroState === "function") heroState("实测中", true);
+  log("INFO", "自动轮询已启动（" + heroPollMs() + " ms / 次，单次失败自动跳过并保留上次读数）");
+  pollTick();
+};
+document.querySelectorAll("[data-cmd-tpl]").forEach(b => b.onclick = () => {
+  if (!cli.connected) { log("ERR", "请先连接 UK557"); return; }
+  cliInput.value = quickCmd(b);
+  sendCli();
+});
+
+
+const GAUGE_CFG = {"keys": ["frame"], "min": -2, "max": 2, "log": false, "bipolar": true, "half": 2, "unit": "g", "digits": 3, "color": "#22d3ee", "kind": "imu6", "attitude": true};
+const GAUGE_HIST = [];
+function gaugeValue(raw, key) { return (s16(raw[0],raw[1])/16384); }
+function gClamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function gNorm(v) {
+  if (GAUGE_CFG.log) return gClamp(Math.log10(Math.max(0, v) + 1) / Math.log10(GAUGE_CFG.max + 1), 0, 1);
+  return gClamp((v - GAUGE_CFG.min) / (GAUGE_CFG.max - GAUGE_CFG.min), 0, 1);
+}
+function gCurveY(e) {
+  if (GAUGE_CFG.log) return 58 - gClamp(Math.log10(Math.max(0, e) + 1) / Math.log10(GAUGE_CFG.max + 1), 0, 1) * 56;
+  if (GAUGE_CFG.bipolar) return 23 - gClamp(e / GAUGE_CFG.half, -1, 1) * 21;
+  return 58 - gClamp(e / GAUGE_CFG.max, 0, 1) * 56;
+}
+function setGauge(v) {
+  if (!Number.isFinite(v)) return;
+  GAUGE_HIST.push(v);
+  if (GAUGE_HIST.length > 32) GAUGE_HIST.shift();
+  const n = gNorm(v);
+  const val = $("gValue");
+  if (val) val.textContent = v.toFixed(GAUGE_CFG.digits) + " " + GAUGE_CFG.unit;
+  const poly = $("gPoly");
+  if (poly) poly.setAttribute("points", GAUGE_HIST.map((e, t) =>
+    (t / Math.max(1, GAUGE_HIST.length - 1) * 200).toFixed(1) + "," + gCurveY(e).toFixed(1)).join(" "));
+  const mm = $("gMinMax");
+  if (mm && GAUGE_HIST.length) mm.textContent = "min " + Math.min.apply(null, GAUGE_HIST).toFixed(GAUGE_CFG.digits) +
+    " / max " + Math.max.apply(null, GAUGE_HIST).toFixed(GAUGE_CFG.digits) + " " + GAUGE_CFG.unit;
+  if (typeof heroSet === "function") { try { heroSet(v); } catch (e) {} }
+  if (typeof vizMain === "function") { try { vizMain(v, n); } catch (e) {} }
+}
+function gaugeDemo() {
+  GAUGE_HIST.length = 0;
+  for (let i = 0; i < 32; i++) {
+    const t = i / 31;
+    let v;
+    if (GAUGE_CFG.log) v = Math.pow(10, t * Math.log10(GAUGE_CFG.max + 1)) - 1;
+    else if (GAUGE_CFG.bipolar) v = GAUGE_CFG.half * 0.82 * Math.sin(t * Math.PI * 2 + 0.9);
+    else v = GAUGE_CFG.max * (0.35 + 0.28 * Math.sin(t * Math.PI * 2));
+    setGauge(v);
+    if (typeof vizDemo === "function") { try { vizDemo(t, v); } catch (e) {} }
+  }
+  const hs = $("heroSub");
+  if (hs) hs.textContent = "演示帧 32 点 · min / max 见曲线 · " +
+    ((typeof HERO_CFG !== "undefined" && HERO_CFG.unit) || GAUGE_CFG.unit || "");
+  log("INFO", "已载入 32 帧演示数据；连接 UK557 后以实测读数覆盖");
+}
+$("btnGaugeDemo").onclick = gaugeDemo;
+
+const VIZ_CFG = {"kind": "imu6", "title": "6 轴 IMU / 温度", "unit": "g"};
+function vzClamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function vzTxt(id, v) { const e = $(id); if (e) e.textContent = v; }
+function vzAttr(id, k, v) { const e = $(id); if (e) e.setAttribute(k, String(v)); }
+function vzStyle(id, k, v) { const e = $(id); if (e) e.style[k] = v; }
+function vzMark(id, frac) { vzStyle(id, "left", (vzClamp(frac, 0, 1) * 100).toFixed(2) + "%"); }
+function vzWidth(id, frac) { vzStyle(id, "width", (vzClamp(frac, 0, 1) * 100).toFixed(2) + "%"); }
+function vzBar(id, r, bipolar) {
+  const e = $(id); if (!e) return;
+  if (bipolar) {
+    const q = vzClamp(r, -1, 1);
+    e.style.left = (q >= 0 ? 50 : 50 + q * 50) + "%";
+    e.style.width = (Math.abs(q) * 50) + "%";
+  } else e.style.width = (vzClamp(r, 0, 1) * 100).toFixed(2) + "%";
+}
+function vzLed(id, on, col) {
+  const e = $(id); if (!e) return;
+  const c = col || "#34d399";
+  e.style.background = on ? c : "#1e293b";
+  e.style.boxShadow = on ? "0 0 7px " + c : "none";
+}
+function vzLogNorm(v, mx) { return vzClamp(Math.log10(Math.max(0, v) + 1) / Math.log10(mx + 1), 0, 1); }
+
+
+function vizMain(v, n) { vzTxt("vzImuState", "采样中 · |a| " + Math.abs(v).toFixed(2) + " g"); }
+function vizFeed(key, raw) {
+  if (key === "frame" && raw.length >= 14) {
+    const A = [0,1,2].map(i => s16(raw[2*i], raw[2*i+1]) / 16384);
+    const G = [0,1,2].map(i => s16(raw[8+2*i], raw[9+2*i]) / 131);
+    const t = tempC(s16(raw[6], raw[7]));
+    for (let i = 0; i < 3; i++) {
+      vzBar("vzA" + i, A[i] / 2, true); vzTxt("vzA" + i + "V", A[i].toFixed(3) + " g");
+      vzBar("vzG" + i, G[i] / 250, true); vzTxt("vzG" + i + "V", G[i].toFixed(1) + " °/s");
+    }
+    vzWidth("vzTempBar", vzClamp((t - 10) / 60, 0, 1));
+    vzTxt("vzTempBarV", t.toFixed(2) + " °C"); vzTxt("vzTempVal", t.toFixed(2) + " °C");
+    vzTxt("vzOmega", Math.sqrt(G[0]*G[0]+G[1]*G[1]+G[2]*G[2]).toFixed(1) + " °/s");
+    const b = $("vzBubble2");
+    if (b) { b.setAttribute("cx", (60 + vzClamp(A[0]*18, -34, 34)).toFixed(2)); b.setAttribute("cy", (40 - vzClamp(A[1]*18, -34, 34)).toFixed(2)); }
+    vzTxt("vzImuState", "已同步 14 B 帧");
+  } else if (key === "pwr") {
+    vzTxt("vzSleep", (raw[0] & 0x40) ? "SLEEP" : "唤醒");
+  }
+}
+function vizDemo(t, v) {
+  const A = [Math.sin(t*6.283)*0.6, Math.cos(t*6.283)*0.4, 1], G = [Math.sin(t*6.283)*90, Math.cos(t*6.283)*60, 20];
+  for (let i = 0; i < 3; i++) {
+    vzBar("vzA" + i, A[i] / 2, true); vzTxt("vzA" + i + "V", A[i].toFixed(3) + " g");
+    vzBar("vzG" + i, G[i] / 250, true); vzTxt("vzG" + i + "V", G[i].toFixed(1) + " °/s");
+  }
+  const tc = 26 + 8 * Math.sin(t * 6.283);
+  vzWidth("vzTempBar", (tc - 10) / 60); vzTxt("vzTempBarV", tc.toFixed(2) + " °C");
+  vzTxt("vzTempVal", tc.toFixed(2) + " °C"); vzTxt("vzOmega", "112.0 °/s"); vzTxt("vzSleep", "唤醒");
+  const b = $("vzBubble2"); if (b) { b.setAttribute("cx", (60 + A[0]*18).toFixed(2)); b.setAttribute("cy", (40 - A[1]*18).toFixed(2)); }
+  vzTxt("vzImuState", "演示帧 · 6 轴 + 温度");
+}
+
+const HERO_CFG = {"fmt": "num", "digits": 3, "unit": "g"};
+function heroSet(v) {
+  const e = $("heroVal");
+  if (e) {
+    let s;
+    if (HERO_CFG.fmt === "hex") s = "0x" + HEX(Math.round(v) & 255);
+    else if (HERO_CFG.fmt === "int") s = String(Math.round(v));
+    else s = Number(v).toFixed(HERO_CFG.digits);
+    e.textContent = s;
+  }
+  const a = $("heroAddr"); if (a) a.textContent = "地址 0x" + HEX(state.addr);
+}
+function heroPollMs() { const s = $("selPollMs"); const n = s ? parseInt(s.value, 10) : 0; return n > 0 ? n : 300; }
+function heroState(txt, on) {
+  const e = $("heroState");
+  if (e) { e.textContent = txt; e.style.color = on ? "var(--emerald)" : "var(--cyan)"; }
+  const b = $("btnHeroPoll"); if (b) b.textContent = on ? "■ 停止实测" : "▶ 开始实测";
+}
+document.querySelectorAll("[data-hero-param]").forEach(s => {
+  s.onchange = () => {
+    state[s.dataset.heroParam] = s.value;
+    const t = s.selectedOptions && s.selectedOptions[0] ? s.selectedOptions[0].textContent : s.value;
+    log("INFO", "监视参数 → " + t + "（用于换算 / 演示；实板配置请用快捷命令下发）");
+  };
+});
+$("selPollMs").onchange = () => log("INFO", "采样间隔 → " + heroPollMs() + " ms");
+$("btnHeroDemo").onclick = () => { if (typeof gaugeDemo === "function") gaugeDemo(); heroState("演示", true); };
+$("btnHeroPoll").onclick = () => {
+  if (window.pollTimer) { stopPolling(); heroState("待机", false); return; }
+  if (!cli.connected) { log("ERR", "请先连接 UK557"); return; }
+  window.pollTimer = -1;
+  const bp = $("btnPoll"); if (bp) { bp.classList.add("on"); bp.textContent = "● 轮询中"; }
+  heroState("实测中", true);
+  pollTick();
+};
+// 最近命令回显：所有 CLI / 快捷 / 测试命令都经 cli.cmd 下发，统一在此留痕
+if (cli && typeof cli.cmd === "function") {
+  const _heroOrigCmd = cli.cmd.bind(cli);
+  cli.cmd = function (c, t) {
+    const e = $("heroCmd"); if (e) e.textContent = String(c);
+    return _heroOrigCmd(c, t);
+  };
+}
+function extraControlIds() { return ["btnReadAll", "btnPoll"]; }
+function onScanFound(found) {
+  const hit = found.filter(ACCEPT_ADDR);
+  if (hit.length) {
+    state.addr = PICK_HIT(hit);
+    const s = $("selAddr"); if (s) s.value = String(state.addr);
+
+    updateQuick(); refreshStatus();
+    log("INFO", "自动选中 MPU6050 地址 0x" + HEX(state.addr) + "，测试项与快捷命令已同步");
+  } else log("ERR", "扫描未发现 0x68 / 0x69：检查 AD0、VDD/VLOGIC 与 SDA/SCL 上拉");
+}
+updateQuick();
+
+const TESTS = [
+  {
+    "id": "T0",
+    "name": "总线扫描发现 0x68 / 0x69",
+    "cmd": "scan",
+    "expect": "Found device at 0x68 or 0x69",
+    "timeout": 16000,
+    "safe": true,
+    "check": (lines) => lines.some(l => { const m=l.match(/Found device at 0x([0-9A-Fa-f]{2})/); return m && (parseInt(m[1],16)===0x68||parseInt(m[1],16)===0x69); })
+  },
+  {
+    "id": "T1",
+    "name": "ping 目标地址 ACK",
+    "cmd": (s) => `ping 0x${HEX(s.addr)}`,
+    "expect": "PING ... ACK",
+    "safe": true,
+    "check": (lines) => lines.some(l => /PING/i.test(l) && /ACK/i.test(l))
+  },
+  {
+    "id": "T2",
+    "name": "WHO_AM_I = 0x68 / 0x70",
+    "cmd": (s) => `{0x${HEX(s.addr)} 0x75 r:1}`,
+    "expect": "Hex: 68 / 70",
+    "safe": true,
+    "check": (lines) => [0x68, 0x70].includes(extractHex(lines)[0])
+  },
+  {
+    "id": "T3",
+    "name": "PWR_MGMT_1 读回",
+    "cmd": (s) => `{0x${HEX(s.addr)} 0x6B r:1}`,
+    "expect": "1 字节",
+    "safe": true,
+    "check": (lines) => extractHex(lines).length >= 1
+  },
+  {
+    "id": "T4",
+    "name": "0x3B 突发读 14 字节",
+    "cmd": (s) => `{0x${HEX(s.addr)} 0x3B r:14}`,
+    "expect": "14 字节",
+    "safe": true,
+    "check": (lines) => extractHex(lines).length >= 14
+  },
+  {
+    "id": "T5",
+    "name": "INT_STATUS 读回",
+    "cmd": (s) => `{0x${HEX(s.addr)} 0x3A r:1}`,
+    "expect": "1 字节",
+    "safe": true,
+    "check": (lines) => extractHex(lines).length >= 1
+  },
+  {
+    "id": "T6",
+    "name": "唤醒并复核 PWR_MGMT_1",
+    "cmd": (s) => `[0x${HEX(s.addr)} 0x6B 0x01] {0x${HEX(s.addr)} 0x6B r:1}`,
+    "expect": "写 SUCCESS + 读 1 字节",
+    "safe": false,
+    "check": (lines) => lines.some(l => /Result:\s*SUCCESS/i.test(l)) && extractHex(lines).length >= 1
+  }
+];
+renderTests();
+
+(function () {
+  var DATA = {"title": "UK557 · MPU6050 六轴 IMU 测试 / 验证", "short": "MPU6050", "fw": "目标板 UK557-WST2I2C-PRO · InvenSense/TDK MPU6050 · I²C 0x68 / 0x69", "sections": [{"t": "功能与应用", "items": ["单芯片集成 «三轴加速度计 + 三轴陀螺仪 + 温度传感器 + DMP»，常用于姿态估计、平衡车、无人机、手势与运动检测。", "加速度量程 ±2/±4/±8/±16 g，陀螺量程 ±250/500/1000/2000 °/s；数据寄存器为 16 位大端补码。", "AD0 接 GND → 0x68，接 VDD → 0x69；«WHO_AM_I 为 0x68（MPU6050）或 0x70（MPU6500）»，与当前地址无关。"]}, {"t": "测试与判据", "items": ["«T0 scan» 0x68 / 0x69；«T2» 读 0x75 应为 0x68 / 0x70。", "«{addr 0x3B r:14}» 一次读 ACC+TEMP+GYRO 共 14 字节，验证地址自增与帧长度。", "静止时 |a|≈1 g、|ω|≈0 °/s；温度应落在 −40…85 °C 工作范围内。", "写 PWR_MGMT_1=0x01 后读回 SLEEP=0；再读 14 字节应持续刷新。", "自检按官方 Product Specification 需要 ±250 °/s 与 ±8 g 前置条件，不能直接用默认量程计算 FT。"]}, {"t": "易错点", "items": ["上电默认睡眠；不写 0x6B 就永远读出 0，常被误判为坏片。", "采样率基准随 DLPF 配置在 1 kHz / 8 kHz 间切换，固定除以 8 会差 8 倍。", "INT_STATUS 读取会清状态；电平中断未读走数据寄存器会造成中断粘滞。", "i2cdevlib 的 ±14% 自检阈值是社区广泛引用值，量产判据应回到 TDK 产品规格书原文。"]}, {"t": "资料来源", "items": ["TDK InvenSense «MPU-6000/MPU-6050 Product Specification» 与 «Register Map and Descriptions»（RM-MPU-6000A-00 / PS-MPU-6000A-00）", "jrowberg «i2cdevlib / MPU6050»：https://github.com/jrowberg/i2cdevlib/tree/master/Arduino/MPU6050", "ElectronicCats «mpu6050»：https://github.com/ElectronicCats/mpu6050", "TDK InvenSense 官方资料入口：https://invensense.tdk.com/"]}], "note": "页面只做寄存器级验证；姿态融合、DMP 固件与 FIFO 需另行加载官方 MotionApps。"};
+  function esc(s) { var d=document.createElement("span"); d.textContent=String(s); return d.innerHTML; }
+  function fmt(s) { return esc(s).replace(/«([^»]*)»/g, "<code>$1</code>"); }
+  function envInfo() { var ua=navigator.userAgent||""; var m=ua.match(/(?:Edg|Chrome|Version)\/([\d.]+)/); return {protocol:location.protocol,host:location.hostname||"(空)",secure:!!window.isSecureContext,serial:("serial" in navigator),iframe:(window.top!==window.self),uaShort:(/Edg\//.test(ua)?"Edge":/Chrome\//.test(ua)?"Chrome":"非 Chromium")+(m?" "+m[1]:"")}; }
+  function renderSection(sec) {
+    var h='<section class="ukx-sec"><h3>'+esc(sec.t)+"</h3>";
+    if(sec.table){ h+='<table class="ukx-tbl"><thead><tr>'; sec.table.head.forEach(function(x){h+="<th>"+fmt(x)+"</th>";}); h+="</tr></thead><tbody>"; sec.table.rows.forEach(function(r){h+="<tr>"; r.forEach(function(x){h+="<td>"+fmt(x)+"</td>";}); h+="</tr>";}); h+="</tbody></table>"; }
+    else { h+='<ul class="ukx-list">'; (sec.items||[]).forEach(function(it){ if(typeof it==="string") h+="<li>"+fmt(it)+"</li>"; else h+='<li class="ukx-kv"><span class="ukx-k">'+fmt(it.k)+'</span><span class="ukx-v">'+fmt(it.v)+"</span></li>"; }); h+="</ul>"; }
+    return h+"</section>";
+  }
+  function buildBody() {
+    var e=envInfo(); var ok=e.serial&&e.secure;
+    var h='<div class="ukx-hero"><b>'+esc(DATA.title)+"</b><span>"+fmt(DATA.fw)+"<br>运行环境 "+(ok?'<span class="ukx-ok">正常</span>':'<span class="ukx-bad">不满足</span>')+"</span></div>";
+    (DATA.sections||[]).forEach(function(s){h+=renderSection(s);});
+    h+='<div class="ukx-foot">'+esc(DATA.note||"")+"</div>";
+    return h;
+  }
+  var fab=document.createElement("button"); fab.className="ukx-fab"; fab.type="button";
+  fab.title="查看本页器件资料与测试判据";
+  fab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>结论速查';
+  var panel=document.createElement("div"); panel.className="ukx-panel";
+  panel.innerHTML='<div class="ukx-head"><div><h2>UK557 · '+esc(DATA.short)+' 资料速查</h2><p>'+esc(DATA.title)+' · 点击外部或按 Esc 关闭</p></div><button class="ukx-close" type="button" aria-label="关闭">×</button></div><div class="ukx-body">'+buildBody()+"</div>";
+  var on=false; function toggle(v){ on=(v===undefined)?!on:v; panel.classList.toggle("on",on); }
+  fab.addEventListener("click",function(ev){ev.stopPropagation();toggle();});
+  panel.querySelector(".ukx-close").addEventListener("click",function(){toggle(false);});
+  document.addEventListener("click",function(ev){ if(on&&!panel.contains(ev.target)&&ev.target!==fab)toggle(false); });
+  document.addEventListener("keydown",function(ev){ if(ev.key==="Escape")toggle(false); });
+  function mount(){ document.body.appendChild(fab); document.body.appendChild(panel); }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mount); else mount();
+})();
+
+</script>
+</body>
+</html>
