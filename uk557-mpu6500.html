@@ -250,7 +250,7 @@ footer{border-top:1px solid var(--s900);background:rgba(2,6,23,.9);color:var(--s
     <div class="header-actions">
       <span class="uid-badge" id="uidBadge" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span id="uidText"></span></span>
       <span class="warn-badge" id="warnBadge" style="display:none">未识别</span>
-      <span class="baud">Baud 115200</span>
+      <span class="baud">Baud 4500000</span>
       <span class="conn-badge" id="connBadge"><i class="led" id="ledLink"></i><span id="connText">Disconnected</span></span>
       <button class="btn" id="btnDisconnect" disabled style="display:none">断开</button>
       <button class="btn primary" id="btnConnect">连接</button>
@@ -271,7 +271,7 @@ footer{border-top:1px solid var(--s900);background:rgba(2,6,23,.9);color:var(--s
       <label class="freq-label">时钟频率:
         <select id="selFreq" disabled>
           <option value="10000">10 kHz</option><option value="50000">50 kHz</option>
-          <option value="100000" selected>100 kHz</option><option value="400000">400 kHz</option>
+          <option value="100000">100 kHz</option><option value="400000" selected>400 kHz</option>
           <option value="1000000">1 MHz</option>
         </select>
       </label>
@@ -414,7 +414,7 @@ X 轴加速度历史（最近 32 帧）
       <div class="panel-head">
         <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
         <span class="panel-title">交互式 CLI 终端</span>
-        <span class="panel-hint">115200 8N1 · ↑/↓ 历史 · 命令直接下发固件</span>
+        <span class="panel-hint">4500000 8N1 · ↑/↓ 历史 · 命令直接下发固件</span>
       </div>
       <div class="term-banner">UK557-WST2I2C · I2C 交互终端 · help 查看指令 · Ctrl+L 清屏</div>
       <div class="terminal" id="log"></div>
@@ -656,7 +656,7 @@ const $ = id => document.getElementById(id);
 const HEX = n => (n & 255).toString(16).toUpperCase().padStart(2, "0");
 const now = () => { const d = new Date(); return d.toTimeString().slice(0, 8) + "." + String(d.getMilliseconds()).padStart(3, "0"); };
 function cmdOf(t) { return typeof t.cmd === "function" ? t.cmd(state) : t.cmd; }
-const BAUD = 115200;
+const BAUD = 4500000;
 // 固件行编辑器会输出 \x1b[K（擦除行尾），原仅清 SGR 颜色序列，导致回显碎片漏网。
 function strip(s) { return String(s).replace(/\x1b\[[0-9;?]*[A-Za-z]/g, ""); }
 const cli = new UK557();
@@ -1259,6 +1259,75 @@ renderTests();
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mount); else mount();
 })();
 
+</script>
+
+<script>
+/* UK557 one-click landing-page writer (www <current URL>) */
+(function(){
+  var BTN_ID = 'btnWriteLanding';
+  function pickButton(){
+    var bs = Array.prototype.slice.call(document.querySelectorAll('button'));
+    for (var i=0;i<bs.length;i++){
+      var t = (bs[i].textContent||'').replace(/\s+/g,'');
+      if (t.indexOf('扫描总线')>=0) return bs[i];
+    }
+    return null;
+  }
+  function install(){
+    if (document.getElementById(BTN_ID)) return;
+    var scan = pickButton();
+    if (!scan) return;
+    var btn = scan.cloneNode(false);
+    btn.id = BTN_ID;
+    btn.type = 'button';
+    btn.removeAttribute('disabled');
+    btn.textContent = '一键写入当前网址';
+    btn.title = '使用 www 指令把固件 landing page 设为当前页面地址';
+    btn.style.whiteSpace = 'nowrap';
+    btn.addEventListener('click', onWrite);
+    var anchor = scan;
+    var sib = scan.previousElementSibling;
+    var guard = 0;
+    while (sib && guard++ < 6) {
+      var st = (sib.textContent||'');
+      if (/时钟频率|速率/.test(st) && sib.querySelector && sib.querySelector('select')) { anchor = sib; break; }
+      sib = sib.previousElementSibling;
+    }
+    anchor.parentNode.insertBefore(btn, anchor);
+  }
+  function landingUrl(){
+    if (!/^https?:$/.test(location.protocol)) return {err:'请通过 http/https 打开本页后再使用（本地 file:// 地址固件不接受）'};
+    var u = location.href.split('#')[0].split('?')[0];
+    var m = /^(https?:\/\/)(.+)$/i.exec(u);
+    if (!m) return {err:'无法解析当前网址'};
+    var path = m[2];
+    if (path.length < 1 || path.length > 64) return {err:'当前网址超出固件上限（去协议后需 1-64 字符）'};
+    if (/[^\x21-\x7e]/.test(path)) return {err:'当前网址含非 ASCII 或空格，固件不接受'};
+    return {cmd:'www ' + m[1] + path, full:m[1] + path};
+  }
+  async function onWrite(){
+    var btn = document.getElementById(BTN_ID);
+    var r = landingUrl();
+    if (r.err) { showMsg(r.err, true); return; }
+    var cliObj = window.__UK557_CLIENT__ || (typeof cli !== 'undefined' ? cli : null);
+    if (!cliObj || typeof cliObj.cmd !== 'function') { showMsg('串口命令通道未就绪：请先连接 UK557', true); return; }
+    var old = btn.textContent; btn.textContent = '写入中…'; btn.disabled = true;
+    try {
+      var lines = await cliObj.cmd(r.cmd, 8000);
+      var txt = Array.isArray(lines) ? lines.join('\n') : String(lines||'');
+      showMsg('已下发：' + r.full + '\n' + txt.slice(0,400) + '\n\n固件保存后会自动重新枚举；请等待设备重新出现并重新连接。', false);
+    } catch (e) {
+      showMsg('下发失败：' + (e && e.message ? e.message : e), true);
+    } finally { btn.textContent = old; btn.disabled = false; }
+  }
+  function showMsg(text, isErr){
+    if (typeof log === 'function') { try { log(isErr?'ERR':'OK', text); return; } catch(_){} }
+    alert(text);
+  }
+  var t = setInterval(install, 150);
+  setTimeout(function(){ clearInterval(t); }, 20000);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install); else install();
+})();
 </script>
 </body>
 </html>

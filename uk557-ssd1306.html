@@ -240,7 +240,7 @@ footer{border-top:1px solid var(--s900);background:rgba(2,6,23,.9);color:var(--s
     <div class="header-actions">
       <span class="uid-badge" id="uidBadge" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span id="uidText">—</span></span>
       <span class="warn-badge" id="warnBadge" style="display:none">未识别</span>
-      <span class="baud">Baud 115200</span>
+      <span class="baud">Baud 4500000</span>
       <span class="conn-badge" id="connBadge"><i class="led" id="ledLink"></i><span id="connText">Disconnected</span></span>
       <button class="btn" id="btnDisconnect" disabled style="display:none">断开</button>
       <button class="btn primary" id="btnConnect">连接</button>
@@ -262,8 +262,7 @@ footer{border-top:1px solid var(--s900);background:rgba(2,6,23,.9);color:var(--s
         <select id="selFreq" disabled>
           <option value="10000">10 kHz</option>
           <option value="50000">50 kHz</option>
-          <option value="100000" selected>100 kHz</option>
-          <option value="400000">400 kHz</option>
+          <option value="100000">100 kHz</option><option value="400000" selected>400 kHz</option>
           <option value="1000000">1 MHz</option>
         </select>
       </label>
@@ -412,7 +411,7 @@ footer{border-top:1px solid var(--s900);background:rgba(2,6,23,.9);color:var(--s
         <span class="panel-hint" id="logCount">0 条</span>
         <button class="mini" id="btnClearLog">清空</button>
       </div>
-      <div class="term-banner">UK557-WST2I2C · I2C&gt; 交互终端（115200 8N1）<br/>help 查看指令 · [0x3C 0x00 0xA5] 写帧 · ↑/↓ 历史</div>
+      <div class="term-banner">UK557-WST2I2C · I2C&gt; 交互终端（4500000 8N1）<br/>help 查看指令 · [0x3C 0x00 0xA5] 写帧 · ↑/↓ 历史</div>
       <div class="terminal" id="log"></div>
       <div class="cli-input"><span class="prompt">I2C&gt;</span><input id="cliInput" type="text" placeholder="输入命令，如 status / [0x3C 0x00 0xA5]（↑/↓ 历史）"/><button class="mini" id="btnCli" disabled>发送</button></div>
       <div class="quick">
@@ -478,7 +477,7 @@ footer{border-top:1px solid var(--s900);background:rgba(2,6,23,.9);color:var(--s
 "use strict";
 /* ---------- 常量与工具 ---------- */
 const HEX = b => (b & 255).toString(16).toUpperCase().padStart(2, "0");
-const BAUD = 115200;
+const BAUD = 4500000;
 const CHUNK = 32;
 const ANSI = /\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[@-Z\\-_]/g;
 const strip = s => s.replace(ANSI, "").replace(/\r/g, "");
@@ -1051,7 +1050,7 @@ $("btnDisconnect").onclick = async () => {
 
 (function () {
   var DATA = {"title": "UK557 · SSD1306 OLED 测试 / 演示", "fw": "目标板 UK557-WST2I2C-PRO v2.0.0 · I²C 0x3C / 0x3D", "sections": [{"t": "SSD1306 协议要点", "items": [{"k": "地址 / 控制字", "v": "«0x3C»（或 0x3D）；«0x00» 后跟命令、«0x40» 后跟显存数据"}, {"k": "寻址", "v": "支持«水平 / 页寻址»，列 / 页窗口用 «0x21» / «0x22» 设置"}, {"k": "硬件滚动", "v": "«0x26 / 0x27» 连续水平滚动、«0x2E» 停止、«0x2F» 启动（SH1106 没有此能力）"}, {"k": "分辨率", "v": "128×64 常规初始化；128×32 用 «A8 20» + «D3 0F»"}, {"k": "总线前提", "v": "沿用 UK557 的上拉与频率结论：10 kΩ 仅适合 ≤100 kHz，400 kHz+ 需 2.2–4.7 kΩ"}]}]};
-  var COMMON = [{"t": "运行环境自检", "dynamic": "env"}, {"t": "为什么会出现「不支持 Web Serial API」", "items": ["页面初始化时用 «'serial' in navigator» 判断环境；为 false 时显示常驻琥珀提示，点击「连接」时 CLI 也会打同一条 ERR。", "这是 Web Serial 的浏览器 + 安全上下文前提没满足，不是页面故障、也不是 UK557 固件或驱动故障。", {"k": "必须条件", "v": "Chromium 系浏览器（Chrome / Edge 89+）且处于安全上下文（https、http://localhost、http://127.0.0.1；实测 file:// 在 Edge 也可用）"}, {"k": "会失败", "v": "http + 局域网 IP（如 «http://192.168.2.123»）、Firefox / Safari / 微信等内置浏览器、旧版 Chrome、部分预览面板 / 受限 webview"}, {"k": "iframe", "v": "跨域嵌入时父页需 «allow=\"serial\"»，否则 «requestPort()» 会被权限策略拒绝"}, "实测（Edge 155）：file:// / localhost / 127.0.0.1 → «navigator.serial» 存在；http://192.168.2.123 → «isSecureContext=false» 且 «navigator.serial» 消失。"]}, {"t": "USB 身份与连接（四板一致）", "items": [{"k": "VID / PID", "v": "«16C0:27DD» 全员统一；多板靠 96-bit UID 序列号区分，格式 «UK55x-<24 hex>»（30 字符）"}, {"k": "iProduct", "v": "«UK55x-WST2xxx-PRO»（banner / status / Zadig / 落地页显示名）；目录与产物名仍为 «*-WST2PROD*»"}, {"k": "CDC 参数", "v": "各测试页默认 «115200 8N1»；index 终端可在 1200–2M 间选择，«1200» 仅用于 DUF"}, {"k": "DUF 升级", "v": "以 «1200bps» 打开并保持 «≥1.3s»（固件去抖阈值 ≥1s 且 DTR 有效）才软复位进 bootloader；瞬态 1200 不触发"}, {"k": "落地页", "v": "«pythoniot.github.io/WebSerial/duf.html»；«www <url|default>» 写 Flash 保留页 «0x0800F300»（magic «WBU1»），v2.0.0 起写后逐字节回读校验"}, {"k": "重连 banner", "v": "每次 Web Serial 连接上升沿重打 «<显示名> Ready! Type 'help' or 'h' for commands.»"}]}, {"t": "固件基线与可靠性（v2.0.0）", "items": [{"k": "硬件底座", "v": "Adafruit QT Py «CH32V203G6»，144 MHz HSI，TinyUSB CDC；上限 62,464 B Flash / 10,240 B SRAM"}, {"k": "IWDG", "v": "独立看门狗 «LSI/32, reload 2000 ≈ 1.6s»；«status» 的 «Reset:» 行上报 IWDG / software / external pin / power-on"}, {"k": "config", "v": "仅 RAM 快照，«save/load» 不写 Flash，«掉电丢失»（防 USB 掉线重枚举的设计取舍）"}, {"k": "Shell", "v": "行编辑（←→/Home/End/Ctrl+A·E·U·K·W/↑↓ 历史）、空行重复上一条命令、help 分 «BUS / SET / CLI / GEN» 四段且 «|» 全局对齐"}, {"k": "修复派生", "v": "UK550-WST2PRODURT «v2.0.1»、UK550-WST2MOD «v1.0.1»：修复 uartScan 1.8s 超 IWDG 1.6s 导致 921600 附近复位（循环内补 «safeYield()»）"}]}, {"t": "串口稳定性统一模式（页面实现依据）", "items": ["«cmdChain» 串行命令队列，避免并发写端口；", "«discardUntilPrompt» 丢弃上一条命令的迟到响应；", "«generation» 断连代次，旧回显作废；", "«40 ms 最小回显窗口»：快速 ACK 场景不误判超时；", "明确禁止「提示符前必须有换行」判据（历史上曾导致全量超时）。", "固件侧 «WT_LINE_MAX=256» / «WT_MAX_TOKENS=64» / Wire 32B TX 缓冲边际，长事务需分块。"]}, {"t": "验证结论（来自 05_工具与测试）", "items": [{"k": "UK557", "v": "v2.0.0 四板量产套件 «67/67 PASS»（COM15 实板，T0–T16 + 真 Sr 回归）；历史 v1.2.3 基线 «65/65»"}, {"k": "UK559", "v": "三合一 «46/46 PASS»（2026-11-25，COM19，I2C 真硬件；1-Wire / SPI 仅软件层——板上未接器件）"}, {"k": "UK550/551/554", "v": "脚本静态校验通过；实板前置：TX↔RX 短接（--loopback）/ 接 DS18B20（--ds18b20）/ 接 SPI Flash"}, {"k": "未覆盖", "v": "UK559 的 1-Wire 与 SPI 硬件命令；被动嗅探四板均不支持"}]}, {"t": "已知限制（写数据手册「限制」章节的原始结论）", "items": ["«config» 掉电丢失；«www» 仍可写任意 http(s) 域名（P1-2 收紧项保留）。", "UK554 SCK 8 档分频但«实际仅 5 个可用落点»，无法输出 ≤400 kHz，故 «spi sdcard» 未实现。", "I2C 外部 10 kΩ + ~100 pF 上升时间 ≈2.2 µs，仅适合 ≤100 kHz 短线；400 kHz+ 需换 2.2–4.7 kΩ。", "WCH core 的 «HardwareSerial::available()/peek()» 是 stub，固件一律用 «USART_GetFlagStatus(RXNE)» 轮询。", "1-Wire DQ 需外部 «4.7 kΩ» 上拉，overdrive 对线长 / 上拉敏感。", "«serprog» PGMNAME 固定 16 B，只能显示 «WST2SPI-PRO»。"]}];
+  var COMMON = [{"t": "运行环境自检", "dynamic": "env"}, {"t": "为什么会出现「不支持 Web Serial API」", "items": ["页面初始化时用 «'serial' in navigator» 判断环境；为 false 时显示常驻琥珀提示，点击「连接」时 CLI 也会打同一条 ERR。", "这是 Web Serial 的浏览器 + 安全上下文前提没满足，不是页面故障、也不是 UK557 固件或驱动故障。", {"k": "必须条件", "v": "Chromium 系浏览器（Chrome / Edge 89+）且处于安全上下文（https、http://localhost、http://127.0.0.1；实测 file:// 在 Edge 也可用）"}, {"k": "会失败", "v": "http + 局域网 IP（如 «http://192.168.2.123»）、Firefox / Safari / 微信等内置浏览器、旧版 Chrome、部分预览面板 / 受限 webview"}, {"k": "iframe", "v": "跨域嵌入时父页需 «allow=\"serial\"»，否则 «requestPort()» 会被权限策略拒绝"}, "实测（Edge 155）：file:// / localhost / 127.0.0.1 → «navigator.serial» 存在；http://192.168.2.123 → «isSecureContext=false» 且 «navigator.serial» 消失。"]}, {"t": "USB 身份与连接（四板一致）", "items": [{"k": "VID / PID", "v": "«16C0:27DD» 全员统一；多板靠 96-bit UID 序列号区分，格式 «UK55x-<24 hex>»（30 字符）"}, {"k": "iProduct", "v": "«UK55x-WST2xxx-PRO»（banner / status / Zadig / 落地页显示名）；目录与产物名仍为 «*-WST2PROD*»"}, {"k": "CDC 参数", "v": "各测试页默认 «4500000 8N1»；index 终端可在 1200–2M 间选择，«1200» 仅用于 DUF"}, {"k": "DUF 升级", "v": "以 «1200bps» 打开并保持 «≥1.3s»（固件去抖阈值 ≥1s 且 DTR 有效）才软复位进 bootloader；瞬态 1200 不触发"}, {"k": "落地页", "v": "«pythoniot.github.io/WebSerial/duf.html»；«www <url|default>» 写 Flash 保留页 «0x0800F300»（magic «WBU1»），v2.0.0 起写后逐字节回读校验"}, {"k": "重连 banner", "v": "每次 Web Serial 连接上升沿重打 «<显示名> Ready! Type 'help' or 'h' for commands.»"}]}, {"t": "固件基线与可靠性（v2.0.0）", "items": [{"k": "硬件底座", "v": "Adafruit QT Py «CH32V203G6»，144 MHz HSI，TinyUSB CDC；上限 62,464 B Flash / 10,240 B SRAM"}, {"k": "IWDG", "v": "独立看门狗 «LSI/32, reload 2000 ≈ 1.6s»；«status» 的 «Reset:» 行上报 IWDG / software / external pin / power-on"}, {"k": "config", "v": "仅 RAM 快照，«save/load» 不写 Flash，«掉电丢失»（防 USB 掉线重枚举的设计取舍）"}, {"k": "Shell", "v": "行编辑（←→/Home/End/Ctrl+A·E·U·K·W/↑↓ 历史）、空行重复上一条命令、help 分 «BUS / SET / CLI / GEN» 四段且 «|» 全局对齐"}, {"k": "修复派生", "v": "UK550-WST2PRODURT «v2.0.1»、UK550-WST2MOD «v1.0.1»：修复 uartScan 1.8s 超 IWDG 1.6s 导致 921600 附近复位（循环内补 «safeYield()»）"}]}, {"t": "串口稳定性统一模式（页面实现依据）", "items": ["«cmdChain» 串行命令队列，避免并发写端口；", "«discardUntilPrompt» 丢弃上一条命令的迟到响应；", "«generation» 断连代次，旧回显作废；", "«40 ms 最小回显窗口»：快速 ACK 场景不误判超时；", "明确禁止「提示符前必须有换行」判据（历史上曾导致全量超时）。", "固件侧 «WT_LINE_MAX=256» / «WT_MAX_TOKENS=64» / Wire 32B TX 缓冲边际，长事务需分块。"]}, {"t": "验证结论（来自 05_工具与测试）", "items": [{"k": "UK557", "v": "v2.0.0 四板量产套件 «67/67 PASS»（COM15 实板，T0–T16 + 真 Sr 回归）；历史 v1.2.3 基线 «65/65»"}, {"k": "UK559", "v": "三合一 «46/46 PASS»（2026-11-25，COM19，I2C 真硬件；1-Wire / SPI 仅软件层——板上未接器件）"}, {"k": "UK550/551/554", "v": "脚本静态校验通过；实板前置：TX↔RX 短接（--loopback）/ 接 DS18B20（--ds18b20）/ 接 SPI Flash"}, {"k": "未覆盖", "v": "UK559 的 1-Wire 与 SPI 硬件命令；被动嗅探四板均不支持"}]}, {"t": "已知限制（写数据手册「限制」章节的原始结论）", "items": ["«config» 掉电丢失；«www» 仍可写任意 http(s) 域名（P1-2 收紧项保留）。", "UK554 SCK 8 档分频但«实际仅 5 个可用落点»，无法输出 ≤400 kHz，故 «spi sdcard» 未实现。", "I2C 外部 10 kΩ + ~100 pF 上升时间 ≈2.2 µs，仅适合 ≤100 kHz 短线；400 kHz+ 需换 2.2–4.7 kΩ。", "WCH core 的 «HardwareSerial::available()/peek()» 是 stub，固件一律用 «USART_GetFlagStatus(RXNE)» 轮询。", "1-Wire DQ 需外部 «4.7 kΩ» 上拉，overdrive 对线长 / 上拉敏感。", "«serprog» PGMNAME 固定 16 B，只能显示 «WST2SPI-PRO»。"]}];
   var NOTE = "数据来源：UK55x_五芯片资料统一修订版_2026-11-26.zip —— 00_阶段总结、02_数据手册与应用笔记（WST2PROD 四板 v2.0.0 权威底稿 / AT24C02 测试手册 / 量产交付说明 / 量产就绪评估）、03_对比分析、04_图表、05_工具与测试。口径以 WST2PROD v2.0.0 量产基线为准；历史 WBP2 / TinyUSBWire v1.x 结论仅作对照。整合批次 v2026-11-28b。";
   var BATCH = "v2026-11-28b";
 
@@ -1187,6 +1186,75 @@ $("btnDisconnect").onclick = async () => {
   }
 })();
 
+</script>
+
+<script>
+/* UK557 one-click landing-page writer (www <current URL>) */
+(function(){
+  var BTN_ID = 'btnWriteLanding';
+  function pickButton(){
+    var bs = Array.prototype.slice.call(document.querySelectorAll('button'));
+    for (var i=0;i<bs.length;i++){
+      var t = (bs[i].textContent||'').replace(/\s+/g,'');
+      if (t.indexOf('扫描总线')>=0) return bs[i];
+    }
+    return null;
+  }
+  function install(){
+    if (document.getElementById(BTN_ID)) return;
+    var scan = pickButton();
+    if (!scan) return;
+    var btn = scan.cloneNode(false);
+    btn.id = BTN_ID;
+    btn.type = 'button';
+    btn.removeAttribute('disabled');
+    btn.textContent = '一键写入当前网址';
+    btn.title = '使用 www 指令把固件 landing page 设为当前页面地址';
+    btn.style.whiteSpace = 'nowrap';
+    btn.addEventListener('click', onWrite);
+    var anchor = scan;
+    var sib = scan.previousElementSibling;
+    var guard = 0;
+    while (sib && guard++ < 6) {
+      var st = (sib.textContent||'');
+      if (/时钟频率|速率/.test(st) && sib.querySelector && sib.querySelector('select')) { anchor = sib; break; }
+      sib = sib.previousElementSibling;
+    }
+    anchor.parentNode.insertBefore(btn, anchor);
+  }
+  function landingUrl(){
+    if (!/^https?:$/.test(location.protocol)) return {err:'请通过 http/https 打开本页后再使用（本地 file:// 地址固件不接受）'};
+    var u = location.href.split('#')[0].split('?')[0];
+    var m = /^(https?:\/\/)(.+)$/i.exec(u);
+    if (!m) return {err:'无法解析当前网址'};
+    var path = m[2];
+    if (path.length < 1 || path.length > 64) return {err:'当前网址超出固件上限（去协议后需 1-64 字符）'};
+    if (/[^\x21-\x7e]/.test(path)) return {err:'当前网址含非 ASCII 或空格，固件不接受'};
+    return {cmd:'www ' + m[1] + path, full:m[1] + path};
+  }
+  async function onWrite(){
+    var btn = document.getElementById(BTN_ID);
+    var r = landingUrl();
+    if (r.err) { showMsg(r.err, true); return; }
+    var cliObj = window.__UK557_CLIENT__ || (typeof cli !== 'undefined' ? cli : null);
+    if (!cliObj || typeof cliObj.cmd !== 'function') { showMsg('串口命令通道未就绪：请先连接 UK557', true); return; }
+    var old = btn.textContent; btn.textContent = '写入中…'; btn.disabled = true;
+    try {
+      var lines = await cliObj.cmd(r.cmd, 8000);
+      var txt = Array.isArray(lines) ? lines.join('\n') : String(lines||'');
+      showMsg('已下发：' + r.full + '\n' + txt.slice(0,400) + '\n\n固件保存后会自动重新枚举；请等待设备重新出现并重新连接。', false);
+    } catch (e) {
+      showMsg('下发失败：' + (e && e.message ? e.message : e), true);
+    } finally { btn.textContent = old; btn.disabled = false; }
+  }
+  function showMsg(text, isErr){
+    if (typeof log === 'function') { try { log(isErr?'ERR':'OK', text); return; } catch(_){} }
+    alert(text);
+  }
+  var t = setInterval(install, 150);
+  setTimeout(function(){ clearInterval(t); }, 20000);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install); else install();
+})();
 </script>
 </body>
 </html>
