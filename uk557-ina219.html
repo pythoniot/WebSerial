@@ -910,7 +910,7 @@ renderTests();
     btn.id = BTN_ID;
     btn.type = 'button';
     btn.removeAttribute('disabled');
-    btn.textContent = '一键写入当前网址';
+    btn.textContent = '写入当前网址';
     btn.title = '使用 www 指令把固件 landing page 设为当前页面地址';
     btn.style.whiteSpace = 'nowrap';
     btn.addEventListener('click', onWrite);
@@ -959,41 +959,122 @@ renderTests();
 })();
 </script>
 <script>
-/* UK557 family navigation dropdown */
+/* UK557 family navigation: EEPROM direct link + five category dropdowns */
 (function(){
   var ID='uk557FamilyNav';
-  var PAGES=[
-    ['专用工具', [['uk557-eeprom.html','I2C EEPROM 烧写器']]],
-    ['数字 IO / ADC / DAC', [['uk557-ads1115.html','ADS1115'],['uk557-mcp4725.html','MCP4725'],['uk557-pcf8574.html','PCF8574'],['uk557-pcf8591.html','PCF8591']]],
-    ['OLED / LCD 显示', [['uk557-ssd1306.html','SSD1306'],['uk557-sh1106.html','SH1106'],['uk557-lcd1602.html','LCD1602']]],
-    ['姿态 / 运动传感器', [['uk557-mpu6050.html','MPU6050'],['uk557-mpu6500.html','MPU6500'],['uk557-lsm6ds3.html','LSM6DS3'],['uk557-lis3dh.html','LIS3DH'],['uk557-sc7a20h.html','SC7A20H'],['uk557-da213b.html','DA213B']]],
-    ['环境感知', [['uk557-aht.html','AHT 温湿度'],['uk557-lm75.html','LM75'],['uk557-bh1750.html','BH1750'],['uk557-veml7700.html','VEML7700']]],
-    ['其他', [['uk557-ina219.html','INA219'],['uk557-ina3221.html','INA3221'],['uk557-ds1307.html','DS1307'],['uk557-hcsr04p.html','HC-SR04P']]]
+  var GROUPS=[
+    ['GPIO/ADC', [['uk557-ads1115.html','ADS1115'],['uk557-mcp4725.html','MCP4725'],['uk557-pcf8574.html','PCF8574'],['uk557-pcf8591.html','PCF8591']]],
+    ['Display', [['uk557-ssd1306.html','SSD1306'],['uk557-sh1106.html','SH1106'],['uk557-lcd1602.html','LCD1602']]],
+    ['IMU/PMU', [['uk557-mpu6050.html','MPU6050'],['uk557-mpu6500.html','MPU6500'],['uk557-lsm6ds3.html','LSM6DS3'],['uk557-lis3dh.html','LIS3DH'],['uk557-sc7a20h.html','SC7A20H'],['uk557-da213b.html','DA213B']]],
+    ['TEMP/BMP', [['uk557-aht.html','AHT 温湿度'],['uk557-lm75.html','LM75'],['uk557-bh1750.html','BH1750'],['uk557-veml7700.html','VEML7700']]],
+    ['Others', [['uk557-ina219.html','INA219'],['uk557-ina3221.html','INA3221'],['uk557-ds1307.html','DS1307'],['uk557-hcsr04p.html','HC-SR04P']]]
   ];
+  function findCard(){
+    var bs=document.querySelectorAll('button');
+    for(var i=0;i<bs.length;i++){
+      if((bs[i].textContent||'').replace(/\s+/g,'').indexOf('扫描总线')<0) continue;
+      var controls=bs[i].parentNode;
+      return controls&&controls.parentNode;
+    }
+    return null;
+  }
+  function tidy(){
+    var row=document.getElementById(ID); if(!row) return;
+    var junk=document.querySelectorAll('.status-hint,.statusbar');
+    for(var i=0;i<junk.length;i++){ if(junk[i].parentNode) junk[i].parentNode.removeChild(junk[i]); }
+    var hints=document.querySelectorAll('div,span,p');
+    for(var i=0;i<hints.length;i++){ var h=hints[i]; if(h.children.length||row.contains(h)) continue; var t=(h.textContent||'').trim(); if(t.indexOf('未连接适配器')===0&&t.length<200&&h.parentNode) h.parentNode.removeChild(h); }
+    var host=row.parentNode, card=host&&host.parentNode; if(!card) return;
+    var cn=(card.className&&card.className.toString?card.className.toString():'');
+    if(cn.indexOf('toolbox')>=0) return;
+    row.style.flex='0 0 auto';
+    host.style.flex='1 1 auto'; host.style.minWidth='0';
+    var ctrl=null, bs=card.querySelectorAll('button');
+    for(var i=0;i<bs.length;i++){ if((bs[i].textContent||'').indexOf('写入当前网址')>=0){ ctrl=bs[i].parentNode; break; } }
+    if(!ctrl) return;
+    ctrl.style.flex='0 1 auto'; ctrl.style.minWidth='0';
+    var ls=ctrl.querySelectorAll('label');
+    for(var i=0;i<ls.length;i++){
+      var t=(ls[i].textContent||'');
+      ls[i].style.fontSize='0';
+      var sl=ls[i].querySelector('select');
+      if(sl){
+        sl.style.fontSize='11px';
+        sl.style.width=(/频率|速率/.test(t)?'72px':(/映射/.test(t)?'70px':'58px'));
+        if(/频率|速率/.test(t)){ var os=sl.querySelectorAll('option'), vs=['10 kHz','50 kHz','100 kHz','200 kHz','400 kHz','1 MHz']; for(var j=0;j<os.length;j++){ var v=os[j].value; if(/^(10000|10k)$/.test(v))os[j].text=vs[0]; else if(/^(50000|50k)$/.test(v))os[j].text=vs[1]; else if(/^(100000|100k)$/.test(v))os[j].text=vs[2]; else if(/^(200000|200k)$/.test(v))os[j].text=vs[3]; else if(/^(400000|400k)$/.test(v))os[j].text=vs[4]; else if(/^(1000000|1M)$/.test(v))os[j].text=vs[5]; } }
+      }
+    }
+    var ds=ctrl.querySelectorAll('div');
+    for(var i=0;i<ds.length;i++){
+      if((ds[i].textContent||'').indexOf('总线速率')>=0){
+        ds[i].style.fontSize='0';
+        var sl=ds[i].querySelector('select');
+        if(sl){ sl.style.fontSize='11px'; sl.style.width='72px'; var os=sl.querySelectorAll('option'); for(var j=0;j<os.length;j++){ var v=os[j].value; if(v==='50k')os[j].text='50 kHz'; else if(v==='100k')os[j].text='100 kHz'; else if(v==='400k')os[j].text='400 kHz'; else if(v==='1M')os[j].text='1 MHz'; } }
+      }
+    }
+    var ns=ctrl.querySelectorAll('button');
+    for(var i=0;i<ns.length;i++){ ns[i].style.padding='2px 5px'; ns[i].style.fontSize='11px'; }
+    var hasMap=false; for(var i=0;i<ls.length;i++){ if(/映射/.test(ls[i].textContent||'')) hasMap=true; }
+    if(hasMap){ var ms=ctrl.querySelectorAll('select'); for(var i=0;i<ms.length;i++) ms[i].style.width='48px'; var mb=ctrl.querySelectorAll('button'); for(var i=0;i<mb.length;i++) mb[i].style.padding='2px 3px'; }
+  }
   function install(){
     if(document.getElementById(ID)) return;
-    var h1=document.querySelector('h1');
-    if(!h1) return;
+    var card=findCard();
+    if(!card) return;
+    var host=null, kids=card.children;
+    for(var i=0;i<kids.length;i++){
+      var cn=(kids[i].className&&kids[i].className.toString?kids[i].className.toString():'');
+      if(cn.indexOf('toolbox-left')>=0||cn.indexOf('min-w-0')>=0){host=kids[i];break;}
+    }
+    if(!host) host=card;
+    function purge(node){
+      var victims=[];
+      for(var i=0;i<node.children.length;i++){
+        var c=node.children[i];
+        if(c.id===ID) continue;
+        var cn=(c.className&&c.className.toString?c.className.toString():'');
+        if(cn.indexOf('toolbox-head')>=0||(c.querySelector&&c.querySelector('h2'))||(c.tagName==='P'&&(c.textContent||'').indexOf('适配器')>=0)) victims.push(c);
+      }
+      victims.forEach(function(c){ if(c.parentNode) c.parentNode.removeChild(c); });
+    }
+    purge(host);
+    if(host!==card) purge(card);
     var here=location.href.split('#')[0].split('?')[0];
     var base=here.substring(0,here.lastIndexOf('/')+1);
     var cf=here.substring(here.lastIndexOf('/')+1);
-    var sel=document.createElement('select');
-    sel.id=ID;
-    sel.title='UK557 工具集 · 分类导航';
-    sel.style.cssText='margin-left:14px;max-width:210px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:6px 10px;font:13px ui-sans-serif,system-ui,sans-serif;cursor:pointer;vertical-align:middle';
-    PAGES.forEach(function(g){
-      var og=document.createElement('optgroup'); og.label=g[0];
-      g[1].forEach(function(p){
+    var row=document.createElement('div');
+    row.id=ID;
+    row.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center';
+    host.style.flex='1';host.style.minWidth='0';
+    var eep=document.createElement('a');
+    eep.href=base+'uk557-eeprom.html';
+    eep.textContent='EEPROM';
+    eep.title='打开 I2C EEPROM 烧写器';
+    eep.style.cssText='display:inline-flex;align-items:center;padding:3px 10px;border-radius:6px;background:#0e7490;color:#ecfeff;font:700 12px ui-sans-serif,system-ui,sans-serif;letter-spacing:.04em;text-decoration:none;white-space:nowrap';
+    if(cf==='uk557-eeprom.html') eep.style.background='#0891b2';
+    row.appendChild(eep);
+    GROUPS.forEach(function(g){
+      var wrap=document.createElement('label');
+      wrap.style.cssText='display:inline-flex;align-items:center;gap:5px';
+      var lab=document.createElement('span');
+      lab.textContent=g[0];
+      lab.style.cssText='font:700 12px ui-sans-serif,system-ui,sans-serif;color:#67e8f9;letter-spacing:.03em;white-space:nowrap;text-shadow:0 0 8px rgba(34,211,238,.25)';
+      var sel=document.createElement('select');
+      sel.title='UK557 工具集 · '+g[0];
+      sel.style.cssText='background:#0f172a;border:1px solid #334155;border-radius:6px;padding:2px 6px;font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:#e2e8f0;cursor:pointer;max-width:165px';
+      var ph=document.createElement('option'); ph.value=''; ph.text='选择…'; sel.appendChild(ph);
+      g[1].forEach(function(x){
         var o=document.createElement('option');
-        o.value=base+p[0]; o.text=p[1];
-        if(p[0]===cf) o.selected=true;
-        og.appendChild(o);
+        o.value=base+x[0]; o.text=x[1];
+        if(x[0]===cf) o.selected=true;
+        sel.appendChild(o);
       });
-      sel.appendChild(og);
+      sel.addEventListener('change',function(){ if(this.value) location.href=this.value; });
+      wrap.appendChild(lab); wrap.appendChild(sel); row.appendChild(wrap);
     });
-    sel.addEventListener('change',function(){ if(this.value) location.href=this.value; });
-    h1.parentNode.insertBefore(sel,h1.nextSibling);
-  }
+    host.insertBefore(row,host.firstChild);
+
+    tidy(); setTimeout(tidy,400);  }
   var t=setInterval(install,150);
   setTimeout(function(){ clearInterval(t); },20000);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',install); else install();
