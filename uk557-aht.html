@@ -119,5 +119,46 @@ Error generating stack: `+e.message+`
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install); else install();
 })();
 </script>
+<script>
+/* UK557 family navigation dropdown */
+(function(){
+  var ID='uk557FamilyNav';
+  var PAGES=[
+    ['专用工具', [['uk557-eeprom.html','I2C EEPROM 烧写器']]],
+    ['数字 IO / ADC / DAC', [['uk557-ads1115.html','ADS1115'],['uk557-mcp4725.html','MCP4725'],['uk557-pcf8574.html','PCF8574'],['uk557-pcf8591.html','PCF8591']]],
+    ['OLED / LCD 显示', [['uk557-ssd1306.html','SSD1306'],['uk557-sh1106.html','SH1106'],['uk557-lcd1602.html','LCD1602']]],
+    ['姿态 / 运动传感器', [['uk557-mpu6050.html','MPU6050'],['uk557-mpu6500.html','MPU6500'],['uk557-lsm6ds3.html','LSM6DS3'],['uk557-lis3dh.html','LIS3DH'],['uk557-sc7a20h.html','SC7A20H'],['uk557-da213b.html','DA213B']]],
+    ['环境感知', [['uk557-aht.html','AHT 温湿度'],['uk557-lm75.html','LM75'],['uk557-bh1750.html','BH1750'],['uk557-veml7700.html','VEML7700']]],
+    ['其他', [['uk557-ina219.html','INA219'],['uk557-ina3221.html','INA3221'],['uk557-ds1307.html','DS1307'],['uk557-hcsr04p.html','HC-SR04P']]]
+  ];
+  function install(){
+    if(document.getElementById(ID)) return;
+    var h1=document.querySelector('h1');
+    if(!h1) return;
+    var here=location.href.split('#')[0].split('?')[0];
+    var base=here.substring(0,here.lastIndexOf('/')+1);
+    var cf=here.substring(here.lastIndexOf('/')+1);
+    var sel=document.createElement('select');
+    sel.id=ID;
+    sel.title='UK557 工具集 · 分类导航';
+    sel.style.cssText='margin-left:14px;max-width:210px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:6px 10px;font:13px ui-sans-serif,system-ui,sans-serif;cursor:pointer;vertical-align:middle';
+    PAGES.forEach(function(g){
+      var og=document.createElement('optgroup'); og.label=g[0];
+      g[1].forEach(function(p){
+        var o=document.createElement('option');
+        o.value=base+p[0]; o.text=p[1];
+        if(p[0]===cf) o.selected=true;
+        og.appendChild(o);
+      });
+      sel.appendChild(og);
+    });
+    sel.addEventListener('change',function(){ if(this.value) location.href=this.value; });
+    h1.parentNode.insertBefore(sel,h1.nextSibling);
+  }
+  var t=setInterval(install,150);
+  setTimeout(function(){ clearInterval(t); },20000);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',install); else install();
+})();
+</script>
 </body>
 </html>
