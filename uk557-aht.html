@@ -104,7 +104,13 @@ Error generating stack: `+e.message+`
     try {
       var lines = await cli.cmd(r.cmd, 8000);
       var txt = Array.isArray(lines) ? lines.join('\n') : String(lines||'');
-      showMsg('已下发：' + r.full + '\n' + txt.slice(0,400) + '\n\n固件保存后会自动重新枚举；请等待设备重新出现并重新连接。', false);
+      if (/saved to flash/i.test(txt)) {
+        showMsg('已写入固件并掉电保存：' + r.full + '\n\n设备正在重新枚举，请等待重新出现并重新连接。', false);
+      } else if (/save FAILED|must be 1-|printable ASCII|Unknown command/i.test(txt)) {
+        showMsg('写入未被固件确认，落地页未改变：' + r.full + '\n\n固件回显：\n' + txt.slice(0,400) + '\n\n请确认固件为 v2.7.0 或更高版本（旧版 flash 未解锁，无法保存 landing page）。', true);
+      } else {
+        showMsg('命令已下发但未收到固件保存确认（未确认即视为未写入）：' + r.full + '\n固件回显：' + (txt.slice(0,400) || '(空)') + '\n\n请重新连接后执行 status 查看 WebUSB 地址，确认已切换。', true);
+      }
     } catch (e) {
       showMsg('下发失败：' + (e && e.message ? e.message : e), true);
     } finally { btn.textContent = old; btn.disabled = false; }
