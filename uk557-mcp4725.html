@@ -947,6 +947,18 @@ renderTests();
     }
     return null;
   }
+  // v2.7.0 is the first firmware that unlocks flash before saving the
+  // landing page. On older firmware the write silently fails and the
+  // device re-enumerates back to the default uk557.html page - refuse
+  // early and tell the user to flash v2.7.0 instead of looping.
+  function fwTooOld(){
+    var cli = getCli();
+    var fw = (cli && cli.identity && cli.identity.fw) ? String(cli.identity.fw) : '';
+    var m = /v(\d+)\.(\d+)\.(\d+)/.exec(fw);
+    if (!m) return {old:false, fw:fw};
+    var ok = (+m[1] > 2) || (+m[1] === 2 && +m[2] >= 7);
+    return {old:!ok, fw:fw};
+  }
   function normUrl(u){ return String(u||'').replace(/\/+$/,'').toLowerCase(); }
   function webusbFrom(lines){
     var s = Array.isArray(lines) ? lines.join('\n') : String(lines||'');
@@ -1027,6 +1039,13 @@ renderTests();
     if (r.err) { showMsg(r.err, true); return; }
     var cli = getCli();
     if (!cli || typeof cli.cmd !== 'function') { showMsg('串口命令通道未就绪：请先连接 UK557', true); return; }
+    var f = fwTooOld();
+    if (f.old) {
+      showMsg('当前设备固件为 ' + (f.fw || '(未识别)') +
+              '，不支持落地页掉电保存（flash 未解锁），重启后仍会跳回默认页。\n\n' +
+              '请先烧录 v2.7.0 或更高版本固件，再点“写入当前网址”。', true);
+      return;
+    }
     var old = btn.textContent; btn.textContent = '写入中…'; btn.disabled = true;
     try {
       var lines = await cli.cmd(r.cmd, 6000);
