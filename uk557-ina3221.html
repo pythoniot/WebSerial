@@ -912,16 +912,16 @@ renderTests();
     }
     return null;
   }
-  // v2.7.0/v2.7.1 did not accept every blank pattern seen on reserved pages.
-  // This board reports an all-zero page; v2.7.2 accepts FFFF, E339 and 0000.
-  // wwwdiag remains available for Magic, blank-page and WRP diagnosis.
+  // v2.7.2 accepted all blank patterns but the 1.6 s IWDG fired while flash
+  // erase/program was blocking, resetting the device around 1.66 s after www.
+  // v2.7.3 feeds the watchdog through the whole transaction and pumps CDC.
   function fwTooOld(){
     var cli = getCli();
     var fw = (cli && cli.identity && cli.identity.fw) ? String(cli.identity.fw) : '';
     var m = /v(\d+)\.(\d+)\.(\d+)/.exec(fw);
     if (!m) return {old:false, fw:fw};
     var cur = [+m[1], +m[2], +m[3]];
-    var min = [2, 7, 2];
+    var min = [2, 7, 3];
     for (var i=0;i<min.length;i++) {
       if (cur[i] > min[i]) return {old:false, fw:fw};
       if (cur[i] < min[i]) return {old:true, fw:fw};
@@ -959,7 +959,7 @@ renderTests();
           var msg = same
             ? ('落地页写入已确认生效：' + cur + '\n\n（重新连接后由 status 的 WebUSB 行读回核对，掉电后依然有效。）')
             : ('落地页校验未通过：\n  status 读回：' + (cur || '(未读到)') + '\n  期望地址：' + pending.full +
-               '\n\n请确认已烧录 v2.7.2 或更高版本固件，然后重试写入；必要时执行 wwwdiag 检查 Flash 状态。');
+               '\n\n请确认已烧录 v2.7.3 或更高版本固件，然后重试写入；必要时执行 wwwdiag 检查 Flash 状态。');
           showMsg(msg, !same);
         } catch (e) {
           showMsg('已下发写入命令，但自动校验未完成：' + (e && e.message ? e.message : e) +
@@ -1011,8 +1011,8 @@ renderTests();
     var f = fwTooOld();
     if (f.old) {
       showMsg('当前设备固件为 ' + (f.fw || '(未识别)') +
-              '，尚未接受实板保留页的全 0x00 空白状态，写入会在擦除前被拒绝，Reset 后回到默认页。\n\n' +
-              '请先烧录 v2.7.2 或更高版本固件，再点“写入当前网址”。', true);
+              '，Flash 擦写期间会触发 1.6 秒看门狗复位，写入无法完成，Reset 后回到默认页。\n\n' +
+              '请先烧录 v2.7.3 或更高版本固件，再点“写入当前网址”。', true);
       return;
     }
     var old = btn.textContent; btn.textContent = '写入中…'; btn.disabled = true;
@@ -1021,7 +1021,7 @@ renderTests();
       var txt = Array.isArray(lines) ? lines.join('\n') : String(lines||'');
       if (/save FAILED|must be 1-|printable ASCII|Unknown command|URL must be|DUF mode/i.test(txt)) {
         showMsg('写入被固件拒绝，落地页未改变：' + r.full + '\n\n固件回显：\n' + txt.slice(0,400) +
-                '\n\n请确认固件为 v2.7.2 或更高版本；并在串口执行 wwwdiag，查看 Magic、blank(FF/E339/0000) 和 WRP 状态。', true);
+                '\n\n请确认固件为 v2.7.3 或更高版本；并在串口执行 wwwdiag，查看 Magic、blank(FF/E339/0000) 和 WRP 状态。', true);
       } else {
         // 空回显是正常现象：固件写入后立即重新枚举，CDC 回显在被主机读取前就断了。
         // 不据此判定失败；登记待校验目标，重连后用 status 的 WebUSB 行确认。
