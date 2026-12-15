@@ -211,6 +211,10 @@ Error generating stack: `+e.message+`
 /* UK557 one-click landing-page writer (www <current URL>) */
 (function(){
   var BTN_ID = 'btnWriteLanding';
+  var PENDING_KEY = '__uk557_landing_pending__';
+  function getCli(){
+    return window.__UK557_CLIENT__ || (typeof cli !== 'undefined' ? cli : null);
+  }
   function pickButton(){
     var bs = Array.prototype.slice.call(document.querySelectorAll('button'));
     for (var i=0;i<bs.length;i++){
@@ -219,7 +223,48 @@ Error generating stack: `+e.message+`
     }
     return null;
   }
+  function normUrl(u){ return String(u||'').replace(/\/+$/,'').toLowerCase(); }
+  function webusbFrom(lines){
+    var s = Array.isArray(lines) ? lines.join('\n') : String(lines||'');
+    var m = /WebUSB:\s*(\S+)/.exec(s);
+    return m ? m[1] : '';
+  }
+  // After www the firmware re-enumerates before the CDC echo is consumed,
+  // so the echo is often empty. Verify by reading status' WebUSB line once
+  // the device is back. This hook is installed once and reuses sessionStorage
+  // so a landing-page navigation/reload does not lose the pending target.
+  function installVerifyHook(){
+    var cli = getCli();
+    if (!cli || typeof cli.onStatus !== 'function') return;
+    if (cli.__uk557VerifyHooked) return;
+    cli.__uk557VerifyHooked = true;
+    cli.onStatus(function(st){
+      if (!st || !st.connected || !st.verified || st.busy) return;
+      var pending = null;
+      try { pending = JSON.parse(sessionStorage.getItem(PENDING_KEY) || 'null'); } catch (_) {}
+      if (!pending || pending.done) return;
+      pending.done = true;
+      try { sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending)); } catch (_) {}
+      (async function(){
+        try {
+          var cl = getCli();
+          var lines = await cl.cmd('status', 5000);
+          var cur = webusbFrom(lines);
+          var same = normUrl(cur) === normUrl(pending.full);
+          var msg = same
+            ? ('落地页写入已确认生效：' + cur + '\n\n（重新连接后由 status 的 WebUSB 行读回核对，掉电后依然有效。）')
+            : ('落地页校验未通过：\n  status 读回：' + (cur || '(未读到)') + '\n  期望地址：' + pending.full +
+               '\n\n请确认已烧录 v2.7.0 或更高版本固件，然后重试写入。');
+          showMsg(msg, !same);
+        } catch (e) {
+          showMsg('已下发写入命令，但自动校验未完成：' + (e && e.message ? e.message : e) +
+                  '\n\n请重新连接后手动执行 status，核对 WebUSB 行是否为 ' + pending.full + '。', true);
+        }
+      })();
+    });
+  }
   function install(){
+    installVerifyHook();
     if (document.getElementById(BTN_ID)) return;
     var scan = pickButton();
     if (!scan) return;
@@ -256,21 +301,30 @@ Error generating stack: `+e.message+`
     var btn = document.getElementById(BTN_ID);
     var r = landingUrl();
     if (r.err) { showMsg(r.err, true); return; }
-    var cli = window.__UK557_CLIENT__ || (typeof cli !== 'undefined' ? cli : null);
+    var cli = getCli();
     if (!cli || typeof cli.cmd !== 'function') { showMsg('串口命令通道未就绪：请先连接 UK557', true); return; }
     var old = btn.textContent; btn.textContent = '写入中…'; btn.disabled = true;
     try {
-      var lines = await cli.cmd(r.cmd, 8000);
+      var lines = await cli.cmd(r.cmd, 6000);
       var txt = Array.isArray(lines) ? lines.join('\n') : String(lines||'');
-      if (/saved to flash/i.test(txt)) {
-        showMsg('已写入固件并掉电保存：' + r.full + '\n\n设备正在重新枚举，请等待重新出现并重新连接。', false);
-      } else if (/save FAILED|must be 1-|printable ASCII|Unknown command/i.test(txt)) {
-        showMsg('写入未被固件确认，落地页未改变：' + r.full + '\n\n固件回显：\n' + txt.slice(0,400) + '\n\n请确认固件为 v2.7.0 或更高版本（旧版 flash 未解锁，无法保存 landing page）。', true);
+      if (/save FAILED|must be 1-|printable ASCII|Unknown command|URL must be|DUF mode/i.test(txt)) {
+        showMsg('写入被固件拒绝，落地页未改变：' + r.full + '\n\n固件回显：\n' + txt.slice(0,400) +
+                '\n\n请确认固件为 v2.7.0 或更高版本。', true);
       } else {
-        showMsg('命令已下发但未收到固件保存确认（未确认即视为未写入）：' + r.full + '\n固件回显：' + (txt.slice(0,400) || '(空)') + '\n\n请重新连接后执行 status 查看 WebUSB 地址，确认已切换。', true);
+        // 空回显是正常现象：固件写入后立即重新枚举，CDC 回显在被主机读取前就断了。
+        // 不据此判定失败；登记待校验目标，重连后用 status 的 WebUSB 行确认。
+        try { sessionStorage.setItem(PENDING_KEY, JSON.stringify({full:r.full, done:false, at:Date.now()})); } catch (_) {}
+        var hint = /saved to flash/i.test(txt)
+          ? '固件已确认写入：'
+          : '命令已下发（空回显属正常，固件写入后立即重新枚举）：';
+        showMsg(hint + r.full + '\n\n设备正在重新枚举。请等待设备重新出现并点击“连接”；' +
+                '连接成功后页面会自动执行 status 校验落地页地址并给出最终结果。', false);
       }
     } catch (e) {
-      showMsg('下发失败：' + (e && e.message ? e.message : e), true);
+      // 设备可能在回显前就断开，cmd 抛错也视为“已下发待校验”，不报失败。
+      try { sessionStorage.setItem(PENDING_KEY, JSON.stringify({full:r.full, done:false, at:Date.now()})); } catch (_) {}
+      showMsg('命令已下发（设备已开始重新枚举）：' + r.full +
+              '\n\n请等待设备重新出现并点击“连接”，连接成功后会自动校验落地页地址。', false);
     } finally { btn.textContent = old; btn.disabled = false; }
   }
   function showMsg(text, isErr){
