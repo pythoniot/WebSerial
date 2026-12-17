@@ -447,5 +447,47 @@ Error generating stack: `+e.message+`
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',install); else install();
 })();
 </script>
+<script id="__UK557_TERM_EDIT_PATCH__">
+(function(){
+  /* Keep the CLI terminal directly typeable: DOM focus follows term.js focus,
+     and clicking anywhere in the terminal host re-focuses the live instance. */
+  var T = window.Terminal;
+  if (T && T.prototype && !T.prototype.__uk557FocusPatch) {
+    T.prototype.__uk557FocusPatch = true;
+    var oldFocus = T.prototype.focus;
+    T.prototype.focus = function(){
+      var r = oldFocus.apply(this, arguments);
+      try { this.element && this.element.focus && this.element.focus(); } catch (e) {}
+      return r;
+    };
+  }
+  var n = 0;
+  var timer = setInterval(function(){
+    n++;
+    var terminal = document.querySelector('.term-host .terminal') || document.querySelector('.terminal');
+    var host = terminal ? terminal.parentElement : null;
+    if (!terminal || !host) { if (n > 120) clearInterval(timer); return; }
+    if (terminal.__uk557EditReady) { clearInterval(timer); return; }
+    terminal.__uk557EditReady = true;
+    try {
+      terminal.setAttribute('tabindex', '0');
+      terminal.style.outline = 'none';
+      terminal.style.cursor = 'text';
+    } catch (e) {}
+    function focusTerminal(){
+      try {
+        var inst = host.__term || terminal.__term || (window.Terminal && window.Terminal.focus);
+        if (inst && typeof inst.focus === 'function') inst.focus();
+        if (terminal.focus) terminal.focus();
+      } catch (e) {}
+    }
+    host.addEventListener('mousedown', focusTerminal, true);
+    host.addEventListener('click', focusTerminal, true);
+    terminal.addEventListener('focus', focusTerminal, true);
+    focusTerminal();
+    clearInterval(timer);
+  }, 80);
+})();
+</script>
 </body>
 </html>
