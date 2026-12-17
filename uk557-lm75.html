@@ -237,9 +237,9 @@ footer{border-top:1px solid var(--s900);background:rgba(2,6,23,.9);color:var(--s
 <script src="term.js"></script>
 
 <style id="__uk557_term_unify_css">
-.term-host .terminal{font-family:"Courier New",Courier,monospace!important;font-size:9px!important;line-height:1.2!important;white-space:pre!important}
-.term-host .terminal>div{white-space:pre!important;overflow-wrap:normal!important;word-break:normal!important}
-.term-host #log{height:258px;padding:8px 10px;overflow:auto;background:#020617}
+.term-host .terminal{font-family:"Courier New",Courier,monospace!important;font-size:10px!important;line-height:1.2!important;white-space:pre!important}
+.term-host .terminal,.term-host .terminal>div{white-space:pre!important;overflow-wrap:normal!important;word-break:normal!important}
+.term-host{height:262px!important}
 .term-banner{font-size:10px!important}
 .cli-input{display:none!important}
 </style>
@@ -647,7 +647,7 @@ const cli = new UK557();
 
 function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
 function log(tag, text) {
-  if (window.__TERM_WRITE__) { window.__TERM_WRITE__(tag, text); return; }
+  if (window.__TERM_WRITE__) { window.__TERM_WRITE__(tag, text); }
   const box = window.__TERM_WRITE__ ? null : $("log"), el = document.createElement("div");
   el.className = "entry " + tag;
   el.innerHTML = `<span class="t">${now()}</span><span class="tag ${tag}">${tag}</span><span class="msg">${escapeHtml(text)}</span>`;
@@ -1293,126 +1293,132 @@ renderTests();
 </script>
 
 <script>
-/* === UK557 unified term.js CLI terminal (injected v2) === */
+/* === UK557 unified term.js CLI terminal (injected) === */
 (function(){
   function boot(){
-    if (window.__UK557_TERM_V2__) return;
+    if (window.__UK557_TERM_BOOTED__) return;
     if (!window.Terminal) { setTimeout(boot, 60); return; }
     var host = document.getElementById('log');
     if (!host) { setTimeout(boot, 60); return; }
-    // global lexical `cli` from the page's main script; retry until ready
-    var c;
-    try { c = cli; } catch (e) { c = null; }
-    if (!c || typeof c.cmd !== 'function') { setTimeout(boot, 60); return; }
-    window.__UK557_TERM_V2__ = true;
+    // `cli` is a top-level const in the page's classic script; accessible here
+    // as a global lexical binding. Do NOT declare a local `cli` (hoisting shadow bug).
+    var cliObj = null;
+    try { cliObj = cli; } catch(e) {}
+    if (!cliObj || typeof cliObj.cmd !== 'function') { setTimeout(boot, 60); return; }
+    window.__UK557_TERM_BOOTED__ = true;
 
     var C = {
-      prompt:'\x1B[36m', TX:'\x1B[34m', RX:'\x1B[37m',
-      INFO:'\x1B[36m', ERR:'\x1B[31m', dim:'\x1B[90m', R:'\x1B[m'
+      prompt: '\x1B[36m', TX: '\x1B[34m', RX: '\x1B[32m',
+      INFO: '\x1B[36m', ERR: '\x1B[31m', dim: '\x1B[90m', R: '\x1B[m'
     };
+    var LBL = { TX:'TX ', RX:'RX ', INFO:'INFO ', ERR:'ERR ' };
 
-    // 4.1 hide legacy I2C〉 input row
-    var inputRow = document.querySelector('.cli-input');
-    if (inputRow) inputRow.style.display = 'none';
+    // 4.1 hide legacy I2C〉 input box
+    var inputBox = document.querySelector('.cli-input');
+    if (inputBox) inputBox.style.display = 'none';
 
     // 4.3 concise scan hint banner
     var banner = document.querySelector('.term-banner');
-    if (banner) banner.textContent =
-      'UK557-WST2I2C · I2C 交互终端 · scan 扫描 · help 查指令 · Enter 发送';
+    if (banner) banner.textContent = 'I2C 交互终端 · scan 扫描 · help 查看指令 · 直接键入命令后回车';
 
     host.innerHTML = '';
     host.classList.add('term-host');
     var term = new window.Terminal({
-      cols:100, rows:14, useStyle:true, screenKeys:true,
-      cursorBlink:true, scrollback:1500
+      cols: 100, rows: 14, useStyle: true, screenKeys: true,
+      cursorBlink: true, scrollback: 2000
     });
     term.open(host);
+    host.__term = term;
     window.__UK557_TERM__ = term;
 
-    var line='', history=[], histIdx=-1, busy=false;
-    function w(s){ if (s) term.write(s); }
-    function promptStr(){ return C.prompt + 'I2C> ' + C.R; }
-    function redraw(){ w('\r\x1B[2K' + promptStr() + line); }
+    var line = '', history = [], histIdx = -1, busy = false, lastTx = null;
+    var atLS = true; // last write ended with newline
 
-    w(C.INFO + 'UK557-WST2I2C · I2C 交互终端 · scan 扫描 · help 查指令' + C.R + '\r\n');
-    w(C.dim  + '4500000 8N1 · ↑/↓ 历史 · Ctrl+L 清屏 · Ctrl+U 清行' + C.R + '\r\n\r\n');
-    redraw();
+    function w(s){ if(s){ term.write(s); atLS = (s.slice(-1)==='\n'); } }
+    function raw(s){ if(s) term.write(s); }
+    function clearLine(){ if(!atLS){ raw('\r\x1B[2K'); } }
+    function ensureNL(){ if(!atLineStart()){ raw('\r\n'); } }
+    function atLineStart(){ return atLS; }
+    function promptStr(){ return C.prompt + 'I2C>' + C.R + ' '; }
+    function redraw(){ clearLine(); raw(promptStr() + line); atLS = false; }
+
+    function showBanner(){
+      raw(C.dim + 'scan 扫描 · help 查看指令 · ↑/↓ 历史 · Enter 发送' + C.R + '\r\n\r\n');
+      atLS = true; redraw();
+    }
+    showBanner();
 
     function submit(){
       var cmd = line.trim();
-      line=''; histIdx=-1;
-      w('\r\n');
+      line = ''; histIdx = -1;
+      raw('\r\n'); atLS = true;
       if (!cmd) { redraw(); return; }
-      history.push(cmd); if (history.length>100) history.shift();
-      if (!c.connected) {
-        w(C.ERR + '未连接：请先点击页面右上角「连接」' + C.R + '\r\n');
+      history.push(cmd); if (history.length > 100) history.shift();
+      if (!cliObj.connected) {
+        raw(C.ERR + LBL.ERR + '未连接：请先点击页面右上角「连接」' + C.R + '\r\n');
         redraw(); return;
       }
       if (busy) {
-        w(C.ERR + '上一条命令仍在执行，请稍候' + C.R + '\r\n');
+        raw(C.ERR + LBL.ERR + '上一条命令仍在执行，请稍候' + C.R + '\r\n');
         redraw(); return;
       }
       busy = true;
+      lastTx = { cmd: cmd, at: Date.now() };
       var timeout = /scan/.test(cmd) ? 16000 : (/monitor/.test(cmd) ? 5000 : 6000);
-      // log("TX", cmd) is emitted inside cli.cmd() -> routed to terminal below,
-      // giving the TX label. No local TX echo here (avoids duplicates).
-      Promise.resolve(c.cmd(cmd, timeout)).catch(function(){}).then(function(){
-        busy = false; redraw();
+      Promise.resolve(cliObj.cmd(cmd, timeout)).catch(function(){}).then(function(){
+        busy = false; lastTx = null; redraw();
       });
     }
 
     term.on('data', function(data){
       if (data === '\x1B[A') {
         if (!history.length) return;
-        histIdx = histIdx < 0 ? history.length-1 : Math.max(0, histIdx-1);
-        line = history[histIdx] || ''; redraw(); return;
+        histIdx = histIdx < 0 ? history.length - 1 : Math.max(0, histIdx - 1);
+        line = history[histIdx] || '';
+        raw('\r\x1B[2K' + promptStr() + line); atLS = false; return;
       }
       if (data === '\x1B[B') {
         if (histIdx < 0) return;
         histIdx++;
-        if (histIdx >= history.length) { histIdx = -1; line=''; }
+        if (histIdx >= history.length) { histIdx = -1; line = ''; }
         else line = history[histIdx] || '';
-        redraw(); return;
+        raw('\r\x1B[2K' + promptStr() + line); atLS = false; return;
       }
-      if (data === '\f') { term.reset(); redraw(); return; } // Ctrl+L
-      for (var i=0;i<data.length;i++){
+      if (data === '\x1B[C' || data === '\x1B[D' || data === '\x1B[3~' || data === '\x1B[H' || data === '\x1B[F') return;
+      if (data === '\f') { term.reset(); atLS = true; showBanner(); return; }
+      for (var i = 0; i < data.length; i++) {
         var ch = data[i];
         if (ch === '\r' || ch === '\n') { submit(); return; }
-        if (ch === '\x7f' || ch === '\b') { if(line.length){line=line.slice(0,-1);w('\b \b');} continue; }
-        if (ch === '\x15') { line=''; redraw(); continue; } // Ctrl+U
-        if (ch === '\x03') { w('^C\r\n'); line=''; redraw(); continue; } // Ctrl+C
+        if (ch === '\x7f' || ch === '\b') {
+          if (!line.length) continue;
+          line = line.slice(0, -1); raw('\b \b'); continue;
+        }
+        if (ch === '\x15') { line = ''; raw('\r\x1B[2K' + promptStr()); atLS = false; continue; }
+        if (ch === '\x03') { raw('^C\r\n'); line = ''; atLS = true; redraw(); continue; }
         if (ch < ' ') continue;
-        line += ch; w(ch);
+        line += ch; raw(ch); atLS = false;
       }
     });
 
-    // 4.2/4.4: route page log() output into the grid with TX/RX/INFO labels,
-    // no timestamps. TX label is intentionally kept (not suppressed):
-    // cli.cmd() emits log("TX", cmd) once; feed() suppresses firmware echo.
+    // 4.2 / 4.4 log router: colored TX/RX/INFO/ERR labels, no timestamp
     window.__TERM_WRITE__ = function(tag, text){
-      if (!text) return;
-      var prefix = tag==='ERR' ? C.ERR : tag==='INFO' ? C.INFO
-                 : tag==='TX' ? C.TX : C.RX;
-      var label = (tag==='TX'||tag==='RX'||tag==='INFO'||tag==='ERR') ? tag+' ' : '';
-      var body  = (tag==='INFO') ? ('• ' + text) : text;
-      // clear the live prompt line first so output lines are clean, then
-      // re-draw the prompt on a fresh line (matches parent terminal behavior)
-      w('\r\x1B[2K');
-      String(body).split(/\r?\n/).forEach(function(ln){
-        w(prefix + label + ln + C.R + '\r\n');
+      clearLine();
+      if (tag === 'TX' && lastTx && text.trim() === lastTx.cmd && Date.now() - lastTx.at < 3000) {
+        lastTx = null; return; // suppress echo of what user just typed
+      }
+      var col = tag === 'ERR' ? C.ERR : tag === 'INFO' ? C.INFO : tag === 'TX' ? C.TX : C.RX;
+      var lab = LBL[tag] || LBL.RX;
+      var body = tag === 'INFO' ? text : text;
+      String(body).split(/\r?\n/).forEach(function(ln, idx){
+        if (!atLineStart()) raw('\r\n');
+        raw(col + (idx===0?lab:'   ') + ln + C.R + '\r\n'); atLS = true;
       });
-      redraw();
+      if (!busy) redraw();
     };
-
-    // Clear-log button: reset grid instead of wiping the terminal DOM silently
-    var clr = document.getElementById('btnClearLog');
-    if (clr) clr.addEventListener('click', function(){
-      term.reset(); w(C.dim+'（已清屏）'+C.R+'\r\n\r\n'); redraw();
-    });
 
     term.focus && term.focus();
   }
-  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
 </script>
