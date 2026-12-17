@@ -573,20 +573,20 @@ class UK557 {
     this.raw += new TextDecoder().decode(buf);
     let i;
     while ((i = this.raw.search(/\r\n|\r|\n/)) >= 0) {
-      let line = strip(this.raw.slice(0, i)).trim();
+      const _dl = strip(this.raw.slice(0, i)).replace(/\s+$/g, ""), line = _dl.trim();
       const two = this.raw[i] === "\r" && this.raw[i + 1] === "\n";
       this.raw = this.raw.slice(i + (two ? 2 : 1));
       if (!line) continue;
-      if (this.discardUntilPrompt) { this.log("RX", line); continue; }
+      if (this.discardUntilPrompt) { this.log("RX", _dl); continue; }
       if (this.isEchoFragment(line)) continue;
-      this.pendingLines.push(line); this.log("RX", line);
+      this.pendingLines.push(line); this.log("RX", _dl);
     }
     if (this.atPrompt()) {
       if (this.discardUntilPrompt) { this.discardUntilPrompt = false; this.raw = ""; this.pendingLines = []; return; }
       if (this.cmdResolve && this.pendingLines.length === 0 && this.raw.length < 40 && Date.now() - this.cmdSentAt < 40) { this.raw = ""; return; }
       if (this.cmdResolve && this.cmdNeedOutput && !this.pendingLines.some(l => /I2C WRITE ->/i.test(l))) { this.raw = ""; return; }
-      const rest = strip(this.raw).trim();
-      if (rest && !this.isEchoFragment(rest)) { this.pendingLines.push(rest); this.log("RX", rest); }
+      const _dp = strip(this.raw).replace(/\s+$/g, ""), rest = _dp.trim();
+      if (rest && !this.isEchoFragment(rest)) { this.pendingLines.push(rest); this.log("RX", _dp); }
       this.raw = "";
       this.settle();
     }
