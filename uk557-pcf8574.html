@@ -1372,6 +1372,11 @@ renderTests();
         b.style.setProperty('display','none','important');
       }
     }
+    var badges = document.querySelectorAll('footer span');
+    for (var k=0;k<badges.length;k++) {
+      var bt = (badges[k].textContent || '').trim();
+      if (/^\d+\s*条$/.test(bt)) badges[k].style.setProperty('display','none','important');
+    }
     var spans = document.querySelectorAll('span,b');
     for (var j=0;j<spans.length;j++) {
       var s = spans[j];
