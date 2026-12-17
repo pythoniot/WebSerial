@@ -383,9 +383,9 @@ Error generating stack: `+e.message+`
   function tidy(){
     var row=document.getElementById(ID); if(!row) return;
     var junk=document.querySelectorAll('.status-hint,.statusbar');
-    for(var i=0;i<junk.length;i++){ if(junk[i].parentNode) junk[i].parentNode.removeChild(junk[i]); }
+    for(var i=0;i<junk.length;i++){ if(junk[i].parentNode&&!junk[i].id&&!junk[i].closest('#root')&&!(junk[i].classList&&junk[i].classList.contains('statusbar'))) junk[i].parentNode.removeChild(junk[i]); }
     var hints=document.querySelectorAll('div,span,p');
-    for(var i=0;i<hints.length;i++){ var h=hints[i]; if(h.children.length||row.contains(h)) continue; var t=(h.textContent||'').trim(); if(t.indexOf('未连接适配器')===0&&t.length<200&&h.parentNode) h.parentNode.removeChild(h); }
+    for(var i=0;i<hints.length;i++){ var h=hints[i]; if(h.children.length||row.contains(h)) continue; var t=(h.textContent||'').trim(); if(t.indexOf('未连接适配器')===0&&t.length<200&&h.parentNode&&!h.id&&!h.closest('#root')) h.parentNode.removeChild(h); }
     var host=row.parentNode, card=host&&host.parentNode; if(!card) return;
     var cn=(card.className&&card.className.toString?card.className.toString():'');
     if(cn.indexOf('toolbox')>=0) return;

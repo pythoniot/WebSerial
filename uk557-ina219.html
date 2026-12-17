@@ -234,6 +234,16 @@ footer{border-top:1px solid var(--s900);background:rgba(2,6,23,.9);color:var(--s
 @media(max-width:520px){.ukx-panel{width:100vw;max-width:100vw}.ukx-fab{right:12px;bottom:12px}}
 
 </style>
+<script src="term.js"></script>
+
+<style id="__uk557_term_unify_css">
+.term-host .terminal{font-family:"Courier New",Courier,monospace!important;font-size:9px!important;line-height:1.2!important;white-space:pre!important}
+.term-host .terminal>div{white-space:pre!important;overflow-wrap:normal!important;word-break:normal!important}
+.term-host #log{height:258px;padding:8px 10px;overflow:auto;background:#020617}
+.term-banner{font-size:10px!important}
+.cli-input{display:none!important}
+</style>
+
 </head>
 <body>
 <header class="app-header">
@@ -621,7 +631,8 @@ const cli = new UK557();
 
 function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
 function log(tag, text) {
-  const box = $("log"), el = document.createElement("div");
+  if (window.__TERM_WRITE__) { window.__TERM_WRITE__(tag, text); return; }
+  const box = window.__TERM_WRITE__ ? null : $("log"), el = document.createElement("div");
   el.className = "entry " + tag;
   el.innerHTML = `<span class="t">${now()}</span><span class="tag ${tag}">${tag}</span><span class="msg">${escapeHtml(text)}</span>`;
   if (box) { box.appendChild(el); while (box.childElementCount > 400) box.removeChild(box.firstChild); box.scrollTop = box.scrollHeight; }
@@ -1066,9 +1077,9 @@ renderTests();
   function tidy(){
     var row=document.getElementById(ID); if(!row) return;
     var junk=document.querySelectorAll('.status-hint,.statusbar');
-    for(var i=0;i<junk.length;i++){ if(junk[i].parentNode) junk[i].parentNode.removeChild(junk[i]); }
+    for(var i=0;i<junk.length;i++){ if(junk[i].parentNode&&!junk[i].id&&!junk[i].closest('#root')&&!(junk[i].classList&&junk[i].classList.contains('statusbar'))) junk[i].parentNode.removeChild(junk[i]); }
     var hints=document.querySelectorAll('div,span,p');
-    for(var i=0;i<hints.length;i++){ var h=hints[i]; if(h.children.length||row.contains(h)) continue; var t=(h.textContent||'').trim(); if(t.indexOf('未连接适配器')===0&&t.length<200&&h.parentNode) h.parentNode.removeChild(h); }
+    for(var i=0;i<hints.length;i++){ var h=hints[i]; if(h.children.length||row.contains(h)) continue; var t=(h.textContent||'').trim(); if(t.indexOf('未连接适配器')===0&&t.length<200&&h.parentNode&&!h.id&&!h.closest('#root')) h.parentNode.removeChild(h); }
     var host=row.parentNode, card=host&&host.parentNode; if(!card) return;
     var cn=(card.className&&card.className.toString?card.className.toString():'');
     if(cn.indexOf('toolbox')>=0) return;
@@ -1165,5 +1176,131 @@ renderTests();
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',install); else install();
 })();
 </script>
+
+<script>
+/* === UK557 unified term.js CLI terminal (injected v2) === */
+(function(){
+  function boot(){
+    if (window.__UK557_TERM_V2__) return;
+    if (!window.Terminal) { setTimeout(boot, 60); return; }
+    var host = document.getElementById('log');
+    if (!host) { setTimeout(boot, 60); return; }
+    // global lexical `cli` from the page's main script; retry until ready
+    var c;
+    try { c = cli; } catch (e) { c = null; }
+    if (!c || typeof c.cmd !== 'function') { setTimeout(boot, 60); return; }
+    window.__UK557_TERM_V2__ = true;
+
+    var C = {
+      prompt:'\x1B[36m', TX:'\x1B[34m', RX:'\x1B[37m',
+      INFO:'\x1B[36m', ERR:'\x1B[31m', dim:'\x1B[90m', R:'\x1B[m'
+    };
+
+    // 4.1 hide legacy I2C〉 input row
+    var inputRow = document.querySelector('.cli-input');
+    if (inputRow) inputRow.style.display = 'none';
+
+    // 4.3 concise scan hint banner
+    var banner = document.querySelector('.term-banner');
+    if (banner) banner.textContent =
+      'UK557-WST2I2C · I2C 交互终端 · scan 扫描 · help 查指令 · Enter 发送';
+
+    host.innerHTML = '';
+    host.classList.add('term-host');
+    var term = new window.Terminal({
+      cols:100, rows:14, useStyle:true, screenKeys:true,
+      cursorBlink:true, scrollback:1500
+    });
+    term.open(host);
+    window.__UK557_TERM__ = term;
+
+    var line='', history=[], histIdx=-1, busy=false;
+    function w(s){ if (s) term.write(s); }
+    function promptStr(){ return C.prompt + 'I2C> ' + C.R; }
+    function redraw(){ w('\r\x1B[2K' + promptStr() + line); }
+
+    w(C.INFO + 'UK557-WST2I2C · I2C 交互终端 · scan 扫描 · help 查指令' + C.R + '\r\n');
+    w(C.dim  + '4500000 8N1 · ↑/↓ 历史 · Ctrl+L 清屏 · Ctrl+U 清行' + C.R + '\r\n\r\n');
+    redraw();
+
+    function submit(){
+      var cmd = line.trim();
+      line=''; histIdx=-1;
+      w('\r\n');
+      if (!cmd) { redraw(); return; }
+      history.push(cmd); if (history.length>100) history.shift();
+      if (!c.connected) {
+        w(C.ERR + '未连接：请先点击页面右上角「连接」' + C.R + '\r\n');
+        redraw(); return;
+      }
+      if (busy) {
+        w(C.ERR + '上一条命令仍在执行，请稍候' + C.R + '\r\n');
+        redraw(); return;
+      }
+      busy = true;
+      var timeout = /scan/.test(cmd) ? 16000 : (/monitor/.test(cmd) ? 5000 : 6000);
+      // log("TX", cmd) is emitted inside cli.cmd() -> routed to terminal below,
+      // giving the TX label. No local TX echo here (avoids duplicates).
+      Promise.resolve(c.cmd(cmd, timeout)).catch(function(){}).then(function(){
+        busy = false; redraw();
+      });
+    }
+
+    term.on('data', function(data){
+      if (data === '\x1B[A') {
+        if (!history.length) return;
+        histIdx = histIdx < 0 ? history.length-1 : Math.max(0, histIdx-1);
+        line = history[histIdx] || ''; redraw(); return;
+      }
+      if (data === '\x1B[B') {
+        if (histIdx < 0) return;
+        histIdx++;
+        if (histIdx >= history.length) { histIdx = -1; line=''; }
+        else line = history[histIdx] || '';
+        redraw(); return;
+      }
+      if (data === '\f') { term.reset(); redraw(); return; } // Ctrl+L
+      for (var i=0;i<data.length;i++){
+        var ch = data[i];
+        if (ch === '\r' || ch === '\n') { submit(); return; }
+        if (ch === '\x7f' || ch === '\b') { if(line.length){line=line.slice(0,-1);w('\b \b');} continue; }
+        if (ch === '\x15') { line=''; redraw(); continue; } // Ctrl+U
+        if (ch === '\x03') { w('^C\r\n'); line=''; redraw(); continue; } // Ctrl+C
+        if (ch < ' ') continue;
+        line += ch; w(ch);
+      }
+    });
+
+    // 4.2/4.4: route page log() output into the grid with TX/RX/INFO labels,
+    // no timestamps. TX label is intentionally kept (not suppressed):
+    // cli.cmd() emits log("TX", cmd) once; feed() suppresses firmware echo.
+    window.__TERM_WRITE__ = function(tag, text){
+      if (!text) return;
+      var prefix = tag==='ERR' ? C.ERR : tag==='INFO' ? C.INFO
+                 : tag==='TX' ? C.TX : C.RX;
+      var label = (tag==='TX'||tag==='RX'||tag==='INFO'||tag==='ERR') ? tag+' ' : '';
+      var body  = (tag==='INFO') ? ('• ' + text) : text;
+      // clear the live prompt line first so output lines are clean, then
+      // re-draw the prompt on a fresh line (matches parent terminal behavior)
+      w('\r\x1B[2K');
+      String(body).split(/\r?\n/).forEach(function(ln){
+        w(prefix + label + ln + C.R + '\r\n');
+      });
+      redraw();
+    };
+
+    // Clear-log button: reset grid instead of wiping the terminal DOM silently
+    var clr = document.getElementById('btnClearLog');
+    if (clr) clr.addEventListener('click', function(){
+      term.reset(); w(C.dim+'（已清屏）'+C.R+'\r\n\r\n'); redraw();
+    });
+
+    term.focus && term.focus();
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
 </body>
 </html>
