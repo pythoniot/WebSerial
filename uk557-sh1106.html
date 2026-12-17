@@ -772,7 +772,7 @@ function refreshStatus() {
    "btnInit", "btnClear", "btnFull", "btnResume", "btnOff", "btnOn", "btnInvert", "btnNormal",
    "btnContrast", "btnVUp", "btnVDown", "btnVReset", "btnVAuto", "btnShiftL", "btnShiftR",
    "btnDemo", "patChecker", "patGrid", "patGradient", "patBorder", "patInvertFb", "patText",
-   "btnFlush", "btnInitFlush"].forEach(id => $(id).disabled = !cli.connected);
+   "btnFlush", "btnInitFlush"].forEach(id => { const el = $(id); if (el) el.disabled = !cli.connected; });
   $("btnDemoStop").disabled = !demoTimer;
   const idn = cli.identity || {}, serial = idn.serial || "";
   $("uidText").textContent = serial;
