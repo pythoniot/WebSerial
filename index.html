@@ -319,6 +319,20 @@
     font-size: 11px; color: #64748b;
   }
   footer b { color: #94a3b8; }
+
+  /* __UK557_V22_LOG__ bottom CLI bus log */
+  .v22-logbar{margin-top:14px;border:1px solid var(--border);border-radius:12px;background:rgba(15,23,42,.92);overflow:hidden}
+  .v22-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border)}
+  .v22-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--text)}
+  .v22-count{font:10px/1.4 var(--mono);padding:2px 6px;border-radius:5px;background:var(--panel);color:var(--muted)}
+  .v22-actions{display:flex;gap:6px}
+  .v22-actions button{font:11px var(--mono);color:var(--cyan);background:transparent;border:1px solid var(--border);border-radius:6px;padding:3px 8px;cursor:pointer}
+  .v22-body{max-height:180px;overflow:auto;padding:8px 14px;font:11px/1.55 var(--mono);color:var(--muted);white-space:pre-wrap}
+  .v22-logbar.collapsed .v22-body{display:none}
+  .v22-row{border-bottom:1px dashed rgba(51,65,85,.55);padding:1px 0}
+  .v22-row.tx{color:var(--cyan)}
+  .v22-row.rx{color:var(--text)}
+  .v22-empty{color:#64748b}
 </style>
 </head>
 
@@ -433,6 +447,18 @@
     </div>
   </div>
 
+
+  <section class="v22-logbar" id="v22BusLogRoot">
+    <div class="v22-head">
+      <div class="v22-title">CLI 通信日志 (Live Bus Log) <span class="v22-count" id="v22BusLogCount">0 条</span></div>
+      <div class="v22-actions">
+        <button type="button" id="v22LogToggle">折叠</button>
+        <button type="button" id="v22LogCopy">复制</button>
+        <button type="button" id="v22LogClear">清空</button>
+      </div>
+    </div>
+    <div class="v22-body" id="v22BusLog"><div class="v22-empty">暂无通信数据：连接适配器后，每条 CLI 命令与回显都会实时记录</div></div>
+  </section>
 </main>
 
 <footer>
@@ -736,13 +762,7 @@ var EH = window.__UK557_HISTEDIT__ = window.__UK557_HISTEDIT__ || {
     WrappedT.__uk557HistCtor=true;
     window.Terminal=WrappedT;
   }
-  function mark(){
-    var t=EH.term;
-    if(!t||EH.pos>=EH.line.length) return;
-    var back=EH.line.length-EH.pos;
-    var ch=EH.line.charAt(EH.pos)||' ';
-    try { t.write('\x1B['+back+'D\x1B[7m'+ch+'\x1B[27m\x1B['+back+'C'); } catch(e){}
-  }
+  function mark(){ return; }
   function sync(orig,ctx){
     orig.call(ctx,'\x15');
     if(EH.line) orig.call(ctx,EH.line);
@@ -847,6 +867,109 @@ var EH = window.__UK557_HISTEDIT__ = window.__UK557_HISTEDIT__ || {
     if(!t) return;
     EH.term=t; patchInstance(t); clearInterval(timer);
   },70);
+})();
+</script>
+
+<!-- __UK557_V22_LOG__ -->
+<script id="__UK557_V22_LOG_JS__">
+(function(){
+  function stamp(){
+    var d=new Date(), p=function(n){return ('0'+n).slice(-2);};
+    return '['+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+'.'+('00'+d.getMilliseconds()).slice(-3)+']';
+  }
+  function inject(){
+    var root=document.getElementById('v22BusLogRoot');
+    var box=document.getElementById('v22BusLog');
+    var count=document.getElementById('v22BusLogCount');
+    var term=window.__UK557_HISTEDIT__&&window.__UK557_HISTEDIT__.term;
+    if(!root||!box||!term) return false;
+    var n=0, txBuf='', rxBuf='';
+    function add(tag,text){
+      if(!text) return;
+      if(box.querySelector('.v22-empty')) box.innerHTML='';
+      var row=document.createElement('div');
+      row.className='v22-row '+tag.toLowerCase();
+      row.textContent=stamp()+' ['+tag+'] '+String(text).replace(/\s+$/,'');
+      box.appendChild(row);
+      while(box.children.length>400) box.removeChild(box.firstChild);
+      n++; if(count) count.textContent=n+' 条';
+      box.scrollTop=box.scrollHeight;
+    }
+    function logTx(d){
+      if(typeof d!=='string') return;
+      if(d==='\r'||d==='\n'){ if(txBuf.trim()) add('TX',txBuf.trim()); txBuf=''; return; }
+      if(d==='\x15'||d==='\x03'||d==='\f'){ txBuf=''; return; }
+      if(d.charCodeAt(0)>=32) txBuf+=d;
+    }
+    function logRx(d){
+      var s=typeof d==='string'?d:String(d);
+      if(!s) return;
+      rxBuf+=s.replace(/\r/g,'\n');
+      var parts=rxBuf.split('\n'); rxBuf=parts.pop();
+      parts.forEach(function(p){ if(p.trim()) add('RX',p); });
+    }
+    var oldSW=window.serialWrite;
+    if(oldSW&&!oldSW.__v22Log){
+      var sw=function(d){ logTx(d); return oldSW.apply(this,arguments); };
+      sw.__v22Log=true; window.serialWrite=sw;
+    }
+    var oldWrite=term.write;
+    if(oldWrite&&!oldWrite.__v22Log){
+      var wr=function(d){
+        var s=typeof d==='string'?d:String(d);
+        if(s&&!/Connected using Web Serial API|Disconnected from Serial Port/.test(s)) logRx(s);
+        return oldWrite.apply(this,arguments);
+      };
+      wr.__v22Log=true; term.write=wr;
+    }
+    var toggle=document.getElementById('v22LogToggle');
+    if(toggle) toggle.onclick=function(){
+      var c=root.classList.toggle('collapsed');
+      this.textContent=c?'展开':'折叠';
+    };
+    var copy=document.getElementById('v22LogCopy');
+    if(copy) copy.onclick=function(){
+      var text=[].map.call(box.querySelectorAll('.v22-row'),function(e){return e.textContent;}).join('\n');
+      try{ navigator.clipboard.writeText(text); }catch(e){}
+    };
+    var clear=document.getElementById('v22LogClear');
+    if(clear) clear.onclick=function(){
+      box.innerHTML='<div class="v22-empty">暂无通信数据：连接适配器后，每条 CLI 命令与回显都会实时记录</div>';
+      n=0; if(count) count.textContent='0 条';
+    };
+    return true;
+  }
+  var timer=setInterval(function(){ if(inject()) clearInterval(timer); },80);
+})();
+</script>
+
+<!-- __UK557_V22_LOG__ -->
+<script id="__UK557_V22_LOG_SHOW_JS__">
+(function(){
+  function show(){
+    var title='CLI 通信日志 (Live Bus Log)';
+    var nodes=[].slice.call(document.querySelectorAll('span,b'));
+    nodes.forEach(function(s){
+      if((s.textContent||'').indexOf(title)<0) return;
+      var p=s.parentElement;
+      while(p&&p!==document.body&&p!==document.documentElement){
+        var cls=String(p.className||''), id=p.id||'';
+        var isLog=id==='logbar'||cls.indexOf('logbar')>=0||cls.indexOf('border-t')>=0;
+        if(isLog||getComputedStyle(p).display==='none'){
+          p.style.setProperty('display','block','important');
+          if(id==='logbar'||cls.indexOf('logbar')>=0){
+            p.classList.remove('collapsed');
+            var box=document.getElementById('traceLog');
+            if(box) box.style.setProperty('display','block','important');
+          }
+        }
+        p=p.parentElement;
+      }
+    });
+  }
+  show();
+  var t=setInterval(show,100);
+  setTimeout(function(){ clearInterval(t); },15000);
 })();
 </script>
 </body>

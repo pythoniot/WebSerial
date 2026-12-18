@@ -612,13 +612,7 @@ var EH = window.__UK557_HISTEDIT__ = window.__UK557_HISTEDIT__ || {
     WrappedT.__uk557HistCtor=true;
     window.Terminal=WrappedT;
   }
-  function mark(){
-    var t=EH.term;
-    if(!t||EH.pos>=EH.line.length) return;
-    var back=EH.line.length-EH.pos;
-    var ch=EH.line.charAt(EH.pos)||' ';
-    try { t.write('\x1B['+back+'D\x1B[7m'+ch+'\x1B[27m\x1B['+back+'C'); } catch(e){}
-  }
+  function mark(){ return; }
   function sync(orig,ctx){
     orig.call(ctx,'\x15');
     if(EH.line) orig.call(ctx,EH.line);
@@ -725,5 +719,35 @@ var EH = window.__UK557_HISTEDIT__ = window.__UK557_HISTEDIT__ || {
   },70);
 })();
 </script>
+
+<!-- __UK557_V22_LOG__ -->
+<script id="__UK557_V22_LOG_SHOW_JS__">
+(function(){
+  function show(){
+    var title='CLI 通信日志 (Live Bus Log)';
+    var nodes=[].slice.call(document.querySelectorAll('span,b'));
+    nodes.forEach(function(s){
+      if((s.textContent||'').indexOf(title)<0) return;
+      var p=s.parentElement;
+      while(p&&p!==document.body&&p!==document.documentElement){
+        var cls=String(p.className||''), id=p.id||'';
+        var isLog=id==='logbar'||cls.indexOf('logbar')>=0||cls.indexOf('border-t')>=0;
+        if(isLog||getComputedStyle(p).display==='none'){
+          p.style.setProperty('display','block','important');
+          if(id==='logbar'||cls.indexOf('logbar')>=0){
+            p.classList.remove('collapsed');
+            var box=document.getElementById('traceLog');
+            if(box) box.style.setProperty('display','block','important');
+          }
+        }
+        p=p.parentElement;
+      }
+    });
+  }
+  show();
+  var t=setInterval(show,100);
+  setTimeout(function(){ clearInterval(t); },15000);
+})();
+</script>
 </body>
 </html>
