@@ -1780,5 +1780,75 @@ U.once(function(){
 });
 U.once(function(){ return U.fitCLI(); });
 </script>
+<!-- __UK557_V20_PATCH__ -->
+<script id="__UK557_V20_JS__">
+
+var V = window.__UK557_V20__ = window.__UK557_V20__ || {};
+(function(){
+  V.el = function(){
+    var t=V.term&&V.term();
+    if(t&&t.element) return t.element;
+    var el=document.querySelector('.terminal');
+    if(el) return el;
+    var host=document.querySelector('#log.term-host')||document.querySelector('.term-host');
+    return host && (host.querySelector('.terminal')||host);
+  };
+  V.term = function(){
+    var host=document.querySelector('#log.term-host')||document.querySelector('.term-host');
+    var el=document.querySelector('.terminal')||(host&&host.querySelector('.terminal'));
+    var t=window.__UK557_TERM__||(host&&host.__term)||(el&&el.__term);
+    if(!t){
+      var all=document.querySelectorAll('*');
+      for(var i=0;i<all.length;i++){
+        if(all[i].__term&&all[i].querySelector&&all[i].querySelector('.terminal')){t=all[i].__term;break;}
+      }
+    }
+    return t;
+  };
+  V.editable = function(){
+    var el=V.el(); if(!el) return false;
+    var host=document.querySelector('#log.term-host')||document.querySelector('.term-host');
+    el.setAttribute('tabindex','0');
+    el.style.setProperty('cursor','text','important');
+    if(!el.__v20Click){
+      el.addEventListener('click',function(){ try{ el.focus(); }catch(e){} });
+      el.__v20Click=true;
+    }
+    if(host&&!host.__v20Click){
+      host.addEventListener('click',function(){
+        try{ var t=V.term(); if(t&&t.focus) t.focus(); else el.focus(); }catch(e){}
+      });
+      host.__v20Click=true;
+    }
+    return true;
+  };
+  V.fitRows = function(){
+    var el=V.el(), t=V.term(); if(!el||!t) return false;
+    var cs=getComputedStyle(el);
+    var lh=parseFloat(cs.lineHeight)||16.875;
+    var avail=el.clientHeight-2;
+    if(avail<80) return false;
+    var rows=Math.max(8,Math.floor(avail/lh));
+    if(rows>0 && t.rows!==rows){ try{ t.resize(t.cols,rows); }catch(e){} }
+    return true;
+  };
+  V.hideRefresh = function(){
+    var es=document.querySelectorAll('button,span,div');
+    for(var i=0;i<es.length;i++){
+      var e=es[i], t=(e.textContent||'').replace(/\s+/g,'');
+      if(t==='刷新'||t==='刷新身份'){
+        var b=e.closest?e.closest('button'):e;
+        b=b||e;
+        if(!b.__v20Hidden){ b.style.setProperty('display','none','important'); b.__v20Hidden=true; }
+      }
+    }
+    return true;
+  };
+})();
+V.editable();
+setInterval(function(){ V.editable(); }, 800);
+
+setInterval(function(){ V.fitRows(); }, 400);
+</script>
 </body>
 </html>
