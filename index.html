@@ -540,7 +540,10 @@ if ('serial' in navigator) {
   connectButton.addEventListener('click', function () {
     if (port) {
       term.write('\x1b[31mDisconnected from Serial Port\x1b[m\r\n');
-      port.close();
+      /* Fully release Web Serial before clearing port reference. */
+      try { var rr = port.readable; if (rr && rr.cancel) rr.cancel().catch(function(){}); } catch(e){}
+      try { var ww = port.writable; if (ww && ww.abort) ww.abort().catch(function(){}); } catch(e){}
+      try { var pc = port.close(); if (pc && pc.catch) pc.catch(function(){}); } catch(e){}
       port = undefined;
       connectButton.classList.remove('connected');
       connectButton.querySelector('span').innerText = 'Connect';

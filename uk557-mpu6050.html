@@ -1707,5 +1707,106 @@ renderTests();
   setTimeout(function(){ clearInterval(t); }, 12000);
 })();
 </script>
+<!-- __UK557_V19_PATCH__ -->
+<script id="__UK557_V19_JS__">
+
+var U = window.__UK557_V19__ = window.__UK557_V19__ || {};
+(function(){
+  U.once = function(fn){
+    var n=0, t=setInterval(function(){
+      n++;
+      var done=false;
+      try { done = !!fn(); } catch(e){}
+      if(done || n>200) clearInterval(t);
+    }, 60);
+  };
+  U.setH = function(sel, px){
+    var e=document.querySelector(sel);
+    if(e){ e.style.setProperty('height', px+'px', 'important'); return true; }
+    return false;
+  };
+  U.hideByText = function(sel, needle){
+    var es=document.querySelectorAll(sel);
+    var key=needle.replace(/\s+/g,'');
+    for(var i=0;i<es.length;i++){
+      if(es[i].__v19Hidden) continue;
+      var t=(es[i].textContent||'').replace(/\s+/g,'');
+      if(t.indexOf(key)>=0){
+        if(es[i].children.length===0 || sel==='.term-banner' || sel==='.field .note' || sel==='.note.warn' || sel.indexOf('span')>=0){
+          es[i].style.setProperty('display','none','important');
+          es[i].__v19Hidden=true;
+          return true;
+        }
+        // for elements with children, only hide the matching text node's wrapper
+        var nodes=es[i].childNodes;
+        for(var j=0;j<nodes.length;j++){
+          if(nodes[j].nodeType===3 && nodes[j].textContent.replace(/\s+/g,'').indexOf(key)>=0){
+            nodes[j].textContent='';
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  };
+  U.hideField = function(needle){
+    var k=needle.replace(/\s+/g,'');
+    var fs=document.querySelectorAll('.field');
+    for(var i=0;i<fs.length;i++){
+      if(fs[i].__v19Hidden) continue;
+      if((fs[i].textContent||'').replace(/\s+/g,'').indexOf(k)>=0){
+        fs[i].style.setProperty('display','none','important');
+        fs[i].__v19Hidden=true;
+        return true;
+      }
+    }
+    return false;
+  };
+  U.hideTitledField = function(needle){
+    var k=needle.replace(/\s+/g,'');
+    var ts=document.querySelectorAll('.field-title');
+    for(var i=0;i<ts.length;i++){
+      if((ts[i].textContent||'').replace(/\s+/g,'').indexOf(k)<0) continue;
+      var f=ts[i].closest('.field');
+      if(f){
+        f.style.setProperty('display','none','important');
+        f.__v19Hidden=true;
+        return true;
+      }
+    }
+    return false;
+  };
+  U.fitCLI = function(){
+    var wg=document.querySelector('.workgrid'); if(!wg) return false;
+    var left=wg.children[0], right=wg.children[1];
+    if(!left||!right) return false;
+    var host=right.querySelector('#log.term-host')||right.querySelector('.term-host');
+    if(!host) return false;
+    var lb=left.getBoundingClientRect().bottom, rb=right.getBoundingClientRect().bottom;
+    if(Math.abs(lb-rb)<2) return true;
+    var target=Math.round(host.getBoundingClientRect().height+(lb-rb));
+    return U.setH('#log.term-host', Math.max(120,target));
+  };
+})();
+
+
+U.once(function(){ return U.hideByText('.term-banner','UK557-WST2I2C'); });
+
+U.once(function(){
+  var wg=document.querySelector('.workgrid'); if(!wg) return false;
+  var left=wg.children[0], right=wg.children[1];
+  if(!left||!right||!right.classList.contains('rightcol')) return false;
+  var host=right.querySelector('#log.term-host')||right.querySelector('.term-host');
+  if(!host) return false;
+  var panels=[].slice.call(right.children);
+  if(panels.length<2) return false;
+  var lb=left.getBoundingClientRect().bottom;
+  var lower=panels[1].getBoundingClientRect();
+  var cur=host.getBoundingClientRect().height;
+  var target=Math.round(cur + (lb - lower.bottom));
+  if(Math.abs(lb-lower.bottom)<2) return true;
+  return U.setH('#log.term-host', Math.max(120,target));
+});
+</script>
 </body>
 </html>
