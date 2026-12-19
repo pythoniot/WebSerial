@@ -1658,160 +1658,92 @@ setInterval(function(){ V.editable(); }, 800);
 
 <!-- __UK557_V21_HISTEDIT__ -->
 <script id="__UK557_V21_JS__">
-var EH = window.__UK557_HISTEDIT__ = window.__UK557_HISTEDIT__ || {
-  line:'', pos:0, hist:[], hidx:-1, draft:'', term:null
-};
+var EH = window.__UK557_HISTEDIT__ = window.__UK557_HISTEDIT__ || { line:'', pos:0, hist:[], hidx:-1, draft:'', term:null };
 (function(){
   function findTerm(){
     var host=document.querySelector('#log.term-host')||document.querySelector('.term-host');
     var el=(host&&host.querySelector('.terminal'))||document.querySelector('.terminal');
     var t=window.__UK557_TERM__||(host&&host.__term)||(el&&el.__term);
-    if(!t){
-      var all=document.querySelectorAll('*');
-      for(var i=0;i<all.length;i++){
-        if(all[i].__term&&all[i].querySelector&&all[i].querySelector('.terminal')){t=all[i].__term;break;}
-      }
-    }
+    if(!t){var all=document.querySelectorAll('*');for(var i=0;i<all.length;i++){if(all[i].__term&&all[i].querySelector&&all[i].querySelector('.terminal')){t=all[i].__term;break;}}}
     return t;
   }
   function wrap(fn){
     if(!fn||fn.__uk557HistWrap) return fn;
     var w=function(d){ return EH.handle(d,fn,this); };
-    w.__uk557HistWrap=true; w.__uk557Orig=fn;
-    return w;
+    w.__uk557HistWrap=true; w.__uk557Orig=fn; return w;
   }
   function patchInstance(t){
     if(!t||t.__uk557HistInst) return;
     t.__uk557HistInst=true;
     var ev=t._events;
-    if(ev&&ev.data&&ev.data.length){
-      for(var i=0;i<ev.data.length;i++) ev.data[i]=wrap(ev.data[i]);
-    }
+    if(ev&&ev.data&&ev.data.length){for(var i=0;i<ev.data.length;i++) ev.data[i]=wrap(ev.data[i]);}
   }
   if(window.Terminal&&window.Terminal.prototype&&!window.Terminal.prototype.__uk557HistProto){
     window.Terminal.prototype.__uk557HistProto=true;
     var oldOn=window.Terminal.prototype.on;
-    window.Terminal.prototype.on=function(type,fn){
-      if(type==='data'&&typeof fn==='function') fn=wrap(fn);
-      return oldOn.call(this,type,fn);
-    };
+    window.Terminal.prototype.on=function(type,fn){ if(type==='data'&&typeof fn==='function') fn=wrap(fn); return oldOn.call(this,type,fn); };
   }
   if(window.Terminal&&!window.Terminal.__uk557HistCtor){
     var OrigT=window.Terminal;
-    function WrappedT(){
-      var inst=new (Function.prototype.bind.apply(OrigT,[null].concat([].slice.call(arguments))))();
-      EH.term=inst; patchInstance(inst); return inst;
-    }
+    function WrappedT(){var inst=new (Function.prototype.bind.apply(OrigT,[null].concat([].slice.call(arguments))))();EH.term=inst;patchInstance(inst);return inst;}
     WrappedT.prototype=OrigT.prototype;
-    for(var k in OrigT){ try{ WrappedT[k]=OrigT[k]; }catch(e){} }
-    WrappedT.__uk557HistCtor=true;
-    window.Terminal=WrappedT;
+    for(var k in OrigT){try{WrappedT[k]=OrigT[k];}catch(e){}}
+    WrappedT.__uk557HistCtor=true; window.Terminal=WrappedT;
   }
-  function mark(){ return; }
-  function sync(orig,ctx){
-    orig.call(ctx,'\x15');
-    if(EH.line) orig.call(ctx,EH.line);
-    mark();
+  // 纯光标定位：从行尾左移 back 列到 pos；不写任何字符，不产生高亮残留。
+  function placeCursor(){
+    var t=EH.term; if(!t||typeof t.write!=='function') return;
+    var back=EH.line.length-EH.pos;
+    if(back>0){try{t.write('\x1B['+back+'D');}catch(e){}}
   }
+  // 完整重绘当前输入行：清空当前行并重打提示符 -> 逐字回显最新行 -> 光标定位。
+  function redraw(orig,ctx){
+    try{ orig.call(ctx,'\x15'); }catch(e){}
+    for(var i=0;i<EH.line.length;i++){try{orig.call(ctx,EH.line.charAt(i));}catch(e){}}
+    placeCursor();
+  }
+  function reset(){ EH.line=''; EH.pos=0; EH.hidx=-1; EH.draft=''; }
   function recall(up,orig,ctx){
     if(!EH.hist.length) return;
     if(EH.hidx<0) EH.draft=EH.line;
-    if(up){
-      EH.hidx = EH.hidx<0 ? EH.hist.length-1 : Math.max(0,EH.hidx-1);
-      EH.line = EH.hist[EH.hidx];
-    } else {
-      if(EH.hidx<0) return;
-      EH.hidx++;
-      if(EH.hidx>=EH.hist.length){ EH.hidx=-1; EH.line=EH.draft||''; }
-      else EH.line=EH.hist[EH.hidx];
-    }
-    EH.pos=EH.line.length;
-    sync(orig,ctx);
+    if(up){ EH.hidx=EH.hidx<0?EH.hist.length-1:Math.max(0,EH.hidx-1); EH.line=EH.hist[EH.hidx]; }
+    else { if(EH.hidx<0) return; EH.hidx++; if(EH.hidx>=EH.hist.length){EH.hidx=-1;EH.line=EH.draft||'';} else EH.line=EH.hist[EH.hidx]; }
+    EH.pos=EH.line.length; redraw(orig,ctx);
   }
   EH.handle=function(d,orig,ctx){
     if(typeof d!=='string') return orig.call(ctx,d);
     if(!EH.term) EH.term=findTerm();
     if(d==='\x1B[A'){ recall(true,orig,ctx); return; }
     if(d==='\x1B[B'){ recall(false,orig,ctx); return; }
-    if(d==='\x1B[D'||d==='\x1BOD'){
-      if(EH.pos>0) EH.pos--;
-      mark(); return;
-    }
-    if(d==='\x1B[C'||d==='\x1BOC'){
-      if(EH.pos<EH.line.length) EH.pos++;
-      mark(); return;
-    }
-    if(d==='\x1B[H'||d==='\x1BOH'||d==='\x01'){ EH.pos=0; mark(); return; }
-    if(d==='\x1B[F'||d==='\x1BOF'||d==='\x05'){ EH.pos=EH.line.length; mark(); return; }
-    if(d==='\x1B[3~'){
-      if(EH.pos<EH.line.length){
-        EH.line=EH.line.slice(0,EH.pos)+EH.line.slice(EH.pos+1);
-        sync(orig,ctx);
-      }
-      return;
-    }
-    if(d==='\x7f'||d==='\b'){
-      if(EH.pos>0){
-        EH.line=EH.line.slice(0,EH.pos-1)+EH.line.slice(EH.pos);
-        EH.pos--;
-        sync(orig,ctx);
-      }
-      return;
-    }
-    if(d==='\x15'){
-      EH.line=''; EH.pos=0; EH.hidx=-1; EH.draft='';
-      orig.call(ctx,d); return;
-    }
-    if(d==='\x0b'){
-      EH.line=EH.line.slice(0,EH.pos); EH.pos=EH.line.length;
-      sync(orig,ctx); return;
-    }
-    if(d==='\x17'){
-      var s=EH.line;
-      var end=EH.pos;
-      while(end>0&&/\s/.test(s.charAt(end-1))) end--;
-      while(end>0&&!/\s/.test(s.charAt(end-1))) end--;
-      EH.line=s.slice(0,end)+s.slice(EH.pos); EH.pos=end;
-      sync(orig,ctx); return;
-    }
-    if(d==='\x03'||d==='\f'){
-      EH.line=''; EH.pos=0; EH.hidx=-1; EH.draft='';
-      orig.call(ctx,d); return;
-    }
-    if(d.indexOf('\x1B')>=0 && d!=='\x1B'){
-      // Unknown escape: let the original handler decide.
-      orig.call(ctx,d); return;
-    }
+    if(d==='\x1B[D'||d==='\x1BOD'){ if(EH.pos>0){EH.pos--;redraw(orig,ctx);} return; }
+    if(d==='\x1B[C'||d==='\x1BOC'){ if(EH.pos<EH.line.length){EH.pos++;redraw(orig,ctx);} return; }
+    if(d==='\x1B[H'||d==='\x1BOH'||d==='\x01'){ if(EH.pos>0){EH.pos=0;redraw(orig,ctx);} return; }
+    if(d==='\x1B[F'||d==='\x1BOF'||d==='\x05'){ if(EH.pos<EH.line.length){EH.pos=EH.line.length;redraw(orig,ctx);} return; }
+    if(d==='\x1B[3~'){ if(EH.pos<EH.line.length){EH.line=EH.line.slice(0,EH.pos)+EH.line.slice(EH.pos+1);redraw(orig,ctx);} return; }
+    if(d==='\x7f'||d==='\b'){ if(EH.pos>0){EH.line=EH.line.slice(0,EH.pos-1)+EH.line.slice(EH.pos);EH.pos--;redraw(orig,ctx);} return; }
+    if(d==='\x15'){ reset(); redraw(orig,ctx); return; }
+    if(d==='\x0b'){ if(EH.pos<EH.line.length){EH.line=EH.line.slice(0,EH.pos);redraw(orig,ctx);} return; }
+    if(d==='\x17'){ var s=EH.line,end=EH.pos; while(end>0&&/\s/.test(s.charAt(end-1)))end--; while(end>0&&!/\s/.test(s.charAt(end-1)))end--; if(end<EH.pos){EH.line=s.slice(0,end)+s.slice(EH.pos);EH.pos=end;redraw(orig,ctx);} return; }
+    if(d==='\x03'||d==='\x0c'){ reset(); orig.call(ctx,d); return; }
+    if(d.indexOf('\x1B')>=0 && d!=='\x1B'){ orig.call(ctx,d); return; }
     for(var i=0;i<d.length;i++){
       var ch=d[i];
       if(ch==='\r'||ch==='\n'){
         var cmd=EH.line.trim();
-        if(cmd){ EH.hist.push(cmd); if(EH.hist.length>100) EH.hist.shift(); }
+        if(cmd){EH.hist.push(cmd); if(EH.hist.length>10) EH.hist.shift();}
         orig.call(ctx,ch);
-        EH.line=''; EH.pos=0; EH.hidx=-1; EH.draft='';
+        reset();
         continue;
       }
-      if(ch==='\x7f'||ch==='\b'){
-        if(EH.pos>0){
-          EH.line=EH.line.slice(0,EH.pos-1)+EH.line.slice(EH.pos);
-          EH.pos--; sync(orig,ctx);
-        }
-        continue;
-      }
-      if(ch<' ') { orig.call(ctx,ch); continue; }
-      if(EH.pos<EH.line.length){
-        EH.line=EH.line.slice(0,EH.pos)+ch+EH.line.slice(EH.pos);
-        EH.pos++; sync(orig,ctx);
-      } else {
-        EH.line+=ch; EH.pos=EH.line.length; orig.call(ctx,ch); mark();
-      }
+      if(ch==='\x7f'||ch==='\b'){ if(EH.pos>0){EH.line=EH.line.slice(0,EH.pos-1)+EH.line.slice(EH.pos);EH.pos--;redraw(orig,ctx);} continue; }
+      if(ch<' '){ orig.call(ctx,ch); continue; }
+      if(EH.pos<EH.line.length) EH.line=EH.line.slice(0,EH.pos)+ch+EH.line.slice(EH.pos);
+      else EH.line+=ch;
+      EH.pos++;
+      redraw(orig,ctx);
     }
   };
-  var timer=setInterval(function(){
-    var t=findTerm();
-    if(!t) return;
-    EH.term=t; patchInstance(t); clearInterval(timer);
-  },70);
+  var timer=setInterval(function(){var t=findTerm();if(!t)return;EH.term=t;patchInstance(t);clearInterval(timer);},70);
 })();
 </script>
 
