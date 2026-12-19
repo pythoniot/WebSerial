@@ -1762,22 +1762,6 @@ var U = window.__UK557_V19__ = window.__UK557_V19__ || {};
   };
 })();
 
-U.once(function(){ return U.hideTitledField('硬件滚动'); });
-
-U.once(function(){
-  var titles=[].slice.call(document.querySelectorAll('.field-title'));
-  var a=null,b=null;
-  titles.forEach(function(t){
-    var tx=(t.textContent||'');
-    if(tx.indexOf('显示控制')>=0) a=t.closest('.field');
-    if(tx.indexOf('图案 / 文字生成')>=0) b=t.closest('.field');
-  });
-  if(!a||!b) return false;
-  var ab=a.getBoundingClientRect(), bb=b.getBoundingClientRect();
-  var target=Math.round(ab.height - (ab.bottom-bb.bottom));
-  a.style.setProperty('height', Math.max(80,target)+'px','important');
-  return true;
-});
 U.once(function(){ return U.fitCLI(); });
 </script>
 <!-- __UK557_V20_PATCH__ -->
