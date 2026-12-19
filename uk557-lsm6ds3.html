@@ -845,7 +845,7 @@ log("INFO", PAGE_TITLE + " 测试页已就绪；连接串口后可扫描、读�
 
 const IS_LSM6 = () => [0x69, 0x6A].includes(state.who);
 const REG_ROWS = [
-  {"key":"who","addr":"0x0F/0x00","name":"WHO_AM_I","cmd":(a)=>`{${addrHex(a)} ${IS_LSM6()?"0x0F":"0x00"} r:1}`,"want":1,"timeout":5000},
+  {"key":"who","addr":"0x0F/0x00","name":"WHO_AM_I","cmd":(a)=>`{${addrHex(a)} 0x0F r:1} {${addrHex(a)} 0x00 r:1}`,"want":1,"timeout":7000},
   {"key":"pwr","addr":"0x10/0x03","name":"MODE/CTRL","cmd":(a)=>`{${addrHex(a)} ${IS_LSM6()?"0x10":"0x03"} r:1}`,"want":1,"timeout":5000},
   {"key":"frame","addr":"0x22/0x0C+0x12","name":"GYRO+ACC","cmd":(a)=>IS_LSM6()?`{${addrHex(a)} 0x22 r:12}`:`{${addrHex(a)} 0x0C r:6} {${addrHex(a)} 0x12 r:6}`,"want":12,"timeout":7000},
   {"key":"temp","addr":"0x20/0x20","name":"TEMP","cmd":(a)=>`{${addrHex(a)} 0x20 r:2}`,"want":2,"timeout":5000},
@@ -855,6 +855,8 @@ const ACCEPT_ADDR = (a) => [0x6A,0x6B,0x68,0x69].includes(a);
 const PICK_HIT = (hits) => hits.find(a => a === 0x6A || a === 0x68) || hits[0];
 function addrHex(a) { return "0x" + HEX(a); }
 async function ensureOutput() {
+  // 初始化前先探测 WHO，确保命令用对芯片寄存器布局
+  try { await readReg("who", true); } catch (e) {}
   const cmd = initCmdStr();
   log("INFO", "启动输出：" + cmd);
   await cli.cmd(cmd, 9000);
@@ -870,7 +872,7 @@ function quickCmdStr(tpl) {
   if (typeof tpl === "function") return tpl(state.addr, state.who);
   const A = addrHex(state.addr);
   const s = String(tpl);
-  if (s === "@WHO") return `{${A} ${IS_LSM6() ? "0x0F" : "0x00"} r:1}`;
+  if (s === "@WHO") return `{${A} 0x0F r:1} {${A} 0x00 r:1}`;
   if (s === "@PWR") return `{${A} ${IS_LSM6() ? "0x10" : "0x03"} r:1}`;
   if (s === "@ACC") return IS_LSM6() ? `{${A} 0x28 r:6}` : `{${A} 0x12 r:6}`;
   if (s === "@GYRO") return IS_LSM6() ? `{${A} 0x22 r:6}` : `{${A} 0x0C r:6}`;
@@ -951,15 +953,19 @@ function gFull() { return parseInt(state.gfs, 10) || 250; }
 function decodeReg(key, raw) {
   switch (key) {
     case "who": {
-      // 先按 0x0F 解读（LSM6DS3）；若非预期再按 0x00 解读（BMI160）
-      let w = raw[0] || 0;
-      if (![0x69,0x6A,0xD1].includes(w)) w = state.who;
+      // 双寄存器判据：raw[0]=0x0F(LSM6)，raw[1]=0x00(BMI160)；无效不回退伪装
+      const a = raw.length > 0 ? raw[0] : -1;
+      const b = raw.length > 1 ? raw[1] : -1;
+      let w = null, kind = "";
+      if ([0x69,0x6A,0x6C].includes(a)) { w = a; kind = a===0x69?"LSM6DS3":a===0x6A?"LSM6DS3TR-C":"LSM6DSO"; }
+      else if (a === 0xD1 || b === 0xD1) { w = 0xD1; kind = "BMI160"; }
+      if (w === null) {
+        setMetric("mWho", "无效");
+                return "WHO 未识别（0x0F=0x" + HEX(a<0?0:a) + " 0x00=0x" + HEX(b<0?0:b) + "）：核对地址/接线/器件型号";
+      }
       setMetric("mWho", "0x" + HEX(w));
       state.who = w;
-      if (w === 0x69) return "WHO_AM_I = 0x69（LSM6DS3）";
-      if (w === 0x6A) return "WHO_AM_I = 0x6A（LSM6DS3TR-C）";
-      if (w === 0xD1) return "WHO_AM_I = 0xD1（BMI160）";
-      return "WHO_AM_I = 0x" + HEX(w) + "（非预期）";
+      return "WHO_AM_I = 0x" + HEX(w) + "（" + kind + "）";
     }
     case "pwr": {
       const b = raw[0] || 0;
