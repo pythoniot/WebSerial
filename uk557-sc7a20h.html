@@ -276,7 +276,7 @@ footer{border-top:1px solid var(--s900);background:rgba(2,6,23,.9);color:var(--s
       <div class="toolbox-head">
         <div class="toolbox-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></div>
         <h2>SC7A20H 三轴加速度测试工具箱</h2>
-        <span class="tag-mini">0x18 / 0x19</span><span class="tag-mini">ACC 12-bit</span><span class="tag-mini">0x28 r:6</span><span class="tag-mini">ID 0x11</span>
+        <span class="tag-mini">0x18 / 0x19</span><span class="tag-mini">ACC 12-bit</span><span class="tag-mini">0xA8 r:6</span><span class="tag-mini">ID 0x11</span>
       </div>
     </div>
     <div class="toolbox-right">
@@ -331,7 +331,7 @@ footer{border-top:1px solid var(--s900);background:rgba(2,6,23,.9);color:var(--s
                       <b id="heroVal" style="font-family:var(--mono);font-size:40px;font-weight:700;line-height:1.1;color:#818cf8;text-shadow:0 0 14px rgba(129,140,248,.35)">—</b>
                       <span style="font-family:var(--mono);font-size:13px;color:var(--s400)">g</span>
                     </div>
-0x28 一次读 6 B（X/Y/Z L+H）· 12 位左对齐右移 4 位 · ±2 g 时 1024 LSB/g
+0xA8 一次读 6 B（0x28|0x80 地址自增）· 12 位左对齐右移 4 位 · ±2 g 时 1024 LSB/g
                   </div>
                   <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end;font-size:9px;color:var(--s500);white-space:nowrap">
 <span class="tag-mini" id="heroAddr">地址 0x18 / 0x19</span>
@@ -409,7 +409,7 @@ X 轴加速度历史（最近 32 帧）
         <div class="checklist">
         <label><input type="checkbox" id="ck1"/> 扫描发现 0x18（SDO 低）或 0x19（SDO 高/悬空）；WHO_AM_I(0x0F) 应为 0x11</label>
         <label><input type="checkbox" id="ck2"/> 上电 PD=0 掉电；写 CTRL_REG1(0x20)=0x57 启动 100 Hz + XYZ 并读回核对</label>
-        <label><input type="checkbox" id="ck3"/> 0x28 起一次读 6 字节：X/Y/Z 各 L+H，16 位寄存器中 12 位有效数据左对齐</label>
+        <label><input type="checkbox" id="ck3"/> 0xA8 起一次读 6 字节（0x28|0x80 使能地址自增）：X/Y/Z 各 L+H，16 位寄存器中 12 位有效数据左对齐</label>
         <label><input type="checkbox" id="ck4"/> 读回 16 位值需算术右移 4 位得到 12 位补码；直接按 16 位解读会放大 16 倍</label>
         <label><input type="checkbox" id="ck5"/> ±2 g 时 1 LSB ≈ 0.98 mg（1024 LSB/g）；静止 Z≈±1 g</label>
         <label><input type="checkbox" id="ck6"/> STATUS(0x27) 指示新数据与 FIFO 状态；建议开 BDU 防数据撕裂</label>
@@ -439,7 +439,7 @@ X 轴加速度历史（最近 32 帧）
         <button class="mini" data-cmd-tpl="ping @A">ping @A</button>
         <button class="mini" data-cmd-tpl="{@A 0x0F r:1}">读 ID</button>
         <button class="mini" data-cmd-tpl="{@A 0x20 r:1}">读控制</button>
-        <button class="mini" data-cmd-tpl="{@A 0x28 r:6}">读 6 字节</button>
+        <button class="mini" data-cmd-tpl="{@A 0xA8 r:6}">读 6 字节</button>
         <button class="mini" data-cmd-tpl="[@A 0x20 0x57]">启动</button>
         <button class="mini" data-cmd-tpl="{@A 0x27 r:1}">读状态</button>
       </div>
@@ -861,7 +861,7 @@ const REG_ROWS = [
     "key": "frame",
     "addr": "0x28",
     "name": "ACC X/Y/Z 6B",
-    "cmd": "{@A 0x28 r:6}",
+    "cmd": "{@A 0xA8 r:6}",
     "want": 6,
     "timeout": 7000
   },
@@ -1218,8 +1218,8 @@ const TESTS = [
   },
   {
     "id": "T4",
-    "name": "0x28 突发读 6 字节",
-    "cmd": (s) => `{0x${HEX(s.addr)} 0x28 r:6}`,
+    "name": "0xA8 突发读 6 字节",
+    "cmd": (s) => `{0x${HEX(s.addr)} 0xA8 r:6}`,
     "expect": "6 字节",
     "timeout": 7000,
     "safe": true,
@@ -1247,7 +1247,7 @@ const TESTS = [
 renderTests();
 
 (function () {
-  var DATA = {"title": "UK557 · SC7A20H 三轴加速度计测试 / 验证", "short": "SC7A20H", "fw": "目标板 UK557-WST2I2C-PRO · Silan SC7A20H · I²C 0x18 / 0x19", "sections": [{"t": "功能与应用", "items": ["士兰微三轴数字加速度计，LGA-12 2×2 mm；常用于计步、倾角、敲击与振动检测。", "量程 ±2/±4/±8/±16 g，12 位左对齐输出；±2 g 时 1 LSB 约 0.98 mg。", "SDO 决定地址 0x18/0x19；WHO_AM_I(0x0F) 固定为 0x11（LIS3DH 为 0x33）。"]}, {"t": "测试与判据", "items": ["«T0 scan» 0x18 / 0x19；«T2» 读 0x0F 应为 0x11。", "«{addr 0x28 r:6}» 连读 X/Y/Z 各 L+H，验证小端拼接与地址自增。", "写 CTRL_REG1(0x20)=0x57 启动 100 Hz + XYZ；静止平放时 Z≈±1 g。", "读回 16 位值算术右移 4 位，按 12 位补码解析。"]}, {"t": "易错点", "items": ["上电 PD=0 为掉电；不写 CTRL_REG1 就没有数据输出。", "12 位左对齐要右移 4 位；直接按 16 位解读会放大 16 倍。", "与 LIS3DH 寄存器兼容但 WHO 不同（0x11 vs 0x33），且分辨率为 12 位。", "SC7A20H 支持最高 4.434 kHz ODR；SC7A20TR 上限 400 Hz，选型需区分。"]}, {"t": "资料来源", "items": ["士兰微 «SC7A20H 三轴加速度传感器数据手册»", "正点原子 SC7A20H 实验文档：https://wiki.alientek.com/", "寄存器映射与 LIS2DH12/LIS3DH 同源，可交叉参考 ST 数据手册"]}], "note": "页面只做寄存器级验证；FIFO/中断/振动检测属进阶功能。"};
+  var DATA = {"title": "UK557 · SC7A20H 三轴加速度计测试 / 验证", "short": "SC7A20H", "fw": "目标板 UK557-WST2I2C-PRO · Silan SC7A20H · I²C 0x18 / 0x19", "sections": [{"t": "功能与应用", "items": ["士兰微三轴数字加速度计，LGA-12 2×2 mm；常用于计步、倾角、敲击与振动检测。", "量程 ±2/±4/±8/±16 g，12 位左对齐输出；±2 g 时 1 LSB 约 0.98 mg。", "SDO 决定地址 0x18/0x19；WHO_AM_I(0x0F) 固定为 0x11（LIS3DH 为 0x33）。"]}, {"t": "测试与判据", "items": ["«T0 scan» 0x18 / 0x19；«T2» 读 0x0F 应为 0x11。", "«{addr 0xA8 r:6}» 连读 X/Y/Z 各 L+H，验证小端拼接与地址自增。", "写 CTRL_REG1(0x20)=0x57 启动 100 Hz + XYZ；静止平放时 Z≈±1 g。", "读回 16 位值算术右移 4 位，按 12 位补码解析。"]}, {"t": "易错点", "items": ["上电 PD=0 为掉电；不写 CTRL_REG1 就没有数据输出。", "批量读必须置寄存器地址最高位（0x28|0x80=0xA8）打开地址自增；用 0x28 会连续 6 次返回同一个寄存器值。", "12 位左对齐要右移 4 位；直接按 16 位解读会放大 16 倍。", "与 LIS3DH 寄存器兼容但 WHO 不同（0x11 vs 0x33），且分辨率为 12 位。", "SC7A20H 支持最高 4.434 kHz ODR；SC7A20TR 上限 400 Hz，选型需区分。"]}, {"t": "资料来源", "items": ["士兰微 «SC7A20H 三轴加速度传感器数据手册»", "正点原子 SC7A20H 实验文档：https://wiki.alientek.com/", "寄存器映射与 LIS2DH12/LIS3DH 同源，可交叉参考 ST 数据手册"]}], "note": "页面只做寄存器级验证；FIFO/中断/振动检测属进阶功能。"};
   function esc(s) { var d=document.createElement("span"); d.textContent=String(s); return d.innerHTML; }
   function fmt(s) { return esc(s).replace(/«([^»]*)»/g, "<code>$1</code>"); }
   function envInfo() { var ua=navigator.userAgent||""; var m=ua.match(/(?:Edg|Chrome|Version)\/([\d.]+)/); return {protocol:location.protocol,host:location.hostname||"(空)",secure:!!window.isSecureContext,serial:("serial" in navigator),iframe:(window.top!==window.self),uaShort:(/Edg\//.test(ua)?"Edge":/Chrome\//.test(ua)?"Chrome":"非 Chromium")+(m?" "+m[1]:"")}; }
