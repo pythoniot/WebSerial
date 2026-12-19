@@ -977,6 +977,17 @@ async function readReg(key, poll) {
   showBytes(key, raw);
   return raw;
 }
+async function ensureOutput() {
+  const A = "0x" + HEX(state.addr);
+  const cmd = `[${A} 0x20 0x57] {${A} 0x20 r:1}`;
+  log("INFO", "上电初始化：" + cmd);
+  try { await cli.cmd(cmd, 9000); } catch (e) {
+    log("ERR", "上电初始化失败：" + (e && e.message || e));
+    throw e;
+  }
+  log("INFO", "已写 CTRL_REG1=0x57（100 Hz + XYZ 使能），随后读回核对");
+}
+
 async function readAll(poll) {
   let ok = 0;
   for (const r of REG_ROWS) if (await readReg(r.key, poll)) ok++;
@@ -998,9 +1009,10 @@ function pollTick() {
     .catch(e => { log("ERR", "轮询读取异常：" + (e && e.message || e)); stopPolling(); if (typeof heroState === "function") heroState("待机", false); })
     .finally(() => { if (window.pollTimer) window.pollTimer = setTimeout(pollTick, heroPollMs()); });
 }
-$("btnPoll").onclick = () => {
+$("btnPoll").onclick = async () => {
   if (window.pollTimer) { stopPolling(); if (typeof heroState === "function") heroState("待机", false); log("INFO", "自动轮询已停止"); return; }
   if (!cli.connected) { log("ERR", "请先连接 UK557"); return; }
+  try { await ensureOutput(); } catch (e) { return; }
   window.pollTimer = -1;
   $("btnPoll").classList.add("on"); $("btnPoll").textContent = "● 轮询中";
   if (typeof heroState === "function") heroState("实测中", true);
@@ -1137,9 +1149,10 @@ document.querySelectorAll("[data-hero-param]").forEach(s => {
 });
 $("selPollMs").onchange = () => log("INFO", "采样间隔 → " + heroPollMs() + " ms");
 $("btnHeroDemo").onclick = () => { if (typeof gaugeDemo === "function") gaugeDemo(); heroState("演示", true); };
-$("btnHeroPoll").onclick = () => {
+$("btnHeroPoll").onclick = async () => {
   if (window.pollTimer) { stopPolling(); heroState("待机", false); return; }
   if (!cli.connected) { log("ERR", "请先连接 UK557"); return; }
+  try { await ensureOutput(); } catch (e) { return; }
   window.pollTimer = -1;
   const bp = $("btnPoll"); if (bp) { bp.classList.add("on"); bp.textContent = "● 轮询中"; }
   heroState("实测中", true);
