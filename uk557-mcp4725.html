@@ -1259,9 +1259,9 @@ renderTests();
     function nl(){ raw('\r\n'); atLS=true; }
     function redraw(){ clearLine(); raw(promptStr()+line); atLS=false; }
     function queueRedraw(){
-      if (busy) return;
+      if (busy || (c && c.cmdResolve)) return;
       if (pending) clearTimeout(pending);
-      pending = setTimeout(function(){ pending=null; if(!busy) redraw(); }, 60);
+      pending = setTimeout(function(){ pending=null; if(!busy && !(c && c.cmdResolve)) redraw(); }, 60);
     }
     function submit(){
       var cmd=line.trim(); line=''; histIdx=-1;
