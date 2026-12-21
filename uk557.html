@@ -447,6 +447,56 @@ Error generating stack: `+e.message+`
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',install); else install();
 })();
 </script>
+<script>
+/* UK557 docs center: above device list, equal-height with CLI column */
+(function(){
+  var ID='uk557DocsCenter';
+  var LINKS=[['uk557-ds.html','数据手册 DS'],['uk557-an.html','应用笔记 AN'],['uk557-1m.html','快速入门 1M']];
+  function findBusCard(){
+    var hs=document.querySelectorAll('h3');
+    for(var i=0;i<hs.length;i++){
+      if((hs[i].textContent||'').indexOf('总线设备')>=0){
+        var c=hs[i].parentElement;
+        while(c && c.className && String(c.className).indexOf('bg-slate-950/60')<0) c=c.parentElement;
+        return c;
+      }
+    }
+    return null;
+  }
+  function install(){
+    if(document.getElementById(ID)) return;
+    var bus=findBusCard(); if(!bus) return;
+    var col=bus.parentElement;
+    var here=location.href.split('#')[0].split('?')[0];
+    var base=here.substring(0,here.lastIndexOf('/')+1);
+    var card=document.createElement('div');
+    card.id=ID;
+    card.className='bg-slate-950/60 border border-slate-800 rounded-lg p-3';
+    card.style.cssText='flex:0 0 auto;height:120px;overflow:auto';
+    var h=document.createElement('h3');
+    h.className='text-xs font-semibold text-slate-200 mb-2 flex items-center justify-between';
+    var t1=document.createElement('span'); t1.textContent='文档中心';
+    var t2=document.createElement('span'); t2.textContent='新标签打开';
+    t2.style.cssText='font:400 10px ui-sans-serif,system-ui,sans-serif;color:#64748b';
+    h.appendChild(t1); h.appendChild(t2); card.appendChild(h);
+    var row=document.createElement('div');
+    row.style.cssText='display:flex;flex-wrap:wrap;gap:6px';
+    LINKS.forEach(function(x){
+      var a=document.createElement('a');
+      a.href=base+x[0]; a.target='_blank'; a.rel='noopener'; a.textContent=x[1];
+      a.style.cssText='display:inline-flex;align-items:center;padding:5px 10px;border-radius:6px;background:rgba(14,116,144,.35);border:1px solid rgba(34,211,238,.35);color:#a5f3fc;font:700 11px ui-sans-serif,system-ui,sans-serif;text-decoration:none;white-space:nowrap';
+      row.appendChild(a);
+    });
+    card.appendChild(row);
+    col.insertBefore(card,bus);
+    col.style.cssText='display:flex;flex-direction:column;gap:16px';
+    bus.style.cssText='flex:1 1 auto;min-height:180px;height:auto';
+  }
+  var t=setInterval(install,150);
+  setTimeout(function(){ clearInterval(t); },20000);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',install); else install();
+})();
+</script>
 <script id="__UK557_TERM_EDIT_PATCH__">
 (function(){
   /* Keep the CLI terminal directly typeable: DOM focus follows term.js focus,
