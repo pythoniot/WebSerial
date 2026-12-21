@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UK557 应用笔记 · WST2I2C-PRO</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Cpath d='M8 11h4l3 10h2l3-10h4' stroke='%2322d3ee' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0f172a;--panel:#1e293b;--panel-2:#0b1220;--border:#334155;
+  --text:#e2e8f0;--muted:#94a3b8;--cyan:#22d3ee;--cyan-dark:#0891b2;
+  --green:#34d399;--red:#f87171;--amber:#fbbf24;--blue:#60a5fa;
+  --mono:'JetBrains Mono','Cascadia Mono',Consolas,'Courier New',monospace;
+  --content-max:1180px;
+}
+@media(min-width:1600px){:root{--content-max:1400px}}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1100px 500px at 85% -10%,rgba(34,211,238,.07),transparent 60%),
+             radial-gradient(900px 500px at -10% 110%,rgba(34,211,238,.05),transparent 60%),var(--bg);
+  color:var(--text);font-family:system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  min-height:100vh;display:flex;flex-direction:column;line-height:1.7;
+}
+.wrap{width:100%;max-width:var(--content-max);margin:0 auto;padding:0 24px}
+@media(max-width:640px){.wrap{padding:0 14px}}
+
+/* Header —— 与 WebSerial 页头同构 */
+header{border-bottom:1px solid var(--border);background:rgba(15,23,42,.85);padding:12px 0;position:sticky;top:0;z-index:20}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:22px 40px;flex-wrap:wrap}
+.header-top{display:flex;align-items:center;gap:16px;min-height:40px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#0e7490,#164e63);border:1px solid rgba(34,211,238,.4);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand h1{font-size:16px;font-weight:700;margin:0;letter-spacing:.2px}
+.brand p{margin:2px 0 0;font-size:11px;color:var(--muted)}
+.docnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+.docnav a{font-size:11px;font-family:var(--mono);text-decoration:none;padding:5px 11px;border-radius:999px;color:#93a4bb;background:rgba(51,65,85,.4);border:1px solid #3d4d63;transition:all .15s}
+.docnav a:hover{color:#ecfeff;background:rgba(14,116,144,.55);border-color:var(--cyan)}
+.docnav a.active{color:#a5f3fc;background:rgba(8,51,68,.6);border-color:rgba(34,211,238,.45);box-shadow:0 0 10px rgba(34,211,238,.18)}
+.docnav a.back{color:#67e8f9;border-color:rgba(34,211,238,.5);background:rgba(8,51,68,.45)}
+@media(max-width:900px){.docnav{margin-left:0}}
+@media(max-width:1100px){.dochero .lead{flex-basis:100%;min-width:0}}
+@media(max-width:900px){.toc{flex-wrap:wrap}.toc a{flex:1 1 45%}}
+
+main{flex:1;width:100%;max-width:var(--content-max);margin:0 auto;padding:26px 24px 40px}
+@media(max-width:640px){main{padding:18px 14px 30px}}
+
+/* 文档头 */
+.dochero{padding:6px 0 20px;border-bottom:1px solid var(--border);margin-bottom:26px;display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 14px}
+.dochero .kicker{flex-basis:100%;font:700 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin-bottom:2px}
+.dochero h2{font-size:25px;font-weight:800;margin:0;letter-spacing:.2px;white-space:nowrap;flex-shrink:0}
+@media(max-width:640px){.dochero h2{font-size:23px}}
+.dochero .lead{color:var(--muted);font-size:13.5px;max-width:none;margin:0;flex:1;min-width:160px}
+.meta-row{display:flex;flex-wrap:nowrap;gap:6px;margin-top:0;flex-shrink:0}
+.meta{font:10.5px/1.4 var(--mono);padding:3px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+.meta b{color:var(--cyan)}
+
+/* 章节 */
+section.doc{margin:0 0 34px;scroll-margin-top:70px}
+section.doc>h3{font-size:19px;font-weight:750;margin:0 0 14px;padding-bottom:9px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+section.doc>h3 .num{font:700 12px/1 var(--mono);color:#0b1220;background:var(--cyan);border-radius:6px;padding:5px 8px}
+section.doc h4{font-size:15px;font-weight:700;margin:22px 0 10px;color:#a5f3fc}
+p{margin:0 0 13px;font-size:14px;color:#cbd5e1}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:0 0 7px;font-size:14px;color:#cbd5e1}
+b,strong{color:#f1f5f9}
+code{font-family:var(--mono);font-size:12.5px;background:rgba(8,51,68,.6);border:1px solid rgba(34,211,238,.18);color:#a5f3fc;border-radius:5px;padding:1px 6px;white-space:nowrap}
+pre{background:#05080f;border:1px solid var(--border);border-radius:10px;padding:14px 16px;overflow:auto;margin:0 0 16px;box-shadow:inset 0 0 30px rgba(0,0,0,.35)}
+pre code{background:none;border:0;color:#cbd5e1;padding:0;font-size:12.5px;line-height:1.65;white-space:pre}
+
+/* 表格 */
+.tbl-wrap{overflow:auto;margin:0 0 18px;border:1px solid var(--border);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}
+th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+thead th{background:rgba(8,51,68,.55);color:#a5f3fc;font-weight:700;font-size:12px;letter-spacing:.02em;white-space:nowrap}
+tbody tr:nth-child(even){background:rgba(30,41,59,.45)}
+tbody tr:last-child td{border-bottom:0}
+td code{font-size:12px}
+.cell-k{color:#e2e8f0;font-weight:600}
+.diff-ok{color:var(--green);font-weight:600}
+.diff-warn{color:var(--amber);font-weight:600}
+.diff-bad{color:var(--red);font-weight:600}
+
+/* 提示块 */
+.callout{border:1px solid var(--border);border-left:3px solid var(--cyan);border-radius:10px;padding:13px 16px;margin:0 0 18px;background:rgba(30,41,59,.55);font-size:13.5px;color:#cbd5e1}
+.callout .t{font-weight:700;color:#a5f3fc;margin-bottom:4px;display:flex;align-items:center;gap:7px}
+.callout.warn{border-left-color:var(--amber);background:rgba(120,53,15,.16)}
+.callout.warn .t{color:#fcd34d}
+.callout.note{border-left-color:var(--blue);background:rgba(30,58,95,.28)}
+.callout.note .t{color:#93c5fd}
+
+/* 徽标 */
+.badge{display:inline-block;font:700 11px/1.3 var(--mono);padding:3px 9px;border-radius:999px;vertical-align:middle}
+.badge.ok{color:#a7f3d0;background:rgba(6,78,59,.5);border:1px solid rgba(52,211,153,.4)}
+.badge.soon{color:#fde68a;background:rgba(120,53,15,.4);border:1px solid rgba(251,191,36,.4)}
+.badge.info{color:#a5f3fc;background:rgba(8,51,68,.6);border:1px solid rgba(34,211,238,.35)}
+
+/* 目录卡 */
+.toc{display:flex;flex-wrap:nowrap;gap:7px;margin:0 0 28px}
+.toc a{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 8px;background:var(--panel);border:1px solid var(--border);border-radius:10px;text-decoration:none;color:var(--text);font-size:12px;transition:all .15s;flex:1;min-width:0;white-space:nowrap}
+.toc a:hover{border-color:var(--cyan);background:rgba(14,116,144,.28)}
+.toc a .n{font:700 11px/1 var(--mono);color:var(--cyan);background:rgba(8,51,68,.7);border-radius:5px;padding:4px 7px}
+
+/* 步骤 */
+.steps{counter-reset:step;margin:0 0 18px;padding:0;list-style:none}
+.steps li{counter-increment:step;position:relative;padding:0 0 18px 44px;margin:0}
+.steps li::before{content:counter(step);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#0e7490,#164e63);border:1px solid rgba(34,211,238,.4);color:#e2e8f0;font:700 14px/30px var(--mono);text-align:center}
+.steps li b{display:block;margin-bottom:3px;color:#a5f3fc}
+
+footer{border-top:1px solid var(--border);padding:16px 24px;text-align:center;font-size:11px;color:#64748b;line-height:1.8}
+footer b{color:#94a3b8}
+footer a{color:#67e8f9;text-decoration:none}
+.snapshot{font:11px var(--mono);color:#64748b}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap header-inner">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" style="width:22px;height:22px"><path d="M4 8h3l3 8h4l3-8h3"/></svg>
+        </div>
+        <div><h1>UK557 文档中心</h1><p>WST2I2C-PRO · USB → I²C 桥接器</p></div>
+      </div>
+    </div>
+    <nav class="docnav"><a href="uk557-ds.html" class="">DS · 数据手册</a><a href="uk557-an.html" class="active">AN · 应用笔记</a><a href="uk557-1m.html" class="">1M · 快速入门</a><a href="uk557.html" class="back">← 返回控制台</a></nav>
+  </div>
+</header>
+<main>
+  <div class="dochero">
+    <div class="kicker">应用笔记 / Application Note</div>
+    <h2>UK557 应用笔记</h2>
+    <p class="lead">使用说明、命令详解与排障要点。</p>
+    <div class="meta-row"><span class="meta">23 页工具盘点</span><span class="meta">快照 2026-12-21</span></div>
+  </div>
+
+<div class="toc">
+  <a href="#s1"><span class="n">01</span>快速连接</a>
+  <a href="#s2"><span class="n">02</span>通用 I²C 控制台</a>
+  <a href="#s3"><span class="n">03</span>EEPROM 烧写器</a>
+  <a href="#s4"><span class="n">04</span>器件测试页</a>
+  <a href="#s5"><span class="n">05</span>指令详解</a>
+  <a href="#s6"><span class="n">06</span>排障与经验</a>
+</div>
+
+<div class="callout note">
+  <div class="t">关于本应用笔记</div>
+  本篇聚焦工具页的稳定使用方法、命令语法与排障要点，可配合数据手册与快速入门阅读。
+</div>
+
+<section class="doc" id="s1">
+  <h3><span class="num">01</span>快速连接</h3>
+  <ol class="steps">
+    <li><b>用 Chrome / Edge 打开工具页</b>Web Serial 需要 Chromium 89+；Firefox / Safari 不支持。可从 GitHub Pages 打开，或下载 ZIP 后离线打开 <code>index.html</code>。</li>
+    <li><b>选择波特率并连接</b>点工具栏 <code>Connect</code>，在弹窗中选 UK557 的 USB 串口。波特率对 CDC 传输不影响实际速率，保持默认即可。</li>
+    <li><b>确认状态</b>状态灯变绿显示 <code>Connected</code>；终端出现 <code>UK557-WST2I2C-PRO Ready!</code> 即就绪，输入 <code>help</code> 查看命令。</li>
+    <li><b>（可选）写入落地页</b>点「写入当前网址」，固件把该页 URL 写入 Flash，下次插上自动打开；仅在收到 <code>saved to flash</code> 才算成功。</li>
+  </ol>
+</section>
+
+<section class="doc" id="s2">
+  <h3><span class="num">02</span>通用 I²C 控制台 <span class="badge info">uk557.html</span></h3>
+  <p>通用控制台是底层能力的入口，界面分为 CLI 终端与 Live Bus Log。</p>
+  <h4>总线操作</h4>
+  <ul>
+    <li><code>scan</code>：扫描 0x01–0x7E，进度原位刷新，列出应答地址。</li>
+    <li><code>ping &lt;a&gt;</code>：探测单地址；<code>rc=2</code> 地址 NACK、<code>rc=3</code> 数据 NACK。</li>
+    <li><code>read &lt;a&gt; &lt;r&gt; [n]</code> 读寄存器、<code>write &lt;a&gt; &lt;r&gt; &lt;hex..&gt;</code> 写、<code>dump &lt;a&gt; [n]</code> 连续读（≤512 B）。</li>
+    <li><code>monitor &lt;a&gt; [r] [n] [ms]</code> 周期监控，<code>monitor stop</code> 停止；<code>recover</code> 手动总线恢复。</li>
+  </ul>
+  <h4>终端编辑（与页面一致）</h4>
+  <p>支持 ↑↓ 召回历史、←→ 行内移动、Home/End、Delete、Ctrl+U 清行、Ctrl+K 删至行尾、Ctrl+W 删词、Ctrl+L 清屏、Ctrl+C 取消。命令输出期间不会插入多余提示符。</p>
+  <h4>Live Bus Log</h4>
+  <p>逐行记录 TX / RX 与时间戳，可折叠、复制、清空，便于把实测日志留档或反馈。</p>
+</section>
+
+<section class="doc" id="s3">
+  <h3><span class="num">03</span>EEPROM 烧写器 <span class="badge info">uk557-eeprom.html</span></h3>
+  <p>面向 24xx 系列 I²C EEPROM 的完整工作流：识别容量 → 读 / 写 / 填充 → 校验 → 导出 bin。</p>
+  <ul>
+    <li><b>页大小</b>按器件选择（AT24C32 = 32 B/页，AT24C512 = 128 B/页），写入按页对齐。</li>
+    <li><b>写入确认</b>采用 ACK polling 等待内部写周期；校验以「写入后直接校验」为准，必要时读回核对。</li>
+    <li><b>批量快路径</b><code>ewb</code> 一次下发多页，显著快于逐条 Hex 命令；大容量写入推荐使用。</li>
+    <li><b>吞吐自测</b>一键测写入吞吐，显示 KiB/s、帧数、平均/最慢耗时，作为总线健康度参考。</li>
+  </ul>
+  <div class="callout warn"><div class="t">标准验证顺序</div>写入 → 直接校验（不读回）→ 读回核对 → 导出 bin 离线 CRC。遇到「读回不同但校验通过」先核对操作顺序。</div>
+</section>
+
+<section class="doc" id="s4">
+  <h3><span class="num">04</span>器件测试页 <span class="badge ok">21 页</span></h3>
+  <p>每个器件页提供专属监视仪表盘与测试套件，统一结构为「实时监视 / 测试套件 / 验证清单」三栏 Tab。</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>分类</th><th>页面</th></tr></thead>
+    <tbody>
+      <tr><td class="cell-k">六轴 IMU</td><td>MPU6050 · MPU6500 · LSM6DS3/BMI160</td></tr>
+      <tr><td class="cell-k">三轴加速度</td><td>LIS3DH/LIS3DSH · SC7A20H · DA213B</td></tr>
+      <tr><td class="cell-k">环境 / 光照</td><td>AHT 温湿度 · LM75 温度 · BH1750 · VEML7700</td></tr>
+      <tr><td class="cell-k">显示</td><td>SSD1306 OLED · SH1106 OLED · LCD1602(PCF8574)</td></tr>
+      <tr><td class="cell-k">模拟 / 电源</td><td>ADS1115 · PCF8591 · MCP4725 · INA219 · INA3221</td></tr>
+      <tr><td class="cell-k">数字 IO / 时钟 / 测距</td><td>PCF8574 · DS1307+AT24C32 · HC-SR04P</td></tr>
+    </tbody>
+  </table></div>
+  <p>典型用法：选地址 → 点「开始实测」（页面自动完成上电 / ODR 初始化）→ 观察实时曲线与读数 → 跑测试套件（6–7 项 PASS/FAIL）→ 导出报告。失败时页面会清零数据并切红色错误态。</p>
+</section>
+
+<section class="doc" id="s5">
+  <h3><span class="num">05</span>指令详解</h3>
+  <p>本章按类别给出全部 CLI 动词的完整语法、参数、返回与示例。命令在提示符 <code>I2C&gt;</code> 后输入，动词不区分大小写；地址与数值支持十进制或 <code>0x</code> 前缀十六进制。</p>
+
+  <h4>5.1 通用命令</h4>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>命令</th><th>语法</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td class="cell-k">help</td><td><code>help</code> / <code>h</code> / <code>?</code></td><td>列出全部指令与表达式语法。</td></tr>
+      <tr><td class="cell-k">status</td><td><code>status</code> / <code>stat</code> / <code>s</code></td><td>显示固件版本、串口、复位原因、WebUSB 落地页、总线频率与运行时间。</td></tr>
+      <tr><td class="cell-k">空行</td><td>直接回车</td><td>重复上一条命令。</td></tr>
+    </tbody>
+  </table></div>
+  <p>示例：<code>help</code> 输出命令清单；<code>status</code> 显示 <code>Bus: I2C | 400kHz | external 10k pull-ups</code>。</p>
+  <div class="callout note"><div class="t">提示符与返回值</div>常规命令提示符为 <code>I2C&gt;</code>，进入 EEPROM 子 shell 后为 <code>eeprom&gt;</code>。成功与提示信息以命令名开头，失败以 <code>ERROR</code> / <code>WARNING</code> 标注；是否应答请看对应行的 <code>ACK</code> / <code>NACK</code> 与 <code>rc</code> 值。</div>
+
+  <h4>5.2 扫描与探测</h4>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>命令</th><th>语法</th><th>行为 / 返回</th><th>示例</th></tr></thead>
+    <tbody>
+      <tr><td class="cell-k">scan</td><td><code>scan</code></td><td>遍历 0x01–0x7E，逐地址单探针（START + 地址 + STOP），列出应答地址与总数；页面进度原位刷新。</td><td><code>scan</code></td></tr>
+      <tr><td class="cell-k">ping</td><td><code>ping &lt;a&gt;</code></td><td>单地址探测，返回 <code>ACK</code> 或 <code>NACK</code>，用于确认器件是否上电、地址是否正确。</td><td><code>ping 0x50</code></td></tr>
+      <tr><td class="cell-k">identify</td><td><code>identify &lt;a&gt;</code></td><td>先确认地址应答，再按地址给出类型猜测，并尝试从寄存器 0x00 读 2 字节作辅助判断（<code>Peek</code>）。</td><td><code>identify 0x50</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><div class="t">识别仅作参考</div><code>identify</code> 的猜测是按地址查表得到的候选类型，不同器件可能共用地址；<code>Peek</code> 只读 2 字节，不能当作 WHO_AM_I 使用。型号判定以器件页的 ID 寄存器测试为准。</div>
+
+  <h4>5.3 读写与批量传输</h4>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>命令</th><th>语法</th><th>行为 / 返回</th><th>示例</th></tr></thead>
+    <tbody>
+      <tr><td class="cell-k">read</td><td><code>read &lt;a&gt; &lt;r&gt; [n]</code></td><td>复合读：先写寄存器指针并保持总线，再重复 START 读 <code>n</code> 字节。<code>n</code> 默认 1，范围 1–128；长读按 ≤16 B 分块。</td><td><code>read 0x68 0x3B 6</code></td></tr>
+      <tr><td class="cell-k">write</td><td><code>write &lt;a&gt; &lt;r&gt; &lt;hex..&gt;</code></td><td>写寄存器指针后连续写入十六进制字节序列，至少 1 字节。</td><td><code>write 0x50 0x00 0x12 0x34</code></td></tr>
+      <tr><td class="cell-k">dump</td><td><code>dump &lt;a&gt; [n]</code></td><td>从偏移 0 起连续读，<code>n</code> 默认 256、最大 512，按 16 B 分块输出。</td><td><code>dump 0x50 128</code></td></tr>
+      <tr><td class="cell-k">wb</td><td><code>wb &lt;a&gt; &lt;n&gt; [pfx]</code> + 原始字节</td><td>二进制突发写，紧跟命令行的 <code>n</code> 个原始字节由固件同步读取（<code>n</code> ≤ 1024），按 ≤128 B 帧下发；<code>pfx</code> 为每帧前置字节（如 OLED 数据头）。</td><td>由 OLED 页面下发</td></tr>
+      <tr><td class="cell-k">ewb</td><td><code>ewb &lt;a&gt; &lt;off&gt; &lt;n&gt; [pg]</code> + 原始字节</td><td>EEPROM 页对齐批量写。<code>off</code> 为 16 位偏移，<code>n</code> ≤ 1024，<code>pg</code> 取 32/64/128（默认 32，对应 AT24C32）；每页写完以 ACK polling 等待内部写周期。</td><td>由 EEPROM 烧写器下发</td></tr>
+    </tbody>
+  </table></div>
+  <p>地址自增：ST / LIS3DH 系器件多字节读必须把寄存器地址最高位置 1（<code>0x28 | 0x80 = 0xA8</code>），否则六字节读回的是同一寄存器；MiraMEMS 裸地址器件不加该位。</p>
+  <div class="callout note"><div class="t">wb / ewb 的使用方式</div>这两条命令后面跟的是<b>原始二进制字节</b>，不是十六进制文本，手工在终端输入容易错位；实际使用由配套页面（OLED 页、EEPROM 烧写器）自动组帧下发。</div>
+
+  <h4>5.4 诊断与总线恢复</h4>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>命令</th><th>语法</th><th>行为 / 返回</th><th>示例</th></tr></thead>
+    <tbody>
+      <tr><td class="cell-k">monitor</td><td><code>monitor &lt;a&gt; [r] [n] [ms]</code></td><td>周期读寄存器，仅在数据变化时打印带时间戳的 <code>I2C monitor change</code>。<code>r</code>=0、<code>n</code>=1、<code>ms</code>=500 为默认。</td><td><code>monitor 0x68 0x3B 6 200</code></td></tr>
+      <tr><td class="cell-k">monitor stop</td><td><code>monitor stop</code></td><td>停止当前监控；不带参数的 <code>monitor</code> 同样停止。</td><td><code>monitor stop</code></td></tr>
+      <tr><td class="cell-k">recover</td><td><code>recover</code></td><td>总线恢复：16×SCL 脉冲 + STOP + Wire 重新初始化。</td><td><code>recover</code></td></tr>
+      <tr><td class="cell-k">flood</td><td><code>flood &lt;a&gt; [n]</code></td><td>向目标地址连续写做压力测试，<code>n</code> 默认 32、范围 1–10000；遇 NACK 提前停止并报迭代序号。</td><td><code>flood 0x50 100</code></td></tr>
+      <tr><td class="cell-k">glitch</td><td><code>glitch &lt;a&gt; [n]</code></td><td>向 SCL / SDA 注入干扰脉冲用于抗扰度测试，<code>n</code> 默认 8、范围 1–1000。</td><td><code>glitch 0x50 8</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><div class="t">恢复后仍 NACK 的判据</div><code>recover</code> 完成完整恢复必然能清除 BUSY / 半开状态。若恢复后目标仍不 ACK，说明是<b>物理层真实无应答</b>（上拉、接线、走线或器件本身），继续加恢复、分段或重试无效。</div>
+
+  <h4>5.5 EEPROM 子 shell</h4>
+  <p><code>eeprom &lt;a&gt;</code> 进入，提示符变为 <code>eeprom&gt;</code>；偏移统一为 16 位，数值为十六进制字节。</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>命令</th><th>语法</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td class="cell-k">read</td><td><code>read &lt;off&gt; [len]</code></td><td>按 16 位偏移读，<code>len</code> 默认 16、最大 64；内部按 ≤16 B 分块。</td></tr>
+      <tr><td class="cell-k">write</td><td><code>write &lt;off&gt; &lt;hex..&gt;</code></td><td>写入后自动 ACK polling 等待内部写周期完成。</td></tr>
+      <tr><td class="cell-k">fill</td><td><code>fill &lt;off&gt; &lt;hex&gt; &lt;len&gt;</code></td><td>用单字节值填充，<code>len</code> 范围 1–64，写完同样等待写周期。</td></tr>
+      <tr><td class="cell-k">exit</td><td><code>exit</code> / <code>quit</code></td><td>退出子 shell，返回 <code>I2C&gt;</code>。</td></tr>
+    </tbody>
+  </table></div>
+  <p>示例：<code>eeprom 0x50</code> → <code>read 0x0000 32</code> → <code>write 0x0010 0xAA 0xBB</code> → <code>exit</code>。大容量写入请用 <code>ewb</code> 快路径，不要逐条 <code>write</code>。</p>
+
+  <h4>5.6 事务表达式</h4>
+  <p>遇到不属于内置动词的底层事务时，可用方括号 / 花括号表达式直接下发；一行可写多组，按顺序执行。</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>写法</th><th>含义</th><th>示例</th></tr></thead>
+    <tbody>
+      <tr><td class="cell-k"><code>[a d..]</code></td><td>START + 写地址与数据 + STOP。</td><td><code>[0x50 0x00 0xAA]</code></td></tr>
+      <tr><td class="cell-k"><code>[a r:N]</code></td><td>写指针后 STOP，再独立读 N 字节。</td><td><code>[0x50 0x00 r:8]</code></td></tr>
+      <tr><td class="cell-k"><code>{a reg r:N}</code></td><td>写指针后保持总线，以重复 START 读 N 字节（复合读）。</td><td><code>{0x50 0x00 r:8}</code></td></tr>
+      <tr><td class="cell-k"><code>r:N</code></td><td>读 N 字节，省略 N 时读 1 字节。</td><td><code>[0x51 r:4]</code></td></tr>
+      <tr><td class="cell-k"><code>0xAA:4</code></td><td>重复字节 4 次，范围 1–128。</td><td><code>[0x50 0xFF:8]</code></td></tr>
+      <tr><td class="cell-k"><code>"text"</code></td><td>ASCII 字符串作为字节序列。</td><td><code>[0x50 "HELLO"]</code></td></tr>
+      <tr><td class="cell-k"><code>&amp;:N</code> / <code>%:N</code></td><td>延时 N 微秒 / 毫秒，N 范围 1–10000，单次上限 200 ms。</td><td><code>%:5</code>（等 5 ms 写周期）</td></tr>
+    </tbody>
+  </table></div>
+  <p>示例：<code>[0x50 0x00][0x51 r:4]</code> 一行内先写指针再读；<code>{0x68 0x3B r:6}</code> 对寄存器做复合读。ST / LIS3DH 系的地址自增位写法见 5.3。</p>
+
+  <h4>5.7 配置与落地页</h4>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>命令</th><th>语法</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td class="cell-k">config freq</td><td><code>config freq &lt;hz|400k|1m&gt;</code></td><td>设置 I²C 时钟，接受 10k–1M，<code>400k</code> / <code>1m</code> 为简写。板载 10 kΩ 上拉只适合 ≤100 kHz。</td></tr>
+      <tr><td class="cell-k">config save</td><td><code>config save</code></td><td>保存当前配置为 RAM 快照，复位后丢失。</td></tr>
+      <tr><td class="cell-k">config load</td><td><code>config load</code></td><td>恢复已保存的 RAM 快照；未保存过会提示先 <code>config save</code>。</td></tr>
+      <tr><td class="cell-k">config reset</td><td><code>config reset</code></td><td>清除 RAM 快照。</td></tr>
+      <tr><td class="cell-k">www</td><td><code>www</code></td><td>查询当前 WebUSB 落地页地址。</td></tr>
+      <tr><td class="cell-k">www url</td><td><code>www &lt;url&gt;</code></td><td>设置落地页并写入 Flash，随后重新枚举 USB。不含 scheme 时 URL 为 1–64 字符，仅可打印 ASCII、不含空格；支持 <code>https://</code> / <code>http://</code> 前缀。</td></tr>
+      <tr><td class="cell-k">www default</td><td><code>www default</code></td><td>恢复默认落地页并保存。</td></tr>
+    </tbody>
+  </table></div>
+  <p>示例：<code>config freq 400k</code> → <code>config save</code>；<code>www https://example.com/tool.html</code>。落地页只有收到 <code>saved to flash</code> 才算写入成功。</p>
+
+  <h4>5.8 行编辑</h4>
+  <p>终端按键由固件处理，可在命令行内任意位置修改后再回车发送。</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>按键</th><th>作用</th><th>按键</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td class="cell-k"><code>↑</code> / <code>↓</code></td><td>上一条 / 下一条历史命令</td><td class="cell-k"><code>←</code> / <code>→</code></td><td>光标左移 / 右移</td></tr>
+      <tr><td class="cell-k"><code>Home</code> / <code>End</code></td><td>行首 / 行尾</td><td class="cell-k"><code>Delete</code></td><td>删除光标处字符</td></tr>
+      <tr><td class="cell-k"><code>Ctrl+A</code> / <code>Ctrl+E</code></td><td>行首 / 行尾</td><td class="cell-k"><code>Backspace</code></td><td>删除光标前字符</td></tr>
+      <tr><td class="cell-k"><code>Ctrl+U</code></td><td>清空当前行</td><td class="cell-k"><code>Ctrl+K</code></td><td>删除至行尾</td></tr>
+      <tr><td class="cell-k"><code>Ctrl+W</code></td><td>删除前一个词</td><td class="cell-k"><code>Ctrl+L</code></td><td>清屏并重打当前行</td></tr>
+      <tr><td class="cell-k"><code>Ctrl+C</code></td><td>放弃当前行</td><td class="cell-k">回车</td><td>执行命令（空行重复上一条）</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="doc" id="s6">
+  <h3><span class="num">06</span>排障与经验</h3>
+  <div class="callout"><div class="t">扫描不到器件 / NACK</div>先用 <code>scan</code> 与 <code>ping</code> 确认地址与 ACK。单次偶发 NACK 多为电气事件，页面会保留上次读数、下周期自动重试；连续多次失败才提示检查接线与上拉。若手动 <code>recover</code>（16 脉冲 + STOP + 重初始化）后仍不 ACK，属物理层真实无应答，请查上拉 / 接线 / 走线。</div>
+  <div class="callout warn"><div class="t">高速模式不稳</div>板载 10 kΩ 上拉仅适合 ≤100 kHz。设 400 kHz / 1 MHz 前请换 2.2–4.7 kΩ（1 MHz ≈1 kΩ）上拉并缩短走线，否则波形不合规、易 NACK 重试。</div>
+  <div class="callout note"><div class="t">读数异常的两个判据</div>① 连续多字节完全相同 → 多半漏了地址自增位（见 05）；② 芯片 ID 读回 0x00/0xFF 时按失败处理并清零数据。</div>
+  <div class="callout"><div class="t">落地页未写入</div>只有收到 <code>saved to flash</code> 才算写入成功；<code>save FAILED</code> 或超时无回显均按「未写入」处理。写入失败时请检查页面权限与设备连接。</div>
+</section>
+
+
+</main>
+<footer>
+  UK557 文档中心 &middot; <span class="snapshot">快照 2026-12-21</span><br>
+  <a href="https://github.com/pythoniot/WebSerial" target="_blank" rel="noopener">pythoniot/WebSerial</a> &middot; 硬件开源 <b>oshwhub.com/openiic</b>
+</footer>
+</body>
+</html>
