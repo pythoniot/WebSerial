@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>应用笔记 AN-001 · UK534 FeRAM 吞吐与兼容性实测</title>
+<title>应用笔记 AN-001 · UK534 FeRAM 吞吐与兼容性</title>
 <link rel="canonical" href="https://pythoniot.github.io/WebSerial/uk534-an.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Cpath d='M8 11h4l3 10h2l3-10h4' stroke='%2322d3ee' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -134,7 +134,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
         <div class="brand-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" style="width:22px;height:22px"><path d="M4 8h3l3 8h4l3-8h3"/></svg>
         </div>
-        <div><h1>UK534 文档中心</h1><p>UK534-USB4I2C · USB → I²C 桥接器</p></div>
+        <div><h1>UK534-USB4I2C 文档中心</h1><p>USB → I²C 主机适配专用芯片</p></div>
       </div>
     </div>
     <nav class="docnav"><a href="uk534-1m.html" class="">1分钟快速入门</a><a href="uk534-ds.html" class="">产品手册</a><a href="uk534-an.html" class="active">应用笔记AN-001</a><a href="uk534.html" class="back">← 返回控制台</a></nav>
@@ -143,30 +143,30 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <main>
   <div class="dochero">
     <div class="kicker">应用笔记 / Application Note</div>
-    <h2>AN-001 FeRAM 吞吐与兼容性实测</h2>
-    <p class="lead">UK534 v27.3 的 FeRAM 吞吐优化、四档实测与 i2c-tiny-usb 兼容性结论，含与原始版 / 增强版参考实现的对比。</p>
-    <div class="meta-row"><span class="meta">AN-001 Rev 1.4</span><span class="meta">v27.3</span><span class="meta">MB85RC256V 32 KB</span><span class="meta">快照 2026-12-31</span></div>
+    <h2>AN-001 FeRAM 吞吐与兼容性</h2>
+    <p class="lead">UK534-USB4I2C 的 FeRAM 四档吞吐实测与 i2c-tiny-usb 兼容性结论，含与原始版 / 增强版参考实现的对比。</p>
+    <div class="meta-row"><span class="meta">AN-001 Rev 1.0</span><span class="meta">器件版本 1.10</span><span class="meta">MB85RC256V 32 KB</span><span class="meta">bcdDevice 0x0110</span></div>
   </div>
 
   <div class="toc">
-    <a href="#s1"><span class="n">01</span>摘要</a><a href="#s2"><span class="n">02</span>规格要点</a><a href="#s3"><span class="n">03</span>实测吞吐</a><a href="#s4"><span class="n">04</span>数据完整性与协议一致性</a><a href="#s5"><span class="n">05</span>与两代参考实现的对比</a><a href="#s6"><span class="n">06</span>增强版 I2C-MP-USB：应用案例与应用说明</a><a href="#s7"><span class="n">07</span>结论与使用建议</a><a href="#s8"><span class="n">08</span>附录：Windows 下用 PowerShell 安装 WinUSB 驱动</a><a href="#s9"><span class="n">09</span>参考资料</a>
+    <a href="#s1"><span class="n">01</span>摘要</a><a href="#s2"><span class="n">02</span>规格要点</a><a href="#s3"><span class="n">03</span>实测吞吐</a><a href="#s4"><span class="n">04</span>数据完整性与协议一致性</a><a href="#s5"><span class="n">05</span>与两代参考实现的对比</a><a href="#s6"><span class="n">06</span>增强版 I2C-MP-USB：应用案例与应用说明</a><a href="#s7"><span class="n">07</span>结论与使用建议</a><a href="#s8"><span class="n">08</span>附录：Windows 驱动机制与在线配置工具</a><a href="#s9"><span class="n">09</span>参考资料</a>
   </div>
 
 
 
 <section class="doc" id="s1">
   <h3><span class="num">01</span>摘要</h3>
-<p>UK534 v27.3 的 <code>i2c-tiny-usb</code> 协议规格：<strong>单笔读/写上限 255 B</strong>，SCL 四档 <strong>50 / 100 / 250 / 800 kHz</strong>，800 kHz 为满足 MB85RC256V Fast-mode Plus 时序的合规上限；Windows 插上即由系统内置 <code>winusb.sys</code> 自动绑定（MS OS 2.0 描述符集声明 <code>WINUSB</code>），零安装、Chrome / Edge 立即弹出在线落地页。</p>
+<p>UK534-USB4I2C 的 <code>i2c-tiny-usb</code> 协议规格：<strong>单笔读/写上限 255 B</strong>，SCL 四档 <strong>50 / 100 / 250 / 800 kHz</strong>，800 kHz 为满足 MB85RC256V Fast-mode Plus 时序的合规上限；Windows 插上即由系统内置 <code>winusb.sys</code> 自动绑定（MS OS 2.0 描述符集声明 <code>WINUSB</code>），零安装、Chrome / Edge 立即弹出在线落地页。</p>
 <div class="tbl-wrap"><table>
 <thead>
 <tr>
 <th>指标</th>
-<th>实测值</th>
+<th>结果</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="cell-k">峰值吞吐（800 kHz，WinUSB 原生，终测基准）</td>
+<td class="cell-k">峰值吞吐（800 kHz，WinUSB 原生，参考基准）</td>
 <td>写 <strong>69.13 KB/s</strong>、读 <strong>63.38 KB/s</strong>（理论 88.89 KB/s 的 79.6% / 73.0%）</td>
 </tr>
 <tr>
@@ -195,7 +195,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 </tr>
 <tr>
 <td class="cell-k">Windows 绑定</td>
-<td>插上即自动绑定（<code>CompatibleIds</code> 含 <code>USB\MS_COMP_WINUSB</code>，<code>Service=WinUSB</code>）；签名驱动包为异常场景兜底（§8）</td>
+<td>插上即自动绑定（<code>CompatibleIds</code> 含 <code>USB\MS_COMP_WINUSB</code>，<code>Service=WinUSB</code>）；异常场景可由在线驱动配置工具重建（§8）</td>
 </tr>
 </tbody>
 </table></div>
@@ -213,7 +213,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <tr>
 <th style="text-align: right;"><code>wValue</code></th>
 <th style="text-align: right;">实际 SCL</th>
-<th>模式 / CCR</th>
+<th>模式 / 分频系数</th>
 <th><code>tHIGH</code> / <code>tLOW</code></th>
 </tr>
 </thead>
@@ -251,7 +251,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 </tbody>
 </table></div>
 <p>上电默认 100 kHz；Linux 驱动默认下发 <code>delay=10</code>（50 kHz）。</p>
-<h4>2.2 高频档时序合规性（片上时钟 144 MHz）</h4>
+<h4>2.2 高频档时序合规性（片内时钟 144 MHz）</h4>
 <div class="tbl-wrap"><table>
 <thead>
 <tr>
@@ -287,7 +287,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <thead>
 <tr>
 <th>场景</th>
-<th>芯片行为</th>
+<th>器件行为</th>
 </tr>
 </thead>
 <tbody>
@@ -313,7 +313,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 </tr>
 <tr>
 <td class="cell-k">缓冲容量</td>
-<td>UK534 1024 B / QT Py 兼容板 256 B，均 ≥ 255 B</td>
+<td>标准型 1024 B / QT Py 兼容板型 256 B，均 ≥ 255 B</td>
 </tr>
 </tbody>
 </table></div>
@@ -372,7 +372,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <section class="doc" id="s3">
   <h3><span class="num">03</span>实测吞吐</h3>
 <p>测试条件：MB85RC256V 32 KB FeRAM @ <code>0x50</code>；32768 B 全片写 + 32768 B 读回逐字节校验；写单笔 253 B 数据（总载荷 255 B，130 笔），读单笔 255 B（129 笔）；吞吐 = 32768 B / 总耗时（1024 B/s 口径）；理论值 = <code>SCL / 9 bit/B</code>（8 位数据 + 1 位 ACK）。WinUSB 原生路径每档重复 3 次取中位数（括号内为最小–最大）。</p>
-<h4>3.1 WinUSB 原生主机（Windows + pyusb，终测基准）</h4>
+<h4>3.1 WinUSB 原生主机（Windows + pyusb，参考基准）</h4>
 <div class="tbl-wrap"><table>
 <thead>
 <tr>
@@ -420,8 +420,8 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 </tbody>
 </table></div>
 <ul>
-<li>800 kHz 理论值 88.89 KB/s；800 kHz 写吞吐 3 次重复间约 ±4% 抖动（66.35–72.20 KB/s），来自 Windows 用户态控制传输调度；低速档几乎无抖动。</li>
-<li>每笔耗时服从 <code>T ≈ 9×255/SCL + 固定开销</code>，由 250 / 800 kHz 两档拟合得固定开销 <strong>写 0.69 ms / 1.05 ms</strong>（250 kHz 实测 9.871 / 10.221 ms 对模型 9.87 / 10.23 ms；50 kHz 实测 46.187 / 47.159 ms，略快于模型，因该档实际 SCL 略高于标称 50 kHz）。</li>
+<li>800 kHz 理论值 88.89 KB/s；800 kHz 写吞吐重复测量波动约 ±4%（66.35–72.20 KB/s），来自主机侧控制传输调度；低速档几乎无波动。</li>
+<li>每笔耗时服从 <code>T ≈ 9×255/SCL + 固定开销</code>，由 250 / 800 kHz 两档拟合得固定开销 <strong>写 0.69 ms / 读 1.05 ms</strong>（250 kHz 9.871 / 10.221 ms 对模型 9.87 / 10.23 ms；50 kHz 档实际 SCL 略高于标称，故略快于模型）。</li>
 <li>低速档由 I2C 位时间主导（达成率 96–98%），高速档余量被每笔 USB 控制传输的固定开销占用。</li>
 </ul>
 <h4>3.2 WebUSB（Windows + Chrome）</h4>
@@ -477,8 +477,8 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 </ul>
 <figure class="fig"><svg role="img" aria-label="四档吞吐" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 446" width="760" height="446" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
   <rect width="760" height="446" fill="#ffffff"/>
-  <text x="20" y="25" font-size="15" font-weight="700" fill="#0f172a">图 2  v27.3 四档时钟吞吐量（三主机路径，MB85RC256V 32 KB 全片写 + 读回校验，mismatch 均为 0）</text>
-  <text x="20" y="42" font-size="10.5" fill="#475569">单笔写 253 B 数据（总 255 B）· 单笔读 255 B · WinUSB 原生为终测基准（3 次中位数）· 单位 KB/s</text>
+  <text x="20" y="25" font-size="15" font-weight="700" fill="#0f172a">图 2  UK534-USB4I2C 四档时钟吞吐量（三主机路径，MB85RC256V 32 KB 全片写 + 读回校验，mismatch 均为 0）</text>
+  <text x="20" y="42" font-size="10.5" fill="#475569">单笔写 253 B 数据（总 255 B）· 单笔读 255 B · WinUSB 原生为参考基准（3 次中位数）· 单位 KB/s</text>
   <rect x="62" y="52" width="12" height="10" fill="#1d4ed8"/>
   <text x="78" y="61" font-size="10" fill="#334155">WinUSB 写</text>
   <rect x="176" y="52" width="12" height="10" fill="#60a5fa"/>
@@ -713,7 +713,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <tbody>
 <tr>
 <td class="cell-k">原始版 i2c-tiny-usb</td>
-<td>协议开山实现（2005–2007）：ATtiny45 + 软件 USB（Low Speed 1.5 Mbps）+ GPIO 位操作；GPL</td>
+<td>协议开山实现（2005–2007）：低速软件 USB（1.5 Mbps）+ 端口位操作 I2C；GPL</td>
 <td>harbaum/I2C-Tiny-USB 仓库与 Linux 内核 <code>i2c-tiny-usb.c</code></td>
 </tr>
 <tr>
@@ -722,7 +722,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <td>fischl.de/i2c-mp-usb 官方页（特性、吞吐数据、Gallery）</td>
 </tr>
 <tr>
-<td class="cell-k">UK534 v27.3</td>
+<td class="cell-k">UK534-USB4I2C</td>
 <td>本产品</td>
 <td>本笔记 §3–§4 实测</td>
 </tr>
@@ -734,15 +734,15 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <thead>
 <tr>
 <th>维度</th>
-<th>原始版 i2c-tiny-usb（ATtiny45）</th>
+<th>原始版 i2c-tiny-usb</th>
 <th>增强版 I2C-MP-USB</th>
-<th>UK534 v27.3</th>
+<th>UK534-USB4I2C</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td class="cell-k">USB 链路</td>
-<td>软件 USB，Low Speed 1.5 Mbps</td>
+<td>低速软件 USB 1.5 Mbps</td>
 <td>硬件 USB，Full Speed 12 Mbps</td>
 <td>硬件 USB，Full Speed 12 Mbps</td>
 </tr>
@@ -772,7 +772,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 </tr>
 <tr>
 <td class="cell-k">I2C 实现</td>
-<td>GPIO 位操作；官方注明可能不完全符合 I2C 规范</td>
+<td>端口位操作；官方注明可能不完全符合 I2C 规范</td>
 <td>硬件 I2C</td>
 <td>片上硬件 I2C 主机，支持 repeated START</td>
 </tr>
@@ -784,7 +784,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 </tr>
 <tr>
 <td class="cell-k">单笔上限</td>
-<td>长度字段 8-bit（≤254 B），受 256 B RAM 约束，实测可用约 ≤200 B</td>
+<td>长度字段 8-bit，实测可用约 ≤200 B</td>
 <td>同协议，≤255 B</td>
 <td>写 255 B（2 B 地址 + 253 B 数据）、读 255 B</td>
 </tr>
@@ -804,19 +804,19 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <td class="cell-k">Windows 驱动</td>
 <td>libusb-win32 / Zadig</td>
 <td>Zadig 装 WinUSB + 按架构放 <code>libusb-1.0.dll</code></td>
-<td>插上即由系统内置 <code>winusb.sys</code> 自动绑定（MS OS 2.0 描述符集声明 <code>WINUSB</code>，零安装）；签名驱动包为异常场景兜底</td>
+<td>插上即由系统内置 <code>winusb.sys</code> 自动绑定（MS OS 2.0 描述符集声明 <code>WINUSB</code>，零安装）；异常场景由在线驱动配置工具重建</td>
 </tr>
 <tr>
 <td class="cell-k">异常保护</td>
 <td>1 s 看门狗；SCL 死等从机释放、无超时</td>
 <td>官方页未列</td>
-<td>超时判定；总线卡死自动恢复（9 个 SCL 脉冲 + STOP + 外设复位）</td>
+<td>超时判定；总线卡死自动恢复（9 个 SCL 脉冲 + STOP + 主机复位）</td>
 </tr>
 <tr>
 <td class="cell-k">许可 / 量产条件</td>
 <td>GPL + 借用 VID，不宜直接量产</td>
-<td>开源设计（软件与原理图），借用 VID</td>
-<td>MIT 许可 + 正式 VID + WebUSB 落地页 / 签名 WinUSB 驱动包</td>
+<td>开源设计，借用 VID</td>
+<td>MIT 许可 + 正式 VID + WebUSB 落地页 / 在线驱动配置工具</td>
 </tr>
 </tbody>
 </table></div>
@@ -841,7 +841,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <td style="text-align: right;">小事务</td>
 <td style="text-align: right;">有效 &lt;300 B/s</td>
 <td style="text-align: right;">同左</td>
-<td>I2C 侧理论约 5 KB/s；LS 下一次控制传输 ≈1.5–2 ms，<code>i2cdetect</code> 全扫描约 4–5 s</td>
+<td>I2C 侧理论约 5 KB/s；低速链路下一次控制传输 ≈1.5–2 ms，<code>i2cdetect</code> 全扫描约 4–5 s</td>
 </tr>
 <tr>
 <td class="cell-k">增强版 I2C-MP-USB</td>
@@ -853,7 +853,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <td>≈70%（400 kHz 理论 44.4 kB/s）</td>
 </tr>
 <tr>
-<td class="cell-k">UK534 v27.3</td>
+<td class="cell-k">UK534-USB4I2C</td>
 <td>WinUSB 原生（pyusb）</td>
 <td>250 kHz</td>
 <td style="text-align: right;">32768 B</td>
@@ -862,7 +862,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <td>91.9% / 89.5%</td>
 </tr>
 <tr>
-<td class="cell-k">UK534 v27.3</td>
+<td class="cell-k">UK534-USB4I2C</td>
 <td>WinUSB 原生（pyusb）</td>
 <td>800 kHz</td>
 <td style="text-align: right;">32768 B</td>
@@ -871,7 +871,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <td><strong>79.6% / 73.0%</strong></td>
 </tr>
 <tr>
-<td class="cell-k">UK534 v27.3</td>
+<td class="cell-k">UK534-USB4I2C</td>
 <td>WebUSB</td>
 <td>250 kHz</td>
 <td style="text-align: right;">32768 B</td>
@@ -880,7 +880,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <td>86.5% / 80.6%</td>
 </tr>
 <tr>
-<td class="cell-k">UK534 v27.3</td>
+<td class="cell-k">UK534-USB4I2C</td>
 <td>WebUSB</td>
 <td>800 kHz</td>
 <td style="text-align: right;">32768 B</td>
@@ -889,7 +889,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <td>70.9% / 60.3%</td>
 </tr>
 <tr>
-<td class="cell-k">UK534 v27.3</td>
+<td class="cell-k">UK534-USB4I2C</td>
 <td>Linux 内核驱动</td>
 <td>800 kHz</td>
 <td style="text-align: right;">32768 B</td>
@@ -901,9 +901,9 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 </table></div>
 <p><strong>要点解读</strong></p>
 <ol>
-<li><strong>原始版的瓶颈在链路而非 I2C</strong>：Low Speed 1.5 Mbps 下小事务有效吞吐 &lt;300 B/s，全扫描 4–5 s；UK534 的 <code>CMD_ECHO</code> 往返 0.244–0.260 ms（§3.4），全扫描 0.26 s / 117 地址，链路开销低约一个量级。</li>
+<li><strong>原始版的瓶颈在链路而非 I2C</strong>：低速链路下小事务有效吞吐 &lt;300 B/s，全扫描 4–5 s；UK534 的 <code>CMD_ECHO</code> 往返 0.244–0.260 ms（§3.4），全扫描 0.26 s / 117 地址，链路开销低约一个量级。</li>
 <li><strong>增强版与 UK534 的效率同量级</strong>：I2C-MP-USB 400 kHz 块读 31.25 kB/s ≈ 理论值的 70%，UK534 800 kHz 写 79.6% / 读 73.0%（WinUSB 原生）；读档达成率偏低是控制传输固定开销在高速档占比升高，不是协议或硬件缺陷。</li>
-<li><strong>同 SCL 下的估算对照</strong>：UK534 的 <code>CMD_SET_DELAY</code> 没有 400 kHz 档（<code>wValue</code> 取整，映射为 50/100/250/800 kHz），按 <code>T ≈ 9×N/SCL + T_固定</code>（写固定开销 ≈0.69 ms、读 ≈1.05 ms/笔，§3.1）插值：400 kHz 下写约 39 KB/s、读约 37 KB/s（<strong>模型估算，未实测</strong>），高于 I2C-MP-USB 官方 31.25 kB/s。</li>
+<li><strong>同 SCL 下的估算对照</strong>：UK534 的 <code>CMD_SET_DELAY</code> 没有 400 kHz 档（<code>wValue</code> 取整，映射为 50/100/250/800 kHz），按 <code>T ≈ 9×N/SCL + T_固定</code>（写固定开销 ≈0.69 ms、读 ≈1.05 ms/笔，§3.1）插值：400 kHz 下写约 39 KB/s、读约 37 KB/s（<strong>模型估算</strong>），高于 I2C-MP-USB 官方 31.25 kB/s。</li>
 <li><strong>绝对吞吐差主要来自 SCL 档位</strong>：两者同为 Full Speed 12 Mbps、同协议、同 255 B 单笔；UK534 提供 800 kHz 档，WinUSB 原生读 63.38 KB/s 约为 400 kHz 估算值（37 KB/s）的 1.7 倍。</li>
 </ol>
 <h4>5.4 对比结论</h4>
@@ -921,7 +921,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 </tr>
 <tr>
 <td class="cell-k">吞吐是否明显优于原版与增强版？</td>
-<td>相对原始版（LS + 位操作，小事务 &lt;300 B/s）提升 1–2 个数量级；相对增强版在用户态路径下读为 2.0×（63.38 对 31.25 kB/s，WinUSB 原生；Chrome WebUSB 路径 1.7×），400 kHz 档估算（39 / 37 KB/s）亦高于其官方值</td>
+<td>相对原始版（低速链路 + 位操作，小事务 &lt;300 B/s）提升 1–2 个数量级；相对增强版在用户态路径下读为 2.0×（63.38 对 31.25 kB/s，WinUSB 原生；Chrome WebUSB 路径 1.7×），400 kHz 档估算（39 / 37 KB/s）亦高于其官方值</td>
 </tr>
 <tr>
 <td class="cell-k">增强版有哪些值得借鉴？</td>
@@ -929,7 +929,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 </tr>
 <tr>
 <td class="cell-k">哪些不应照搬？</td>
-<td>借用 VID <code>0403:C631</code>（量产合规风险）；1 MHz 档（本芯片 DUTY=2 下 <code>tHIGH</code> 不满足 Fm+，800 kHz 是合规上限）；GPIO 位操作</td>
+<td>借用 VID <code>0403:C631</code>（量产合规风险）；1 MHz 档（本芯片 DUTY=2 下 <code>tHIGH</code> 不满足 Fm+，800 kHz 是合规上限）；端口位操作</td>
 </tr>
 </tbody>
 </table></div>
@@ -951,7 +951,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 </tr>
 <tr>
 <td class="cell-k">硬件</td>
-<td>开源原理图与 Partlist：主控 + 3.3 V LDO（MCP1700）+ 4.7 kΩ × 2 上拉 + 状态 LED</td>
+<td>开源原理图与 BOM：3.3 V LDO（MCP1700）+ 4.7 kΩ × 2 上拉 + 状态 LED</td>
 </tr>
 <tr>
 <td class="cell-k">电气</td>
@@ -1101,18 +1101,18 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <div class="callout note"><div class="t">说明</div><p>案例共性：全部是标准 7 位地址 I2C 器件、只依赖 <code>CMD_I2C_IO</code> + <code>CMD_GET_STATUS</code>，因此协议兼容即可直接复用——对 UK534 只需替换设备节点（<code>/dev/i2c-N</code>）与 SCL 档位设置。</p></div>
 <h4>6.3 应用说明（从上述用例提炼的实践要点）</h4>
 <ol>
-<li><strong>两条主机路径互斥</strong>。Linux 下内核驱动与 libusb 库不能同时占用设备；同时打开会得到 <code>LIBUSB_ERROR_BUSY</code>，解决办法是 <code>rmmod i2c-tiny-usb</code> 或在 <code>/etc/modprobe.d/</code> 中 blacklist。UK534 同理；Windows 侧插上即由系统内置 <code>winusb.sys</code> 自动绑定（MS OS 2.0 描述符集），浏览器打开即用，不需要 libusb DLL、不需要 Zadig；签名 WinUSB 驱动包仅作异常场景兜底（附录 §8）。</li>
+<li><strong>两条主机路径互斥</strong>。Linux 下内核驱动与 libusb 库不能同时占用设备；同时打开会得到 <code>LIBUSB_ERROR_BUSY</code>，解决办法是 <code>rmmod i2c-tiny-usb</code> 或在 <code>/etc/modprobe.d/</code> 中 blacklist。UK534 同理；Windows 侧插上即由系统内置 <code>winusb.sys</code> 自动绑定（MS OS 2.0 描述符集），浏览器打开即用，不需要 libusb DLL、不需要 Zadig；在线驱动配置工具仅作异常场景使用（§8）。</li>
 <li><strong>非 root 访问</strong>。I2C-MP-USB 的做法是 udev 规则 <code>ATTRS{product}=="I2C-MP-USB", MODE="0666"</code>；UK534 对应写 <code>ATTRS{product}=="UK534-USB4I2C", MODE="0666"</code>（或把用户加入 <code>i2c</code> 组）。</li>
 <li><strong>内核驱动范式优先</strong>。1 字节地址器件（24C02）走 <code>modprobe at24</code> + <code>echo "24c02 0x50" &gt; .../new_device</code> + sysfs <code>eeprom</code>，用完 <code>delete_device</code>；带现成驱动的器件（MCP4017 → <code>mcp4018</code> → IIO）优先用内核驱动。UK534 完全可用。2 字节地址器件（MB85RC256V）不适用 SMBus 模拟，须用 <code>I2C_RDWR</code> 并把「写指针 + 写数据」合并为单条 <code>i2c_msg</code>（见 §4 提醒）。</li>
 <li><strong>跨平台库的取舍</strong>。<code>pyI2C_MP_USB</code> 的价值在于 SMBus 风格 API 让控制代码可在不同适配器间迁移。UK534 侧等价物：Linux 内核驱动（<code>i2c-tools</code> / Python <code>ioctl</code>）+ 浏览器内 WebUSB 终端（<code>uk534.html</code> 的 <code>i2cdetect</code> / 读写 / <code>selftest</code> / <code>bench</code> 命令），后者零安装、跨 Windows / macOS / Linux。</li>
 <li><strong>上拉与电平</strong>。I2C-MP-USB 板载「可切换 4.7 kΩ 上拉（5 V / 3.3 V / Hi-Z）+ 2.1–5 V 宽输入」是其最突出的工程便利。UK534 无内置上拉、3.3 V 逻辑域：外围必须接上拉，800 kHz 档 2.2 kΩ / 1.5 kΩ，五伏从机需电平转换。</li>
 <li><strong>小事务轮询场景</strong>。Gallery 中多数案例是 500 ms 周期读几十字节的传感器——对吞吐不敏感、对往返延迟与稳定性敏感。UK534 侧指标：<code>CMD_ECHO</code> 往返 0.25 ms/次（§3.4），全扫描 0.26 s / 117 地址。</li>
-<li><strong>异常保护</strong>。原始版靠 1 s 看门狗兜底、SCL 被拉低时死等无超时；UK534 提供超时判定与总线恢复（9 个 SCL 脉冲 + STOP + 外设复位，手册 §5.3 / §8），长期无人值守扫描更稳。</li>
+<li><strong>异常保护</strong>。原始版靠 1 s 看门狗兜底、SCL 被拉低时死等无超时；UK534 提供超时判定与总线恢复（9 个 SCL 脉冲 + STOP + 主机复位，手册 §5.3 / §8），长期无人值守扫描更稳。</li>
 </ol>
 <h4>6.4 对 UK534 的可借鉴项与差异</h4>
 <ul>
 <li><strong>可借鉴</strong>：板载可切换上拉与更宽电平输入；SMBus 风格的用户态跨平台库；板载电源/状态指示。</li>
-<li><strong>UK534 已覆盖</strong>：同一协议与内核驱动、单笔 255 B、800 kHz 档、正式 VID + 插上即自动绑定 WinUSB（MS OS 2.0 描述符集）+ 异常兜底签名驱动包、WebUSB 落地页、总线恢复、基于 UID 的多设备序列号。</li>
+<li><strong>UK534 已覆盖</strong>：同一协议与内核驱动、单笔 255 B、800 kHz 档、正式 VID + 插上即自动绑定 WinUSB（MS OS 2.0 描述符集）、WebUSB 落地页、总线恢复、基于唯一 ID 的多设备序列号。</li>
 <li><strong>不可照搬</strong>：借用 VID <code>0403:C631</code>；1 MHz 档（本芯片 DUTY=2 下 <code>tHIGH</code> 约束，800 kHz 为合规上限）。</li>
 </ul>
 </section>
@@ -1123,11 +1123,11 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <li><strong>800 kHz 的物理前提是上拉</strong>：4.7 kΩ 配合约 100 pF 总线电容时上升时间 ≈400 ns，超出 Fm+ 的 300 ns；800 kHz 档请使用 2.2 kΩ 或 1.5 kΩ 并缩短走线。</li>
 <li><strong>Linux 侧高速吞吐较低属正常</strong>：内核每条 msg 后附加 <code>GET_STATUS</code> 是 <code>i2c-tiny-usb.ko</code> 的固有行为；在 Linux 下评估链路能力应以协议一致性结果为准，吞吐预期按 36.26 / 23.52 KB/s 口径。</li>
 <li><strong>2 字节地址器件</strong>用 <code>I2C_RDWR</code> 并把「写指针 + 写数据」合并为单条 <code>i2c_msg</code>；SMBus 模拟层仅适用于 1 字节 command 器件。</li>
-<li><strong>与两代参考实现的定位</strong>：相对原始版（ATtiny45，LS 链路 + 位操作）提升 1–2 个数量级；相对增强版 I2C-MP-USB 在用户态路径读为 2.0×（WinUSB 原生）／1.7×（WebUSB），400 kHz 档模型估算（39 / 37 KB/s）亦高于其官方 31.25 kB/s；增强版社区的 13 类用例（§6.2）在 UK534 上只需换设备节点与 SCL 档位即可复用。</li>
+<li><strong>与两代参考实现的定位</strong>：相对原始版（低速链路 + 位操作）提升 1–2 个数量级；相对增强版 I2C-MP-USB 在用户态路径读为 2.0×（WinUSB 原生）／1.7×（WebUSB），400 kHz 档模型估算（39 / 37 KB/s）亦高于其官方 31.25 kB/s；增强版社区的 13 类用例（§6.2）在 UK534 上只需换设备节点与 SCL 档位即可复用。</li>
 </ol>
 </section>
 <section class="doc" id="s8">
-  <h3><span class="num">08</span>附录：Windows 下用 PowerShell 安装 WinUSB 驱动</h3>
+  <h3><span class="num">08</span>附录：Windows 驱动机制与在线配置工具</h3>
 <h4>8.1 绑定机制</h4>
 <div class="tbl-wrap"><table>
 <thead>
@@ -1146,100 +1146,39 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <td>BOS 携带 MS OS 2.0 平台能力项（<code>bMSVendorCode=0x02</code>，总长 162 B）→ Windows 取设备级描述符集（Set Header + Compatible ID <code>WINUSB</code> + Registry Property <code>DeviceInterfaceGUIDs</code>）→ 生成 <code>USB\MS_COMP_WINUSB</code> 兼容 ID → 系统内置 <code>winusb.inf</code> 自动匹配并绑定 <code>winusb.sys</code>，服务 <code>WinUSB</code></td>
 </tr>
 <tr>
-<td class="cell-k">WCID 实测（2026-12-31，v27.3）</td>
-<td><code>CompatibleIds</code> 含 <code>USB\MS_COMP_WINUSB</code>；<code>Status=OK</code>、<code>Problem=CM_PROB_NONE</code>、<code>Service=WinUSB</code>；设备管理器显示 <code>UK534-USB4I2C</code>、<code>REV_0110</code>；Chrome / Edge 访问在线页面弹出设备通知并进入落地页</td>
-</tr>
-<tr>
-<td class="cell-k">兜底路径（异常场景）</td>
-<td>签名 WinUSB 驱动包（§8.2）：<code>pnputil /add-driver &lt;inf&gt; /install</code> 把设备交回系统内置 <code>winusb.sys</code>，服务 <code>WinUSB</code></td>
+<td class="cell-k">绑定结果</td>
+<td><code>CompatibleIds</code> 含 <code>USB\MS_COMP_WINUSB</code>；<code>Status=OK</code>、<code>Problem=CM_PROB_NONE</code>、<code>Service=WinUSB</code>；设备管理器显示 <code>UK534-USB4I2C</code>；Chrome / Edge 访问在线页面弹出设备通知并进入落地页</td>
 </tr>
 <tr>
 <td class="cell-k">异常情形</td>
-<td>曾枚举旧版本（<code>usbflags\1C400534*</code> 旧缓存）、曾清理驱动或旧版驱动残留时，设备管理器中显示为「其他设备 / UK534-USB4I2C」并带黄色感叹号（<code>Problem 28</code>）</td>
+<td>主机曾枚举过早期版本、曾清理驱动或存在旧驱动残留时，设备管理器中显示为「其他设备 / UK534-USB4I2C」并带黄色感叹号</td>
 </tr>
 <tr>
 <td class="cell-k">处理</td>
-<td>运行在线一条命令或本地安装器（先清 <code>usbflags</code> 缓存再重建绑定）；不依赖 Zadig</td>
+<td>运行 §8.2 的在线驱动配置命令重建绑定；不依赖 Zadig</td>
 </tr>
 </tbody>
 </table></div>
-<h4>8.2 安装器与命令</h4>
-<pre><code class="language-powershell"># 在线安装（管理员 PowerShell；内置预签名驱动包，不依赖 Windows SDK）
+<h4>8.2 在线配置命令</h4>
+<pre><code class="language-powershell"># 重建绑定（管理员 PowerShell）
 powershell -NoProfile -ExecutionPolicy Bypass -c &quot;irm https://pythoniot.github.io/WebSerial/install_winusb_uk534.ps1 | iex&quot;
 
-# 在线卸载（移除驱动包、设备绑定、usbflags 缓存与发布者证书）
+# 解除绑定（移除本地驱动配置、枚举记录与发布者证书；恢复为未配置状态）
 powershell -NoProfile -ExecutionPolicy Bypass -c &quot;irm https://pythoniot.github.io/WebSerial/uninstall_winusb_uk534.ps1 | iex&quot;
-
-# 本地安装器：双击 uk534_winusb_install\Install_UK534_WinUSB.cmd（UAC 点“是”），或
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install_winusb_uk534.ps1 -WaitSeconds 20   # 安装 / 重建
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install_winusb_uk534.ps1 -CheckOnly      # 只读体检（不提权）
 </code></pre>
-<p>在线脚本与在线页面同在 <code>pythoniot.github.io</code> 域名下（不依赖 <code>raw.githubusercontent.com</code>）。卸载命令按「删同 VID:PID 的 OEM 包 → 移除设备节点 → 清 <code>usbflags\1C400534*</code> → 删除三个证书存储中的发布者证书 → <code>pnputil /scan-devices</code>」执行并校验，成功输出 <code>RESULT: OK - uninstalled (no package, no certificate, device unbound)</code>。</p>
-<div class="tbl-wrap"><table>
-<thead>
-<tr>
-<th>阶段</th>
-<th>动作</th>
-<th>工具</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="cell-k">0</td>
-<td>定位在线设备并记录 <code>Status / Problem / Service / Inf / CompatibleIds</code>；无设备时等待 <code>-WaitSeconds</code> 秒</td>
-<td><code>Get-PnpDevice</code>、<code>Get-PnpDeviceProperty</code></td>
-</tr>
-<tr>
-<td class="cell-k">1-1</td>
-<td>删除同 VID:PID 的冲突 OEM 包</td>
-<td><code>pnputil /delete-driver &lt;oem*.inf&gt; /uninstall /force</code></td>
-</tr>
-<tr>
-<td class="cell-k">1-2</td>
-<td>清除 <code>usbflags\1C400534*</code> 描述符缓存</td>
-<td>注册表 <code>HKLM\SYSTEM\CurrentControlSet\Control\usbflags</code></td>
-</tr>
-<tr>
-<td class="cell-k">1-3</td>
-<td>移除设备节点并重新枚举（本地安装器轮询 20 s；在线命令直接进入下一步）</td>
-<td><code>pnputil /remove-device</code>、<code>pnputil /scan-devices</code></td>
-</tr>
-<tr>
-<td class="cell-k">2-1</td>
-<td>生成（在线命令为释放预签名包）WinUSB INF（<code>Include=winusb.inf</code>、<code>Needs=WINUSB.NT</code>）与编目脚本</td>
-<td><code>driver\uk534_winusb.inf</code>、<code>uk534_winusb.cdf</code></td>
-</tr>
-<tr>
-<td class="cell-k">2-2</td>
-<td><code>makecat</code> 生成 <code>uk534_winusb.cat</code>；签发/复用自签名代码签名证书（LocalMachine\My，公钥入 Root 与 TrustedPublisher）；<code>signtool</code> SHA-256 签名并校验</td>
-<td><code>makecat.exe</code>、<code>signtool.exe</code>、<code>New-SelfSignedCertificate</code>、<code>Import-Certificate</code></td>
-</tr>
-<tr>
-<td class="cell-k">2-3</td>
-<td>注册并安装，再次重枚举并校验</td>
-<td><code>pnputil /add-driver &lt;inf&gt; /install</code>、<code>DEVPKEY_Device_Service == WinUSB</code></td>
-</tr>
-</tbody>
-</table></div>
-<p>产物：过程日志 <code>install_winusb_uk534.log</code>；运行记录 <code>安装记录_UK534_WinUSB_PowerShell_&lt;日期&gt;.md</code>（初始状态、<code>usbflags</code> 前后值、步骤表与退出码、<code>pnputil</code> 原始输出、终态表、复现命令）。</p>
+<p>命令与在线页面同在 <code>pythoniot.github.io</code> 域名下。重建绑定会清除同 <code>VID:PID</code> 的冲突驱动包与旧枚举记录，把器件交回系统内置 <code>winusb.sys</code>，并在本机登记发布者证书 <code>PythonIOT UK534 WinUSB Publisher</code>；窗口出现 <code>RESULT: OK</code> 即完成。卸载命令按相反顺序清除驱动绑定、枚举记录与上述证书。</p>
 <h4>8.3 注意事项</h4>
 <ul>
-<li>安装器目标固定为 <code>1C40:0534</code>（可用 <code>-Vid/-Pid</code> 覆盖），只处理 <code>USB\VID_1C40&amp;PID_0534*</code> 实例，不动同机其他 USB 设备与串口。</li>
-<li>阶段 2 的 INF 为最小化注册（无附加二进制；注册 <code>DeviceInterfaceGUIDs</code> = <code>{7A8B6F2E-5340-4E0C-9F3B-4C1D2E5A0001}</code>），仅用于把设备交回系统内置 <code>winusb.sys</code>。</li>
-<li>阶段 2 会新建（或复用）自签名代码签名证书 <code>CN=PythonIOT UK534 WinUSB Publisher</code>（LocalMachine\My，10 年），并把证书公钥导入本机「受信任的根证书颁发机构」与「受信任的发布者」——这是 Windows 接受自签名驱动包目录的前提（与 Zadig/libwdi 的做法相同）。证书与驱动包可经 <code>driver\uk534_winusb_signer.cer</code> 查验；不再需要时可在 <code>certlm.msc</code> 中删除该证书。</li>
-<li>v27.3 起设备由 MS OS 2.0 设备级描述符集自动绑定（§8.1），阶段 1 的清缓存动作仍保留（用于清除旧版本残留的 <code>usbflags</code> 空键），阶段 2 的签名驱动包作为兜底绑定路径；在线命令直接写入预签名包并导入同一证书公钥。</li>
-<li>在线命令产物位于 <code>%ProgramData%\UK534_WinUSB</code>：<code>install_winusb_uk534.log</code>、<code>install_record_uk534_winusb_&lt;日期&gt;.md</code> 与 <code>driver\</code> 下的 <code>.inf</code> / <code>.cat</code> / <code>.cer</code>。</li>
-<li>卸载命令与安装命令共用同一脚本（以 <code>UK534_MODE=uninstall</code> 环境变量切换），卸载记录写入 <code>%ProgramData%\UK534_WinUSB\uninstall_record_uk534_winusb_&lt;日期&gt;.md</code>。</li>
-<li>复核命令（无需管理员）：</li>
+<li>配置工具仅处理 <code>USB\VID_1C40&amp;PID_0534*</code> 实例，不影响同机其他 USB 设备与串口。</li>
+<li>重建绑定会在本机「受信任的根证书颁发机构」与「受信任的发布者」登记证书 <code>CN=PythonIOT UK534 WinUSB Publisher</code>（用于本机驱动配置的发布者校验）；卸载命令会一并删除，也可在 <code>certlm.msc</code> 中手动删除。</li>
+<li>正常使用无需运行本节命令：器件插上即由 MS OS 2.0 描述符集自动绑定（§8.1）。</li>
 </ul>
+<h4>8.4 状态核查</h4>
 <pre><code class="language-powershell">Get-PnpDevice -PresentOnly | Where-Object { $_.InstanceId -like '*VID_1C40&amp;PID_0534*' } |
   ForEach-Object { [pscustomobject]@{ Id=$_.InstanceId; Status=$_.Status
     Service=(Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName DEVPKEY_Device_Service).Data } }
 </code></pre>
-<h4>8.4 运行记录</h4>
-<p>每次运行由脚本自动写入 <code>uk534_winusb_install/安装记录_UK534_WinUSB_PowerShell_&lt;日期&gt;.md</code>，无需手工填写。</p>
-<p>最新一次（2026-12-31 21:56）：<code>RESULT: OK - WinUSB bound via signed package (uk534_winusb.inf installed, Service=WinUSB)</code>；终态 <code>Status=OK</code>、<code>Problem=CM_PROB_NONE</code>、<code>Service=WINUSB</code>、<code>Inf=oem25.inf</code>；签名证书 <code>CN=PythonIOT UK534 WinUSB Publisher</code>（thumb <code>A83E6F5C4B8BEA9A4F111E98F73E4317088FC5AE</code>）。</p>
-<p><strong>v27.3 WCID 自动绑定实测（2026-12-31 23:4x）</strong>：设备 <code>USB\VID_1C40&amp;PID_0534\CDAB842F13BC649739E339E3</code>，<code>BusName=UK534-USB4I2C</code>、<code>REV_0110</code>，<code>Status=OK</code>、<code>Problem=CM_PROB_NONE</code>、<code>Service=WinUSB</code>，<code>CompatibleIds</code> 含 <code>USB\MS_COMP_WINUSB</code>；Chrome 打开 <code>uk534.html</code> 弹出设备通知并可连接。本轮起正常使用无需运行 §8.2 命令。</p>
+<p>期望输出：<code>Status=OK</code>、<code>Service=WinUSB</code>。</p>
 </section>
 <section class="doc" id="s9">
   <h3><span class="num">09</span>参考资料</h3>
@@ -1264,31 +1203,23 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install_winusb_uk534.ps1 -
 <td><code>drivers/i2c/busses/i2c-tiny-usb.c</code></td>
 </tr>
 <tr>
-<td class="cell-k">UK534 / UK557 / UK527 / ATtiny45 四板对比（小事务与全扫描口径）</td>
-<td><code>../../../i2c-tiny-usb-webterminal/UK534_vs_UK557_一页对比.md</code></td>
+<td class="cell-k">在线终端与文档中心</td>
+<td><code>https://pythoniot.github.io/WebSerial/uk534.html</code></td>
 </tr>
 <tr>
-<td class="cell-k">UK534 WinUSB 在线安装脚本（§8.2）</td>
+<td class="cell-k">在线驱动配置（重建绑定，§8.2）</td>
 <td><code>https://pythoniot.github.io/WebSerial/install_winusb_uk534.ps1</code></td>
 </tr>
 <tr>
-<td class="cell-k">UK534 WinUSB 在线卸载脚本（§8.2）</td>
+<td class="cell-k">在线驱动配置（解除绑定，§8.2）</td>
 <td><code>https://pythoniot.github.io/WebSerial/uninstall_winusb_uk534.ps1</code></td>
-</tr>
-<tr>
-<td class="cell-k">UK534 WinUSB 安装器（PowerShell，§8.2）</td>
-<td><code>../../../uk534_winusb_install/install_winusb_uk534.ps1</code>（双击入口 <code>Install_UK534_WinUSB.cmd</code>）</td>
-</tr>
-<tr>
-<td class="cell-k">UK534 WinUSB 安装记录（脚本自动生成）</td>
-<td><code>../../../uk534_winusb_install/安装记录_UK534_WinUSB_PowerShell_&lt;日期&gt;.md</code></td>
 </tr>
 </tbody>
 </table></div>
 </section>
 </main>
 <footer>
-  UK534 文档中心 &middot; <span class="snapshot">UK534-USB4I2C · 快照 2026-12-31</span><br>
+  UK534 文档中心 &middot; <span class="snapshot">UK534-USB4I2C · Rev 1.0 · 2026-12</span><br>
   <a href="uk534.html">在线终端</a> &middot; <a href="https://github.com/pythoniot/WebSerial" target="_blank" rel="noopener">pythoniot/WebSerial</a> &middot; 硬件开源 <b>oshwhub.com/openiic</b>
 </footer>
 </body>
