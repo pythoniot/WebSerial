@@ -1,0 +1,1742 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UK534 产品手册 · USB4I2C</title>
+<link rel="canonical" href="https://pythoniot.github.io/WebSerial/uk534-ds.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Cpath d='M8 11h4l3 10h2l3-10h4' stroke='%2322d3ee' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0f172a;--panel:#1e293b;--panel-2:#0b1220;--border:#334155;
+  --text:#e2e8f0;--muted:#94a3b8;--cyan:#22d3ee;--cyan-dark:#0891b2;
+  --green:#34d399;--red:#f87171;--amber:#fbbf24;--blue:#60a5fa;
+  --mono:'JetBrains Mono','Cascadia Mono',Consolas,'Courier New',monospace;
+  --content-max:1180px;
+}
+@media(min-width:1600px){:root{--content-max:1400px}}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1100px 500px at 85% -10%,rgba(34,211,238,.07),transparent 60%),
+             radial-gradient(900px 500px at -10% 110%,rgba(34,211,238,.05),transparent 60%),var(--bg);
+  color:var(--text);font-family:system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  min-height:100vh;display:flex;flex-direction:column;line-height:1.7;
+}
+.wrap{width:100%;max-width:var(--content-max);margin:0 auto;padding:0 24px}
+@media(max-width:640px){.wrap{padding:0 14px}}
+
+/* Header —— 与 WebSerial 页头同构 */
+header{border-bottom:1px solid var(--border);background:rgba(15,23,42,.85);padding:12px 0;position:sticky;top:0;z-index:20}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:22px 40px;flex-wrap:wrap}
+.header-top{display:flex;align-items:center;gap:16px;min-height:40px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#0e7490,#164e63);border:1px solid rgba(34,211,238,.4);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand h1{font-size:16px;font-weight:700;margin:0;letter-spacing:.2px}
+.brand p{margin:2px 0 0;font-size:11px;color:var(--muted)}
+.docnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+.docnav a{font-size:11px;font-family:var(--mono);text-decoration:none;padding:5px 11px;border-radius:999px;color:#93a4bb;background:rgba(51,65,85,.4);border:1px solid #3d4d63;transition:all .15s}
+.docnav a:hover{color:#ecfeff;background:rgba(14,116,144,.55);border-color:var(--cyan)}
+.docnav a.active{color:#a5f3fc;background:rgba(8,51,68,.6);border-color:rgba(34,211,238,.45);box-shadow:0 0 10px rgba(34,211,238,.18)}
+.docnav a.back{color:#67e8f9;border-color:rgba(34,211,238,.5);background:rgba(8,51,68,.45)}
+@media(max-width:900px){.docnav{margin-left:0}}
+@media(max-width:1100px){.dochero .lead{flex-basis:100%;min-width:0}}
+@media(max-width:900px){.toc{flex-wrap:wrap}.toc a{flex:1 1 45%}}
+
+main{flex:1;width:100%;max-width:var(--content-max);margin:0 auto;padding:26px 24px 40px}
+@media(max-width:640px){main{padding:18px 14px 30px}}
+
+/* 文档头 */
+.dochero{padding:6px 0 20px;border-bottom:1px solid var(--border);margin-bottom:26px;display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 14px}
+.dochero .kicker{flex-basis:100%;font:700 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin-bottom:2px}
+.dochero h2{font-size:25px;font-weight:800;margin:0;letter-spacing:.2px;white-space:nowrap;flex-shrink:0}
+@media(max-width:640px){.dochero h2{font-size:23px}}
+.dochero .lead{color:var(--muted);font-size:13.5px;max-width:none;margin:0;flex:1;min-width:160px}
+.meta-row{display:flex;flex-wrap:nowrap;gap:6px;margin-top:0;flex-shrink:0}
+.meta{font:10.5px/1.4 var(--mono);padding:3px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+.meta b{color:var(--cyan)}
+
+/* 章节 */
+section.doc{margin:0 0 34px;scroll-margin-top:70px}
+section.doc>h3{font-size:19px;font-weight:750;margin:0 0 14px;padding-bottom:9px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+section.doc>h3 .num{font:700 12px/1 var(--mono);color:#0b1220;background:var(--cyan);border-radius:6px;padding:5px 8px}
+section.doc h4{font-size:15px;font-weight:700;margin:22px 0 10px;color:#a5f3fc}
+p{margin:0 0 13px;font-size:14px;color:#cbd5e1}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:0 0 7px;font-size:14px;color:#cbd5e1}
+b,strong{color:#f1f5f9}
+code{font-family:var(--mono);font-size:12.5px;background:rgba(8,51,68,.6);border:1px solid rgba(34,211,238,.18);color:#a5f3fc;border-radius:5px;padding:1px 6px;white-space:nowrap}
+pre{background:#05080f;border:1px solid var(--border);border-radius:10px;padding:14px 16px;overflow:auto;margin:0 0 16px;box-shadow:inset 0 0 30px rgba(0,0,0,.35)}
+pre code{background:none;border:0;color:#cbd5e1;padding:0;font-size:12.5px;line-height:1.65;white-space:pre}
+
+/* 表格 */
+.tbl-wrap{overflow:auto;margin:0 0 18px;border:1px solid var(--border);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}
+th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+thead th{background:rgba(8,51,68,.55);color:#a5f3fc;font-weight:700;font-size:12px;letter-spacing:.02em;white-space:nowrap}
+tbody tr:nth-child(even){background:rgba(30,41,59,.45)}
+tbody tr:last-child td{border-bottom:0}
+td code{font-size:12px}
+.cell-k{color:#e2e8f0;font-weight:600}
+.diff-ok{color:var(--green);font-weight:600}
+.diff-warn{color:var(--amber);font-weight:600}
+.diff-bad{color:var(--red);font-weight:600}
+
+/* 提示块 */
+.callout{border:1px solid var(--border);border-left:3px solid var(--cyan);border-radius:10px;padding:13px 16px;margin:0 0 18px;background:rgba(30,41,59,.55);font-size:13.5px;color:#cbd5e1}
+.callout .t{font-weight:700;color:#a5f3fc;margin-bottom:4px;display:flex;align-items:center;gap:7px}
+.callout.warn{border-left-color:var(--amber);background:rgba(120,53,15,.16)}
+.callout.warn .t{color:#fcd34d}
+.callout.note{border-left-color:var(--blue);background:rgba(30,58,95,.28)}
+.callout.note .t{color:#93c5fd}
+
+/* 徽标 */
+.badge{display:inline-block;font:700 11px/1.3 var(--mono);padding:3px 9px;border-radius:999px;vertical-align:middle}
+.badge.ok{color:#a7f3d0;background:rgba(6,78,59,.5);border:1px solid rgba(52,211,153,.4)}
+.badge.soon{color:#fde68a;background:rgba(120,53,15,.4);border:1px solid rgba(251,191,36,.4)}
+.badge.info{color:#a5f3fc;background:rgba(8,51,68,.6);border:1px solid rgba(34,211,238,.35)}
+
+/* 目录卡 */
+.toc{display:flex;flex-wrap:nowrap;gap:7px;margin:0 0 28px}
+.toc a{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 8px;background:var(--panel);border:1px solid var(--border);border-radius:10px;text-decoration:none;color:var(--text);font-size:12px;transition:all .15s;flex:1;min-width:0;white-space:nowrap}
+.toc a:hover{border-color:var(--cyan);background:rgba(14,116,144,.28)}
+.toc a .n{font:700 11px/1 var(--mono);color:var(--cyan);background:rgba(8,51,68,.7);border-radius:5px;padding:4px 7px}
+
+/* 步骤 */
+.steps{counter-reset:step;margin:0 0 18px;padding:0;list-style:none}
+.steps li{counter-increment:step;position:relative;padding:0 0 18px 44px;margin:0}
+.steps li::before{content:counter(step);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#0e7490,#164e63);border:1px solid rgba(34,211,238,.4);color:#e2e8f0;font:700 14px/30px var(--mono);text-align:center}
+.steps li b{display:block;margin-bottom:3px;color:#a5f3fc}
+
+footer{border-top:1px solid var(--border);padding:16px 24px;text-align:center;font-size:11px;color:#64748b;line-height:1.8}
+footer b{color:#94a3b8}
+footer a{color:#67e8f9;text-decoration:none}
+.snapshot{font:11px var(--mono);color:#64748b}
+
+
+/* ---- UK534 doc pages: overrides & additions ---- */
+.toc{flex-wrap:wrap}
+.toc a{flex:1 1 160px;min-width:0;white-space:normal;line-height:1.35;text-align:left;justify-content:flex-start;padding:9px 10px}
+.toc a .n{flex:none}
+section.doc h5{font-size:13.5px;font-weight:700;margin:18px 0 8px;color:#7dd3fc}
+.callout p{margin:0 0 6px}
+.callout p:last-child{margin-bottom:0}
+figure.fig{margin:4px 0 18px;padding:10px;background:#fff;border:1px solid var(--border);border-radius:12px;overflow:auto}
+figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap header-inner">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" style="width:22px;height:22px"><path d="M4 8h3l3 8h4l3-8h3"/></svg>
+        </div>
+        <div><h1>UK534 文档中心</h1><p>UK534-USB4I2C · USB → I²C 桥接器</p></div>
+      </div>
+    </div>
+    <nav class="docnav"><a href="uk534-1m.html" class="">1分钟快速入门</a><a href="uk534-ds.html" class="active">产品手册</a><a href="uk534-an.html" class="">应用笔记AN-001</a><a href="uk534.html" class="back">← 返回控制台</a></nav>
+  </div>
+</header>
+<main>
+  <div class="dochero">
+    <div class="kicker">产品手册 / Product Manual</div>
+    <h2>UK534 产品手册</h2>
+    <p class="lead">i2c-tiny-usb 兼容 USB-to-I2C 总线适配器</p>
+    <div class="meta-row"><span class="meta">Rev 27.3</span><span class="meta">v27.3</span><span class="meta">bcdDevice 0x0110</span><span class="meta">快照 2026-12-31</span></div>
+  </div>
+
+  <div class="toc">
+    <a href="#s1"><span class="n">01</span>概述</a><a href="#s2"><span class="n">02</span>器件与型号</a><a href="#s3"><span class="n">03</span>引脚与硬件接口</a><a href="#s4"><span class="n">04</span>USB 接口规格</a><a href="#s5"><span class="n">05</span>i2c-tiny-usb 协议规格</a><a href="#s6"><span class="n">06</span>性能特性（实测）</a><a href="#s7"><span class="n">07</span>主机软件与使用</a><a href="#s8"><span class="n">08</span>应用约束与已知限制</a><a href="#s9"><span class="n">09</span>参考文档</a><a href="#s10"><span class="n">10</span>附录 A 快速上手检查表</a>
+  </div>
+
+
+
+<section class="doc" id="s1">
+  <h3><span class="num">01</span>概述</h3>
+<p>UK534-USB4I2C 是一款 <strong>i2c-tiny-usb 协议兼容</strong>的 USB 转 I2C 主机适配器。产品以片上硬件 I2C 主机实现 harbaum 原版命令集，USB 侧符合 USB 2.0 Full Speed 规范，对外呈现为 Linux 内核 <code>i2c-tiny-usb.ko</code> 原生识别的一枚 I2C 适配器（<code>/dev/i2c-N</code>）。</p>
+<p>设备采用 <strong>单 Vendor 接口、0 端点</strong>形态，控制与数据全部经 EP0 完成，不注册 CDC 串口。芯片内置 WebUSB Landing Page 描述符与设备级 MS OS 2.0 描述符集：Windows 下插上即由系统内置 <code>winusb.sys</code> 自动绑定（兼容 ID <code>USB\MS_COMP_WINUSB</code>，零驱动安装），Chrome / Edge 随即弹出在线落地页；Linux 由内核 <code>i2c-tiny-usb.ko</code> 原生识别。签名 WinUSB 驱动包保留为异常场景（旧枚举缓存、曾手动清理驱动）的一键兜底（§7.2.1）。</p>
+<figure class="fig"><svg role="img" aria-label="系统框图" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
+  <rect width="760" height="360" fill="#ffffff"/>
+  <text x="20" y="28" font-size="15" font-weight="700" fill="#0f172a">图 1  UK534-USB4I2C 系统框图（固件 v27.0）</text>
+
+  <!-- Host -->
+  <rect x="20" y="70" width="140" height="120" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="90" y="94" font-size="13" font-weight="700" text-anchor="middle" fill="#1e3a8a">USB 主机</text>
+  <text x="90" y="116" font-size="11" text-anchor="middle" fill="#334155">Linux i2c-tiny-usb.ko</text>
+  <text x="90" y="134" font-size="11" text-anchor="middle" fill="#334155">Windows WinUSB</text>
+  <text x="90" y="152" font-size="11" text-anchor="middle" fill="#334155">Chrome / Edge WebUSB</text>
+  <text x="90" y="176" font-size="10.5" text-anchor="middle" fill="#64748b">(i2c-tools / 页面 / 脚本)</text>
+
+  <!-- USB arrow -->
+  <line x1="160" y1="130" x2="238" y2="130" stroke="#2563eb" stroke-width="2"/>
+  <polygon points="238,130 228,125 228,135" fill="#2563eb"/>
+  <text x="199" y="113" font-size="9.5" text-anchor="middle" fill="#1d4ed8">USB 2.0 FS</text>
+  <text x="199" y="125" font-size="9.5" text-anchor="middle" fill="#1d4ed8">12 Mbps</text>
+  <text x="199" y="147" font-size="9.5" text-anchor="middle" fill="#1d4ed8">EP0 控制</text>
+  <text x="199" y="160" font-size="9.5" text-anchor="middle" fill="#1d4ed8">单接口 0 端点</text>
+
+  <!-- 芯片 -->
+  <rect x="240" y="45" width="290" height="270" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+  <text x="385" y="68" font-size="12.5" font-weight="700" text-anchor="middle" fill="#0f172a">专用 I2C 主机芯片 · 144 MHz · v27.0</text>
+
+  <rect x="255" y="82" width="260" height="48" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+  <text x="385" y="102" font-size="11.5" font-weight="700" text-anchor="middle" fill="#075985">USB Device 栈（Adafruit TinyUSB）</text>
+  <text x="385" y="119" font-size="10" text-anchor="middle" fill="#0c4a6e">描述符 · BOS / WebUSB 落地页 · WCID 1.0 + MS OS 2.0</text>
+
+  <rect x="255" y="142" width="260" height="48" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text x="385" y="162" font-size="11.5" font-weight="700" text-anchor="middle" fill="#166534">i2c-tiny-usb 协议层</text>
+  <text x="385" y="179" font-size="10" text-anchor="middle" fill="#14532d">CMD 0..4 · BEGIN/END · 单笔读/写 ≤ 255 B · GET_STATUS</text>
+
+  <rect x="255" y="202" width="260" height="48" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+  <text x="385" y="222" font-size="11.5" font-weight="700" text-anchor="middle" fill="#92400e">硬件 I2C 主机</text>
+  <text x="385" y="239" font-size="10" text-anchor="middle" fill="#78350f">UK534: PB10/PB11 · QT Py: PB6/PB7 · 50 k–800 kHz</text>
+
+  <text x="385" y="300" font-size="10" text-anchor="middle" fill="#64748b">VID:PID 1C40:0534 · bcdUSB 0x0210 · bcdDevice 0x010C · UID 24 位十六进制序列号</text>
+
+  <!-- I2C arrow -->
+  <line x1="530" y1="226" x2="588" y2="226" stroke="#d97706" stroke-width="2"/>
+  <polygon points="588,226 578,221 578,231" fill="#d97706"/>
+  <text x="559" y="210" font-size="10" text-anchor="middle" fill="#92400e">SCL / SDA</text>
+  <text x="559" y="244" font-size="10" text-anchor="middle" fill="#92400e">开漏 + 上拉</text>
+
+  <!-- Slave -->
+  <rect x="590" y="150" width="150" height="110" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="665" y="174" font-size="13" font-weight="700" text-anchor="middle" fill="#9a3412">I2C 从机</text>
+  <text x="665" y="196" font-size="11" text-anchor="middle" fill="#334155">7 位地址 0x00–0x7F</text>
+  <text x="665" y="215" font-size="11" text-anchor="middle" fill="#334155">例: MB85RC256V</text>
+  <text x="665" y="233" font-size="11" text-anchor="middle" fill="#334155">32 KB FeRAM @ 0x50</text>
+
+  <text x="20" y="344" font-size="10.5" fill="#475569">注：全部 USB 数据与控制均经 EP0（单 Vendor 接口 class 0xFF、0 端点）；本产品无状态指示灯。</text>
+</svg></figure>
+<h4>1.1 主要特性</h4>
+<ul>
+<li><strong>协议原生兼容</strong>：VID:PID = <code>1C40:0534</code>，命令码 0..4、SETUP 字段、BEGIN/END 标志、<code>GET_STATUS</code> 语义与 harbaum 原版及 Linux 驱动逐位一致（仅 <code>CMD_GET_FUNC</code> 按 uapi 如实返回 <code>0x0EFF0001</code>，不虚报 PEC）；<code>i2c-tiny-usb.ko</code> 无需修改。</li>
+<li><strong>纯 EP0 二进制协议</strong>：无 CDC、无 Bulk 端点、无文本回显，单笔读/写最大 <strong>255 B</strong>（与 harbaum 原版一致）。</li>
+<li><strong>SCL 可调</strong>：50 kHz / 100 kHz / 250 kHz / <strong>800 kHz</strong>（<code>CMD_SET_DELAY</code> <code>wValue=1</code>），上电默认 100 kHz，Linux 驱动默认下发 <code>delay=10</code>（约 50 kHz）。</li>
+<li><strong>7 位 I2C 地址</strong>：<code>0x00–0x7F</code>，地址越界（<code>wIndex &gt; 0x7F</code>）立即 STALL。</li>
+<li><strong>硬件 I2C 主机</strong>：片上硬件 I2C 主机（UK534：SCL = PB10 / SDA = PB11；QT Py 兼容板：SCL = PB6 / SDA = PB7），开漏输出、支持 repeated START（Sr）。</li>
+<li><strong>数据完整性</strong>：读失败仍回满 <code>wLength</code> 字节（<code>0xFF</code> 填充），由 <code>GET_STATUS=2 (NAK)</code> 判失败；地址 NAK、数据 NAK、超时、总线错误统一归类上报。</li>
+<li><strong>唯一序列号</strong>：芯片 96-bit UID 派生 24 位大写十六进制字符串，多设备按序列号稳定排序。</li>
+<li><strong>驱动与落地页</strong>：Windows 插上即用——MS OS 2.0 描述符集声明 <code>WINUSB</code> 兼容 ID，系统内置 <code>winusb.sys</code> 自动绑定，无需安装任何驱动；Chrome / Edge 通过 WebUSB BOS + <code>GET_URL</code> 直接弹出在线落地页。异常场景（旧缓存 / 曾清理驱动）可用一条命令重建签名 WinUSB 驱动包绑定（§7.2.1）。</li>
+<li><strong>硬件版本自适应</strong>：UK534 与 QT Py 兼容板两种硬件版本的 I2C 引脚与缓冲由芯片自动适配，无需手工配置。</li>
+</ul>
+<h4>1.2 典型应用</h4>
+<ul>
+<li>Linux 下作为标准 <code>i2c-tools</code> / <code>i2c-dev</code> / SMBus 模拟适配器使用（<code>i2cdetect</code>、<code>i2cget</code>、<code>i2cset</code>、<code>i2ctransfer</code>）。</li>
+<li>产线写入与自动化测试（电池测试、EEPROM / FeRAM 批量读写、长时间连续读写）。</li>
+<li>配合 MB85RC256V 32 KB FeRAM 实现高速连续读写（实测 800 kHz 下 WinUSB 原生主机写 69.13 KB/s / 读 63.38 KB/s；Chrome WebUSB 写 63.05 KB/s / 读 53.61 KB/s）。</li>
+<li>浏览器内 WebUSB 在线终端（<code>https://pythoniot.github.io/WebSerial/uk534.html</code>）与 Windows 无串口调试。</li>
+</ul>
+<p>同一协议族（i2c-tiny-usb 兼容）在社区已有大量经过验证的器件用例；增强版参考实现 I2C-MP-USB 的公开案例覆盖以下类别，UK534 沿用同一协议与内核驱动，可直接复用相同的驱动、脚本与操作流程（逐项对照见应用笔记 AN-001 §6）：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>代表器件</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">环境/磁传感器</td>
+<td>SI7210、WSEN-TIDS、WSEN-HIDS、WSEN-PADS</td>
+<td>磁场、温度、湿度、气压周期采集（约 500 ms 轮询）</td>
+</tr>
+<tr>
+<td class="cell-k">ADC / DAC</td>
+<td>ADS1015、MCP4725</td>
+<td>电压采集、模拟量输出</td>
+</tr>
+<tr>
+<td class="cell-k">数字电位器</td>
+<td>MCP4017</td>
+<td>Linux IIO 节点直接设定阻值</td>
+</tr>
+<tr>
+<td class="cell-k">智能电池</td>
+<td>SBS 智能电池（笔记本电池包）</td>
+<td>温度 / 电压 / 电流 / 剩余电量读取</td>
+</tr>
+<tr>
+<td class="cell-k">显示</td>
+<td>Grove LCD RGB、ST7032 字符 LCD</td>
+<td>文本与背光控制</td>
+</tr>
+<tr>
+<td class="cell-k">存储器</td>
+<td>AT24C02 EEPROM</td>
+<td><code>i2c-tools</code> / <code>at24</code> 内核驱动 / sysfs 读写</td>
+</tr>
+<tr>
+<td class="cell-k">低延迟采集</td>
+<td>霍尔传感器（C/C++ 用户态直读）</td>
+<td>低延迟、高频次读取</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="doc" id="s2">
+  <h3><span class="num">02</span>器件与型号</h3>
+<h4>2.1 产品型号</h4>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>型号 / 硬件版本</th>
+<th>说明</th>
+<th>I2C 引脚</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">UK534</td>
+<td>标准型（参考设计）</td>
+<td>SCL = PB10，SDA = PB11</td>
+</tr>
+<tr>
+<td class="cell-k">UK534（QT Py 兼容板）</td>
+<td>QT Py 兼容板型</td>
+<td>SCL = PB6，SDA = PB7</td>
+</tr>
+</tbody>
+</table></div>
+<p>两种硬件版本均以 <code>1C40:0534</code>、<code>bcdDevice = 0x0110</code>、<code>iProduct = UK534-USB4I2C</code> 枚举，板型由 I2C 引脚区分。</p>
+<h4>2.2 硬件版本与资源</h4>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>UK534</th>
+<th>QT Py 兼容板</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">I2C 引脚</td>
+<td>PB10 = SCL，PB11 = SDA</td>
+<td>PB6 = SCL，PB7 = SDA</td>
+</tr>
+<tr>
+<td class="cell-k">协议缓冲</td>
+<td>1024 B</td>
+<td>256 B</td>
+</tr>
+<tr>
+<td class="cell-k">片上时钟</td>
+<td>144 MHz（SCL 分频基准）</td>
+<td>144 MHz（SCL 分频基准）</td>
+</tr>
+<tr>
+<td class="cell-k">I2C 引脚电气</td>
+<td>开漏输出</td>
+<td>开漏输出</td>
+</tr>
+</tbody>
+</table></div>
+<p>两个硬件版本使用不同的 I2C 引脚，由芯片自动适配；<strong>选型必须与硬件版本对应</strong>，混用会导致 I2C 引脚无波形。</p>
+<h4>2.3 许可与来源</h4>
+<ul>
+<li>许可：MIT License。</li>
+<li>协议源自 Till Harbaum 的 i2c-tiny-usb（GPL，2005）与 Adafruit 的 i2c-tiny-usb 适配器实现（MIT，2023），本产品为独立实现。</li>
+<li>WebUSB 落地页通过 BOS 中的 WebUSB 平台能力项与 vendor 请求 <code>GET_URL</code> 实现；设备级 MS OS 2.0 描述符集随 BOS 发布，Windows 据此自动绑定内置 <code>winusb.sys</code>（§4.3）；签名 WinUSB 驱动包作为异常场景兜底（§7.2.1）。</li>
+</ul>
+</section>
+<section class="doc" id="s3">
+  <h3><span class="num">03</span>引脚与硬件接口</h3>
+<h4>3.1 引脚分配</h4>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>信号</th>
+<th>UK534 参考板</th>
+<th>QT Py 兼容板</th>
+<th>方向</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">SCL</td>
+<td>PB10</td>
+<td>PB6</td>
+<td>双向开漏</td>
+<td>I2C 时钟输出</td>
+</tr>
+<tr>
+<td class="cell-k">SDA</td>
+<td>PB11</td>
+<td>PB7</td>
+<td>双向开漏</td>
+<td>I2C 数据</td>
+</tr>
+<tr>
+<td class="cell-k">USB_D+ / USB_D−</td>
+<td>板载 USB 连接器</td>
+<td>板载 USB 连接器</td>
+<td>双向差分</td>
+<td>USB 2.0 Full Speed</td>
+</tr>
+<tr>
+<td class="cell-k">VBUS / GND</td>
+<td>USB 连接器</td>
+<td>USB 连接器</td>
+<td>电源</td>
+<td>USB 总线供电；板载 3.3 V 稳压，外围电压容差与电流以硬件原理图/BOM 为准</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>本产品<strong>不驱动任何状态 LED / NeoPixel</strong>，无指示灯功能。</li>
+<li>I2C 上拉电阻<strong>不在芯片内部</strong>，必须外接。</li>
+</ul>
+<h4>3.2 I2C 上拉电阻选型（应用约束）</h4>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>SCL 档位</th>
+<th>总线模式</th>
+<th>推荐上拉</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">50 kHz / 100 kHz</td>
+<td>Standard</td>
+<td>4.7 kΩ × 2</td>
+<td>通用，模块自带 4.7 kΩ 可用</td>
+</tr>
+<tr>
+<td class="cell-k">250 kHz</td>
+<td>Fast（2:1）</td>
+<td>2.2 kΩ ~ 4.7 kΩ</td>
+<td>短走线、低容性负载时可 4.7 kΩ</td>
+</tr>
+<tr>
+<td class="cell-k"><strong>800 kHz</strong></td>
+<td>Fast（DUTY=2）</td>
+<td><strong>2.2 kΩ 或 1.5 kΩ</strong></td>
+<td>MB85RC256V Fast-mode Plus 要求上升时间 <code>tr ≤ 300 ns</code>；4.7 kΩ 配合约 100 pF 时 <code>tr ≈ 400 ns</code>，超限</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>模块若自带 4.7 kΩ 上拉，800 kHz 档需更换为 2.2 kΩ 或 1.5 kΩ；走线尽量短（&lt;10 cm）并控制总线电容。</li>
+<li>SCL/SDA 为开漏结构，上拉电源须与从机及芯片 IO 耐压匹配（3.3 V 逻辑域）。</li>
+</ul>
+</section>
+<section class="doc" id="s4">
+  <h3><span class="num">04</span>USB 接口规格</h3>
+<h4>4.1 设备描述符</h4>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k"><code>bcdUSB</code></td>
+<td><code>0x0210</code></td>
+<td>USB 2.0；WebUSB 能力项要求（<code>bcdUSB ≥ 0x0210</code>）</td>
+</tr>
+<tr>
+<td class="cell-k">设备速度</td>
+<td>Full Speed（12 Mbps）</td>
+<td>片上 USB 外设</td>
+</tr>
+<tr>
+<td class="cell-k"><code>bDeviceClass</code></td>
+<td><code>0x00</code></td>
+<td>由接口定义（不注册 CDC/IAD）</td>
+</tr>
+<tr>
+<td class="cell-k"><code>idVendor : idProduct</code></td>
+<td><code>1C40 : 0534</code></td>
+<td>EZPrototypes 捐赠给 i2c-tiny-usb 的号段</td>
+</tr>
+<tr>
+<td class="cell-k"><code>bcdDevice</code></td>
+<td><code>0x0110</code></td>
+<td>产品版本 v27.3（高字节主版本，低字节次版本）</td>
+</tr>
+<tr>
+<td class="cell-k"><code>iManufacturer</code></td>
+<td><code>i2c-tiny-usb</code></td>
+<td>字符串描述符</td>
+</tr>
+<tr>
+<td class="cell-k"><code>iProduct</code></td>
+<td><code>UK534-USB4I2C</code></td>
+<td>字符串描述符</td>
+</tr>
+<tr>
+<td class="cell-k"><code>iSerialNumber</code></td>
+<td>24 位大写十六进制 UID</td>
+<td>芯片 96-bit UID 生成，例 <code>CDAB842F13BC649739E339E3</code></td>
+</tr>
+<tr>
+<td class="cell-k">配置数 / 接口数</td>
+<td>1 / 1</td>
+<td>Interface 0</td>
+</tr>
+<tr>
+<td class="cell-k">接口类</td>
+<td><code>0xFF</code> Vendor，SubClass <code>0x00</code>，Protocol <code>0x00</code></td>
+<td><code>iInterface = "I2C Interface"</code></td>
+</tr>
+<tr>
+<td class="cell-k">端点</td>
+<td><strong>0 个</strong></td>
+<td>无 Bulk/Interrupt 端点；<code>bNumEndpoints=0</code></td>
+</tr>
+<tr>
+<td class="cell-k">EP0 最大包</td>
+<td>64 B</td>
+<td>控制传输 DATA 阶段可多包（见 §5.3）</td>
+</tr>
+</tbody>
+</table></div>
+<h4>4.2 Vendor 请求路由</h4>
+<p>芯片将全部 vendor 请求统一收敛后按 <code>(bRequest, wIndex)</code> 分流：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>方向 / <code>bmRequestType</code></th>
+<th style="text-align: right;"><code>bRequest</code></th>
+<th style="text-align: right;"><code>wIndex</code></th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">OUT <code>0x40</code> / IN <code>0xC0</code></td>
+<td style="text-align: right;"><code>0..4</code>（含 BEGIN/END 位）</td>
+<td style="text-align: right;"><code>0</code>（I2C 地址在 <code>wIndex</code>，仅 <code>CMD_I2C_IO</code>）</td>
+<td>i2c-tiny-usb 协议层（§5）</td>
+</tr>
+<tr>
+<td class="cell-k">IN <code>0xC0</code></td>
+<td style="text-align: right;"><code>0x01</code></td>
+<td style="text-align: right;"><code>2</code></td>
+<td>WebUSB <code>GET_URL</code>：返回 43 B URL 描述符</td>
+</tr>
+<tr>
+<td class="cell-k">IN <code>0xC0</code></td>
+<td style="text-align: right;"><code>0x02</code></td>
+<td style="text-align: right;"><code>7</code></td>
+<td>MS OS 2.0 描述符集（设备级）：返回 162 B</td>
+</tr>
+<tr>
+<td class="cell-k">IN <code>0xC0</code></td>
+<td style="text-align: right;"><code>0x02</code> / <code>0xEE</code></td>
+<td style="text-align: right;"><code>4</code></td>
+<td>MS OS 1.0 兼容 ID 兜底：返回 40 B（接口 0 = <code>WINUSB</code>）</td>
+</tr>
+<tr>
+<td class="cell-k">其他</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td>STALL</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout note"><div class="t">注意</div><p>MS OS 2.0 的 <code>bRequest=0x02</code> 与 <code>CMD_SET_DELAY=2</code> 数值相同，芯片以 <code>wIndex</code> 区分（MS OS 2.0 用 7，i2c-tiny-usb 用 0）。Linux 驱动与 WebUSB 页面下发 <code>CMD_SET_DELAY</code> 时 <code>wIndex</code> 均为 0。</p></div>
+<h4>4.3 BOS / WebUSB / WCID 能力项</h4>
+<p>BOS 总长 <strong>57 B</strong>，包含 2 个能力项：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>能力项</th>
+<th>关键字段（实测值）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">WebUSB Platform Capability</td>
+<td><code>bLength=24</code>、<code>bDescriptorType=0x10</code>、<code>bDevCapabilityType=5</code>、<code>bcdVersion=0x0100</code>、<code>bVendorCode=0x01</code>、<code>iLandingPage=1</code></td>
+</tr>
+<tr>
+<td class="cell-k">MS OS 2.0 Platform Capability</td>
+<td><code>bLength=28</code>、<code>bDescriptorType=0x10</code>、<code>bDevCapabilityType=5</code>、<code>dwWindowsVersion=0x06030000</code>、<code>wMSOSDescriptorSetTotalLength=162</code>、<code>bMSVendorCode=0x02</code>、<code>bAltEnumCode=0</code></td>
+</tr>
+<tr>
+<td class="cell-k">MS OS 2.0 描述符集（设备级，162 B）</td>
+<td>Set Header（10 B）+ Compatible ID（20 B，<code>WINUSB</code>）+ Registry Property（132 B，<code>DeviceInterfaceGUIDs</code> = <code>{975F44D9-0D08-43FD-8B3E-127CA8AFFF9D}</code>）；Windows 据此生成 <code>USB\MS_COMP_WINUSB</code> 并自动绑定 <code>winusb.sys</code></td>
+</tr>
+<tr>
+<td class="cell-k">MS OS 1.0 兜底</td>
+<td>字符串描述符 <code>0xEE</code> = <code>MSFT100</code>（vendor code <code>0x02</code>）；<code>bRequest=0xEE, wIndex=4</code> 返回 40 B 兼容 ID（接口 0 = <code>WINUSB</code>）</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout note"><div class="t">说明</div><p>设备级描述符集不含 Configuration subset（该子集仅用于 <code>Usbccgp.sys</code> 接管的复合设备）；本产品为非复合单接口设备，Windows 直接取 <code>Set Header + Compatible ID + Registry Property</code> 三段即完成自动绑定。</p></div>
+<p><code>GET_URL</code> 返回内容（<code>wIndex=2</code>）：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k"><code>bLength</code> / <code>bDescriptorType</code></td>
+<td>43 / <code>0x03</code>（URL 描述符）</td>
+</tr>
+<tr>
+<td class="cell-k"><code>bScheme</code></td>
+<td><code>0x01</code>（https）</td>
+</tr>
+<tr>
+<td class="cell-k">URL</td>
+<td><code>pythoniot.github.io/WebSerial/uk534.html</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout note"><div class="t">说明</div><p>浏览器落地页固定引导至 <code>https://pythoniot.github.io/WebSerial/uk534.html</code>。</p></div>
+<h4>4.4 Windows 枚举与自动绑定</h4>
+<ul>
+<li><strong>正常情形（零操作）</strong>：设备插上后 Windows 读取 BOS → 取 MS OS 2.0 描述符集 → 得到 <code>USB\MS_COMP_WINUSB</code> 兼容 ID → 由系统内置 <code>winusb.inf</code> 自动匹配并绑定 <code>winusb.sys</code>。设备管理器「通用串行总线设备」下显示 <code>UK534-USB4I2C</code>，<code>Service = WinUSB</code>，<code>Status = OK</code>，无感叹号、无 COM 口；Chrome / Edge 随即弹出在线落地页。</li>
+<li><strong>异常情形（旧缓存）</strong>：若同一台 PC 曾枚举过旧版本 <code>1C40:0534</code>，<code>usbflags\1C400534*</code> 缓存可能使设备落入「其他设备」并带黄色感叹号（Problem 28）。处理：运行 §7.2.1 的安装命令（自动清缓存并重建绑定），或删除 <code>HKLM\SYSTEM\CurrentControlSet\Control\usbflags\1C400534*</code> 后重新插拔。</li>
+</ul>
+</section>
+<section class="doc" id="s5">
+  <h3><span class="num">05</span>i2c-tiny-usb 协议规格</h3>
+<h4>5.1 命令集</h4>
+<p><code>bmRequestType</code>：主机→设备 <code>0x40</code>，设备→主机 <code>0xC0</code>（Vendor、Device 收件人）。所有多字节字段小端。</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>命令</th>
+<th><code>bRequest</code></th>
+<th style="text-align: right;">方向</th>
+<th><code>wValue</code></th>
+<th style="text-align: right;"><code>wIndex</code></th>
+<th style="text-align: right;"><code>wLength</code></th>
+<th>设备响应</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k"><code>CMD_ECHO</code></td>
+<td>0</td>
+<td style="text-align: right;">IN <code>0xC0</code></td>
+<td>待回显的 16 位值</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td>原样返回 <code>wValue</code> 2 字节</td>
+</tr>
+<tr>
+<td class="cell-k"><code>CMD_GET_FUNC</code></td>
+<td>1</td>
+<td style="text-align: right;">IN <code>0xC0</code></td>
+<td>0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+<td>功能位 <code>0x0EFF0001</code></td>
+</tr>
+<tr>
+<td class="cell-k"><code>CMD_SET_DELAY</code></td>
+<td>2</td>
+<td style="text-align: right;">OUT <code>0x40</code></td>
+<td>位延时（半周期，µs）</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td>状态阶段 ACK；失败 STALL</td>
+</tr>
+<tr>
+<td class="cell-k"><code>CMD_GET_STATUS</code></td>
+<td>3</td>
+<td style="text-align: right;">IN <code>0xC0</code></td>
+<td>0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td>最近一笔 I2C 事务状态（见 §5.2）</td>
+</tr>
+<tr>
+<td class="cell-k"><code>CMD_I2C_IO</code></td>
+<td><code>4 \| flags</code></td>
+<td style="text-align: right;">OUT <code>0x40</code> / IN <code>0xC0</code></td>
+<td>0</td>
+<td style="text-align: right;">7 位从机地址</td>
+<td style="text-align: right;">1..255（写可 0）</td>
+<td>写 / 读数据；随后以 <code>GET_STATUS</code> 取结果</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>flags</code> 位于 <code>bRequest</code> 低两位：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>位</th>
+<th>名称</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">bit0</td>
+<td><code>CMD_I2C_IO_BEGIN</code></td>
+<td>发 START（若未置位且总线仍被本驱动持有，则发 repeated START <code>Sr</code>）</td>
+</tr>
+<tr>
+<td class="cell-k">bit1</td>
+<td><code>CMD_I2C_IO_END</code></td>
+<td>事务结束发 STOP（未置位则保持总线，供下一笔 <code>Sr</code> 续接）</td>
+</tr>
+</tbody>
+</table></div>
+<h4>5.2 功能位与状态码</h4>
+<p><code>CMD_GET_FUNC</code> 返回 <code>0x0EFF0001</code>（按 uapi 位定义如实声明，不虚报 PEC / Block Process Call；原始版 harbaum 实现为 <code>0x0EFF0009</code>，多报了 SMBus PEC 位，见 §6.5）：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>位</th>
+<th>功能</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">bit0</td>
+<td><code>I2C_FUNC_I2C</code></td>
+<td>0x00000001</td>
+</tr>
+<tr>
+<td class="cell-k">bit16–18</td>
+<td><code>SMBUS_QUICK</code> / <code>READ_BYTE</code> / <code>WRITE_BYTE</code></td>
+<td>0x00010000 / 0x00020000 / 0x00040000</td>
+</tr>
+<tr>
+<td class="cell-k">bit19–22</td>
+<td><code>READ_BYTE_DATA</code> / <code>WRITE_BYTE_DATA</code> / <code>READ_WORD_DATA</code> / <code>WRITE_WORD_DATA</code></td>
+<td>0x00080000 / 0x00100000 / 0x00200000 / 0x00400000</td>
+</tr>
+<tr>
+<td class="cell-k">bit23</td>
+<td><code>SMBUS_PROC_CALL</code></td>
+<td>0x00800000</td>
+</tr>
+<tr>
+<td class="cell-k">bit25–27</td>
+<td><code>WRITE_BLOCK_DATA</code> / <code>READ_I2C_BLOCK</code> / <code>WRITE_I2C_BLOCK</code></td>
+<td>0x02000000 / 0x04000000 / 0x08000000</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout note"><div class="t">说明</div><p><code>i2c-tiny-usb.ko</code> 未实现 <code>smbus_xfer</code>，SMBus 层由内核 <code>i2c_smbus_xfer_emulated()</code> 用 <code>CMD_I2C_IO</code> 组合模拟。模拟按 <strong>1 字节 command</strong> 建模，适合 AT24C02 等 1 字节地址器件；对 2 字节地址指针器件（如 MB85RC256V）应使用 <code>I2C_RDWR</code>（<code>i2ctransfer</code> / Python）并自行拼地址字节。</p></div>
+<p><code>CMD_GET_STATUS</code> 返回 1 字节：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;">值</th>
+<th>宏</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td><code>I2C_STATUS_IDLE</code></td>
+<td>未发生新事务（复位初值）</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>I2C_STATUS_ACK</code></td>
+<td>最近一笔地址与数据均被 ACK</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td><code>I2C_STATUS_NAK</code></td>
+<td>地址 NAK / 数据 NAK / 超时 / 总线错误</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>判定规则（与 Linux 驱动一致）：仅 <code>status == 2</code> 判失败；<code>0</code> 与 <code>1</code> 均视为成功。</strong></p>
+<h4>5.3 事务语义与边界</h4>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>规则</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">写（<code>wLength = 0</code>）</td>
+<td>SMBus Quick：仅 <code>START + addr(W) + STOP</code>（<code>doWrite(len=0)</code>）</td>
+</tr>
+<tr>
+<td class="cell-k">写（<code>1 ≤ wLength ≤ 255</code>）</td>
+<td>SETUP 阶段登记挂起；DATA OUT 阶段接收完整负载（可跨多个 64 B 包），收到后执行 <code>START + addr(W) + 数据 + [STOP]</code></td>
+</tr>
+<tr>
+<td class="cell-k">写（<code>wLength &gt; 255</code>）</td>
+<td>SETUP 阶段直接 STALL（<code>reqlen &gt; 255</code>）</td>
+</tr>
+<tr>
+<td class="cell-k">读（<code>1 ≤ wLength ≤ 255</code>）</td>
+<td>SETUP 阶段同步执行读；完成后 DATA IN 返回数据。若失败：数据区回满 <code>wLength</code> 字节 <code>0xFF</code>，同时 <code>GET_STATUS=2</code></td>
+</tr>
+<tr>
+<td class="cell-k">地址 &gt; <code>0x7F</code></td>
+<td>SETUP 阶段 STALL（不静默截断）</td>
+</tr>
+<tr>
+<td class="cell-k">写长度 &gt; 缓冲区</td>
+<td><code>wLength</code> 超过协议缓冲容量（UK534 1024 B / QT Py 256 B）时 STALL；协议验证上限为 255 B</td>
+</tr>
+<tr>
+<td class="cell-k">未知命令</td>
+<td>STALL</td>
+</tr>
+<tr>
+<td class="cell-k">地址 NAK / 数据 NAK / 超时 / BERR·ARLO·OVR</td>
+<td>内部记录对应错误类型，对外统一 <code>GET_STATUS=2 (NAK)</code>；失败路径发 STOP 释放总线</td>
+</tr>
+<tr>
+<td class="cell-k">总线卡死（SCL 被拉低）</td>
+<td><code>CMD_SET_DELAY</code> 会等待总线空闲，失败则执行总线恢复：9 个 SCL 脉冲 + 一个 STOP + 外设软复位；初始化时亦对 I2C 外设做硬复位</td>
+</tr>
+<tr>
+<td class="cell-k">多消息组合</td>
+<td>一条 <code>i2c_msg</code> 的第一条请求置 <code>BEGIN</code>、最后一条置 <code>END</code>；中间请求不置 <code>BEGIN</code> 时发 <code>Sr</code>。<strong>Linux 驱动对每条 msg 都插入 <code>BEGIN</code>（START/Sr）+ 从机地址</strong>，因此「写 2 字节地址指针 + 写数据」必须合并为一条 msg，否则第二条会重新寻址（详见应用笔记 AN-001 §4）</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="fig"><svg role="img" aria-label="控制传输序列" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" width="760" height="520" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
+  <rect width="760" height="520" fill="#ffffff"/>
+  <text x="20" y="24" font-size="15" font-weight="700" fill="#0f172a">图 4  i2c-tiny-usb 控制传输序列（255 B 随机写 / 随机读，Linux i2c-tiny-usb.ko 路径）</text>
+
+  <!-- Participant headers -->
+  <rect x="60" y="40" width="160" height="34" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="140" y="61" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1e3a8a">USB 主机</text>
+  <rect x="310" y="40" width="160" height="34" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text x="390" y="61" font-size="11.5" font-weight="700" text-anchor="middle" fill="#166534">UK534（EP0）</text>
+  <rect x="570" y="40" width="150" height="34" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.2"/>
+  <text x="645" y="61" font-size="11.5" font-weight="700" text-anchor="middle" fill="#9a3412">I2C 从机 0x50</text>
+
+  <!-- Lifelines -->
+  <g stroke="#94a3b8" stroke-width="1" stroke-dasharray="5 4">
+    <line x1="140" y1="74" x2="140" y2="500"/>
+    <line x1="390" y1="74" x2="390" y2="500"/>
+    <line x1="645" y1="74" x2="645" y2="500"/>
+  </g>
+
+  <!-- ===== A. Write 253B: one msg ===== -->
+  <text x="20" y="100" font-size="11" font-weight="700" fill="#0f172a">A. 写入 2 B 地址 + 253 B 数据（单条 i2c_msg：BEGIN | END）</text>
+  <line x1="140" y1="118" x2="385" y2="118" stroke="#2563eb" stroke-width="1.6"/>
+  <polygon points="390,118 380,113 380,123" fill="#2563eb"/>
+  <text x="266" y="112" font-size="9.5" text-anchor="middle" fill="#1e3a8a">SETUP OUT: bRequest=4|BEGIN|END, wIndex=0x50, wLength=255</text>
+
+  <line x1="390" y1="140" x2="640" y2="140" stroke="#16a34a" stroke-width="1.6"/>
+  <polygon points="645,140 635,135 635,145" fill="#16a34a"/>
+  <text x="518" y="134" font-size="9.5" text-anchor="middle" fill="#166534">START · 0x50(W) · [ptr_hi ptr_lo · 253 B data] · STOP</text>
+
+  <rect x="150" y="150" width="480" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="390" y="166" font-size="9.5" text-anchor="middle" fill="#334155">DATA OUT 阶段由 TinyUSB 多包累积（EP0 单包 64 B）到 _buf，收满后 doWrite() 一次执行 → 状态阶段 ZLP</text>
+
+  <line x1="140" y1="192" x2="385" y2="192" stroke="#2563eb" stroke-width="1.6"/>
+  <polygon points="390,192 380,187 380,197" fill="#2563eb"/>
+  <text x="266" y="186" font-size="9.5" text-anchor="middle" fill="#1e3a8a">GET_STATUS (IN, 1 B)</text>
+  <line x1="390" y1="208" x2="145" y2="208" stroke="#64748b" stroke-width="1.4"/>
+  <polygon points="140,208 150,203 150,213" fill="#64748b"/>
+  <text x="266" y="203" font-size="9.5" text-anchor="middle" fill="#334155">status = 1 (ACK)</text>
+
+  <!-- ===== B. Read 255B: two msgs ===== -->
+  <text x="20" y="246" font-size="11" font-weight="700" fill="#0f172a">B. 随机读 255 B（两条 i2c_msg：msg0 写指针 BEGIN，msg1 读数据 END）</text>
+
+  <line x1="140" y1="264" x2="385" y2="264" stroke="#2563eb" stroke-width="1.6"/>
+  <polygon points="390,264 380,259 380,269" fill="#2563eb"/>
+  <text x="266" y="258" font-size="9.5" text-anchor="middle" fill="#1e3a8a">SETUP OUT: bRequest=4|BEGIN, wLength=2 (ptr hi, lo)</text>
+
+  <line x1="390" y1="284" x2="640" y2="284" stroke="#16a34a" stroke-width="1.6"/>
+  <polygon points="645,284 635,279 635,289" fill="#16a34a"/>
+  <text x="518" y="278" font-size="9.5" text-anchor="middle" fill="#166534">START · 0x50(W) · ptr_hi · ptr_lo　（保持总线，不发 STOP）</text>
+
+  <line x1="140" y1="302" x2="385" y2="302" stroke="#2563eb" stroke-width="1.6"/>
+  <polygon points="390,302 380,297 380,307" fill="#2563eb"/>
+  <text x="266" y="296" font-size="9.5" text-anchor="middle" fill="#1e3a8a">GET_STATUS → ACK</text>
+
+  <line x1="140" y1="330" x2="385" y2="330" stroke="#2563eb" stroke-width="1.6"/>
+  <polygon points="390,330 380,325 380,335" fill="#2563eb"/>
+  <text x="266" y="324" font-size="9.5" text-anchor="middle" fill="#1e3a8a">SETUP IN: bRequest=4|END, wLength=255</text>
+
+  <line x1="390" y1="350" x2="640" y2="350" stroke="#16a34a" stroke-width="1.6"/>
+  <polygon points="645,350 635,345 635,355" fill="#16a34a"/>
+  <text x="518" y="344" font-size="9.5" text-anchor="middle" fill="#166534">Sr · 0x51(R) · 255 B · 末字节 NACK · STOP</text>
+
+  <line x1="390" y1="370" x2="145" y2="370" stroke="#64748b" stroke-width="1.4"/>
+  <polygon points="140,370 150,365 150,375" fill="#64748b"/>
+  <text x="266" y="365" font-size="9.5" text-anchor="middle" fill="#334155">DATA IN 255 B</text>
+
+  <line x1="140" y1="392" x2="385" y2="392" stroke="#2563eb" stroke-width="1.6"/>
+  <polygon points="390,392 380,387 380,397" fill="#2563eb"/>
+  <text x="266" y="386" font-size="9.5" text-anchor="middle" fill="#1e3a8a">GET_STATUS (IN, 1 B)</text>
+  <line x1="390" y1="408" x2="145" y2="408" stroke="#64748b" stroke-width="1.4"/>
+  <polygon points="140,408 150,403 150,413" fill="#64748b"/>
+  <text x="266" y="403" font-size="9.5" text-anchor="middle" fill="#334155">status = 1 (ACK)</text>
+
+  <rect x="20" y="426" width="720" height="78" rx="6" fill="#fffbeb" stroke="#f59e0b"/>
+  <text x="32" y="444" font-size="9.5" fill="#78350f">要点 1：BEGIN 仅在每条 i2c_msg 的第一笔置位；未置 BEGIN 而总线仍被持有 → 固件发 repeated START (Sr)，不先 STOP。</text>
+  <text x="32" y="461" font-size="9.5" fill="#78350f">要点 2：内核 usb_xfer() 每条 msg 后各发一次 GET_STATUS，故 255 B 读 = 4 次控制传输、255 B 写 = 2 次；</text>
+  <text x="32" y="476" font-size="9.5" fill="#78350f">　　　　　WebUSB 侧可合并状态查询，高速档吞吐高于 Linux 侧（见表 4 / 图 2）。</text>
+  <text x="32" y="493" font-size="9.5" fill="#78350f">要点 3：读失败仍回满 wLength 字节（0xFF 填充），由 GET_STATUS=2 (NAK) 判失败；写 &gt;255 B 在 SETUP 阶段 STALL。</text>
+</svg></figure>
+<h4>5.4 SCL 频率映射（<code>CMD_SET_DELAY</code>）</h4>
+<p>芯片以 144 MHz 片上时钟为分频基准：<code>f ≤ 100 kHz</code> 走 Standard 模式 <code>SCL = 144 MHz / (2 × CCR)</code>；<code>f &gt; 100 kHz</code> 走 Fast 模式 DUTY=2 <code>SCL = 144 MHz / (3 × CCR)</code>。</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;"><code>wValue</code>（delay µs）</th>
+<th style="text-align: right;">实际 SCL</th>
+<th>模式 / CCR</th>
+<th><code>tHIGH</code> / <code>tLOW</code></th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">50 kHz</td>
+<td>Standard，CCR 1440</td>
+<td>10 µs / 10 µs</td>
+<td><code>delay=0</code> 回退默认 50 kHz</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">50 kHz</td>
+<td>Standard，CCR 1440</td>
+<td>10 µs / 10 µs</td>
+<td>Linux / Web 默认档</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">100 kHz</td>
+<td>Standard，CCR 720</td>
+<td>5 µs / 5 µs</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">250 kHz</td>
+<td>Fast DUTY=2，CCR 192</td>
+<td>1.33 µs / 2.67 µs</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>1</strong></td>
+<td style="text-align: right;"><strong>800 kHz</strong></td>
+<td>Fast DUTY=2，CCR 60</td>
+<td><strong>416.7 ns / 833.3 ns</strong></td>
+<td>满足 MB85RC256V Fm+（<code>tHIGH≥400 ns</code>、<code>tLOW≥600 ns</code>）</td>
+</tr>
+<tr>
+<td style="text-align: right;">其他 ≥2</td>
+<td style="text-align: right;"><code>500000 / wValue</code></td>
+<td>按上式取整</td>
+<td>—</td>
+<td>频率钳位 [10 kHz, 1 MHz]；如 4→125 kHz</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout note"><div class="t">说明</div><p>为何不是 1 MHz：本芯片 Fast DUTY=2 模式下 <code>tHIGH = 1/(3f)</code>，1 MHz 时 <code>tHIGH ≈ 333 ns &lt; 400 ns</code>，不满足 MB85RC256V Fast-mode Plus；900 kHz 时为 370 ns 同样不合规。800 kHz 是满足该占空比与器件时序的最小整数档。上电默认频率 100 kHz。</p></div>
+</section>
+<section class="doc" id="s6">
+  <h3><span class="num">06</span>性能特性（实测）</h3>
+<h4>6.1 测试条件</h4>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">被测设备</td>
+<td>UK534 参考板，v27.3（<code>bcdDevice=0x0110</code>）</td>
+</tr>
+<tr>
+<td class="cell-k">从机</td>
+<td>Fujitsu MB85RC256V 32 KB FeRAM @ <code>0x50</code>（2 字节地址指针，无写周期 tWR）</td>
+</tr>
+<tr>
+<td class="cell-k">负载</td>
+<td>32768 B 全片写 + 32768 B 读回逐字节校验</td>
+</tr>
+<tr>
+<td class="cell-k">写单笔</td>
+<td>253 B 数据 + 2 B 地址 = 255 B（130 笔）</td>
+</tr>
+<tr>
+<td class="cell-k">读单笔</td>
+<td>255 B（129 笔）</td>
+</tr>
+<tr>
+<td class="cell-k">吞吐口径</td>
+<td><code>32768 B / 总耗时</code>；单档重复 3 次取中位数（括号内为最小–最大）</td>
+</tr>
+<tr>
+<td class="cell-k">主机环境 A（终测基准）</td>
+<td>Windows + WinUSB 原生控制传输（pyusb，<code>tinyi2c-env/win/bench_feram.py</code>）</td>
+</tr>
+<tr>
+<td class="cell-k">主机环境 B</td>
+<td>Windows + Chrome，WebUSB（WinUSB 绑定），页面 <code>uk534.html</code></td>
+</tr>
+<tr>
+<td class="cell-k">主机环境 C</td>
+<td>Linux（Ubuntu 16.04，Python 3 访问 <code>/dev/i2c-0</code>，内核 <code>i2c-tiny-usb.ko</code>）</td>
+</tr>
+<tr>
+<td class="cell-k">数据完整性</td>
+<td>全部档位全片校验 <code>mismatch = 0</code></td>
+</tr>
+</tbody>
+</table></div>
+<h4>6.2 吞吐总览（三主机路径）</h4>
+<p>800 kHz 峰值对比（KB/s）：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>主机路径</th>
+<th style="text-align: right;">写吞吐</th>
+<th style="text-align: right;">读吞吐</th>
+<th style="text-align: right;">写每笔</th>
+<th style="text-align: right;">读每笔</th>
+<th style="text-align: right;">相对 9 bit/B 理想值（写 / 读）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k"><strong>WinUSB 原生（终测基准）</strong></td>
+<td style="text-align: right;"><strong>69.13</strong></td>
+<td style="text-align: right;"><strong>63.38</strong></td>
+<td style="text-align: right;">3.561 ms</td>
+<td style="text-align: right;">3.914 ms</td>
+<td style="text-align: right;"><strong>79.6% / 73.0%</strong></td>
+</tr>
+<tr>
+<td class="cell-k">WebUSB（Chrome）</td>
+<td style="text-align: right;">63.05</td>
+<td style="text-align: right;">53.61</td>
+<td style="text-align: right;">3.904 ms</td>
+<td style="text-align: right;">4.627 ms</td>
+<td style="text-align: right;">70.9% / 60.3%</td>
+</tr>
+<tr>
+<td class="cell-k">Linux 内核 <code>i2c-tiny-usb.ko</code></td>
+<td style="text-align: right;">36.26</td>
+<td style="text-align: right;">23.52</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">40.8% / 26.5%</td>
+</tr>
+</tbody>
+</table></div>
+<p>理想值按 <code>f / 9 bit/B</code> 计：800 kHz 为 88.89 KB/s。三条路径的差异来自主机侧每笔事务的控制传输次数（WinUSB 原生最少，WebUSB 次之，Linux 内核驱动每条 <code>i2c_msg</code> 后附加 <code>CMD_GET_STATUS</code>），芯片侧 I2C 时序完全相同。</p>
+<h5>6.2.1 WinUSB 原生主机（四档，3 次中位数）</h5>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;">SCL</th>
+<th style="text-align: right;">写吞吐（最小–最大）</th>
+<th style="text-align: right;">写每笔</th>
+<th style="text-align: right;">读吞吐（最小–最大）</th>
+<th style="text-align: right;">读每笔</th>
+<th style="text-align: right;">相对 9 bit/B 理想值（写 / 读）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">50 kHz</td>
+<td style="text-align: right;"><strong>5.33</strong> KB/s (5.32–5.33)</td>
+<td style="text-align: right;">46.187 ms</td>
+<td style="text-align: right;"><strong>5.26</strong> KB/s (5.25–5.26)</td>
+<td style="text-align: right;">47.159 ms</td>
+<td style="text-align: right;">98.2% / 97.0%</td>
+</tr>
+<tr>
+<td style="text-align: right;">100 kHz</td>
+<td style="text-align: right;"><strong>10.47</strong> KB/s (10.45–10.47)</td>
+<td style="text-align: right;">23.518 ms</td>
+<td style="text-align: right;"><strong>10.29</strong> KB/s (10.27–10.30)</td>
+<td style="text-align: right;">24.117 ms</td>
+<td style="text-align: right;">96.5% / 94.8%</td>
+</tr>
+<tr>
+<td style="text-align: right;">250 kHz</td>
+<td style="text-align: right;"><strong>24.94</strong> KB/s (24.87–25.16)</td>
+<td style="text-align: right;">9.871 ms</td>
+<td style="text-align: right;"><strong>24.27</strong> KB/s (23.40–24.31)</td>
+<td style="text-align: right;">10.221 ms</td>
+<td style="text-align: right;">91.9% / 89.5%</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>800 kHz</strong></td>
+<td style="text-align: right;"><strong>69.13</strong> KB/s (66.35–72.20)</td>
+<td style="text-align: right;">3.561 ms</td>
+<td style="text-align: right;"><strong>63.38</strong> KB/s (62.82–67.26)</td>
+<td style="text-align: right;">3.914 ms</td>
+<td style="text-align: right;"><strong>79.6% / 73.0%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>每笔写/读耗时 = <code>9 × 255 / SCL + 固定开销</code>；固定开销约 <strong>0.69 ms（写）/ 1.05 ms（读）</strong>，四档实测与该模型吻合（250 kHz 实测 9.871 / 10.221 ms 对模型 9.87 / 10.23 ms）。</li>
+<li>800 kHz 档 3 次重复间约 ±4% 抖动（写 66.35–72.20 KB/s），源自 Windows 下用户态控制传输的调度；低速档几乎无抖动。</li>
+<li>全片校验 <code>mismatch = 0</code>。</li>
+</ul>
+<h5>6.2.2 WebUSB 主机（Chrome）</h5>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;">SCL</th>
+<th style="text-align: right;">写吞吐</th>
+<th style="text-align: right;">读吞吐</th>
+<th style="text-align: right;">写每笔耗时</th>
+<th style="text-align: right;">读每笔耗时</th>
+<th style="text-align: right;">相对 9 bit/B 理想值（写 / 读）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">50 kHz</td>
+<td style="text-align: right;">5.27 KB/s</td>
+<td style="text-align: right;">5.14 KB/s</td>
+<td style="text-align: right;">46.685 ms</td>
+<td style="text-align: right;">48.243 ms</td>
+<td style="text-align: right;">94.9% / 92.5%</td>
+</tr>
+<tr>
+<td style="text-align: right;">100 kHz</td>
+<td style="text-align: right;">10.28 KB/s</td>
+<td style="text-align: right;">9.93 KB/s</td>
+<td style="text-align: right;">23.947 ms</td>
+<td style="text-align: right;">24.988 ms</td>
+<td style="text-align: right;">92.5% / 89.4%</td>
+</tr>
+<tr>
+<td style="text-align: right;">250 kHz</td>
+<td style="text-align: right;">24.03 KB/s</td>
+<td style="text-align: right;">22.38 KB/s</td>
+<td style="text-align: right;">10.245 ms</td>
+<td style="text-align: right;">11.084 ms</td>
+<td style="text-align: right;">86.5% / 80.6%</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>800 kHz</strong></td>
+<td style="text-align: right;"><strong>63.05 KB/s</strong></td>
+<td style="text-align: right;"><strong>53.61 KB/s</strong></td>
+<td style="text-align: right;"><strong>3.904 ms</strong></td>
+<td style="text-align: right;"><strong>4.627 ms</strong></td>
+<td style="text-align: right;"><strong>70.9% / 60.3%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>CMD_ECHO</code> 往返开销约 0.25 ms/次。浏览器侧每笔控制传输比 WinUSB 原生多一层运行时开销，故 800 kHz 档略低（写 91%、读 85%）。</p>
+<h5>6.2.3 Linux 内核驱动主机（<code>i2c-tiny-usb.ko</code>）</h5>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;">SCL</th>
+<th style="text-align: right;">写吞吐</th>
+<th style="text-align: right;">读吞吐</th>
+<th style="text-align: right;">mismatch</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">50 kHz</td>
+<td style="text-align: right;">4.99 KB/s</td>
+<td style="text-align: right;">4.67 KB/s</td>
+<td style="text-align: right;">0</td>
+<td>低速档由 I2C 位时间主导</td>
+</tr>
+<tr>
+<td style="text-align: right;">100 kHz</td>
+<td style="text-align: right;">9.26 KB/s</td>
+<td style="text-align: right;">8.25 KB/s</td>
+<td style="text-align: right;">0</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align: right;">250 kHz</td>
+<td style="text-align: right;">18.91 KB/s</td>
+<td style="text-align: right;">15.27 KB/s</td>
+<td style="text-align: right;">0</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align: right;">800 kHz</td>
+<td style="text-align: right;">36.26 KB/s</td>
+<td style="text-align: right;">23.52 KB/s</td>
+<td style="text-align: right;">0</td>
+<td>内核 <code>usb_xfer()</code> 每条 msg 后附加 <code>CMD_GET_STATUS</code></td>
+</tr>
+</tbody>
+</table></div>
+<h4>6.3 实测结论</h4>
+<ul>
+<li><strong>峰值吞吐</strong>：800 kHz 下 WinUSB 原生主机写 <strong>69.13 KB/s</strong>、读 <strong>63.38 KB/s</strong>，为 800 kHz 理论速率（88.89 KB/s）的 79.6% / 73.0%；WebUSB 路径写 63.05 / 读 53.61 KB/s（70.9% / 60.3%）；Linux 内核驱动路径写 36.26 / 读 23.52 KB/s。</li>
+<li><strong>吞吐随 SCL 近似线性</strong>：WinUSB 路径 50 kHz → 800 kHz 写吞吐由 5.33 提升至 69.13 KB/s；低速档由 I2C 位时间主导（达成率 96–98%），高速档余量被每笔 USB 控制传输的固定开销（写 0.69 ms / 读 1.05 ms）占用。</li>
+<li><strong>协议上限已用满</strong>：写单笔 253 B 数据（总载荷 255 B）为协议允许的最大值，读单笔 255 B，全片写入与读出逐字节一致（<code>mismatch = 0</code>）。</li>
+<li><strong>主机路径差异非芯片差异</strong>：三条路径共用同一套 I2C 时序与 EP0 协议；Linux 内核驱动在每个 <code>i2c_msg</code> 后附加一次 <code>CMD_GET_STATUS</code>（255 B 读共 4 次控制传输、写 2 次），WebUSB 比原生 WinUSB 多浏览器运行时开销。</li>
+<li><strong>性能天花板</strong>：I2C 1 MHz 纯载荷上限约 108.5 KB/s（9 bit/B）；800 kHz 上限为 88.89 KB/s。本产品 800 kHz 档（WinUSB 原生）已达该上限的 79.6% / 73.0%。</li>
+</ul>
+<figure class="fig"><svg role="img" aria-label="四档吞吐" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 446" width="760" height="446" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
+  <rect width="760" height="446" fill="#ffffff"/>
+  <text x="20" y="25" font-size="15" font-weight="700" fill="#0f172a">图 2  v27.3 四档时钟吞吐量（三主机路径，MB85RC256V 32 KB 全片写 + 读回校验，mismatch 均为 0）</text>
+  <text x="20" y="42" font-size="10.5" fill="#475569">单笔写 253 B 数据（总 255 B）· 单笔读 255 B · WinUSB 原生为终测基准（3 次中位数）· 单位 KB/s</text>
+  <rect x="62" y="52" width="12" height="10" fill="#1d4ed8"/>
+  <text x="78" y="61" font-size="10" fill="#334155">WinUSB 写</text>
+  <rect x="176" y="52" width="12" height="10" fill="#60a5fa"/>
+  <text x="192" y="61" font-size="10" fill="#334155">WinUSB 读</text>
+  <rect x="290" y="52" width="12" height="10" fill="#0f766e"/>
+  <text x="306" y="61" font-size="10" fill="#334155">WebUSB 写</text>
+  <rect x="404" y="52" width="12" height="10" fill="#5eead4"/>
+  <text x="420" y="61" font-size="10" fill="#334155">WebUSB 读</text>
+  <rect x="518" y="52" width="12" height="10" fill="#ea580c"/>
+  <text x="534" y="61" font-size="10" fill="#334155">Linux 写</text>
+  <rect x="632" y="52" width="12" height="10" fill="#fbbf24"/>
+  <text x="648" y="61" font-size="10" fill="#334155">Linux 读</text>
+  <g stroke="#e2e8f0" stroke-width="1">
+    <line x1="62" y1="372.0" x2="738" y2="372.0"/>
+    <line x1="62" y1="339.0" x2="738" y2="339.0"/>
+    <line x1="62" y1="306.0" x2="738" y2="306.0"/>
+    <line x1="62" y1="273.0" x2="738" y2="273.0"/>
+    <line x1="62" y1="240.0" x2="738" y2="240.0"/>
+    <line x1="62" y1="207.0" x2="738" y2="207.0"/>
+    <line x1="62" y1="174.0" x2="738" y2="174.0"/>
+    <line x1="62" y1="141.0" x2="738" y2="141.0"/>
+    <line x1="62" y1="108.0" x2="738" y2="108.0"/>
+  </g>
+  <g font-size="10" fill="#64748b" text-anchor="end">
+    <text x="56" y="375.0">0</text>
+    <text x="56" y="342.0">10</text>
+    <text x="56" y="309.0">20</text>
+    <text x="56" y="276.0">30</text>
+    <text x="56" y="243.0">40</text>
+    <text x="56" y="210.0">50</text>
+    <text x="56" y="177.0">60</text>
+    <text x="56" y="144.0">70</text>
+    <text x="56" y="111.0">80</text>
+  </g>
+  <!-- 50 kHz -->
+  <rect x="84.50" y="354.41" width="20" height="17.59" fill="#1d4ed8"/>
+  <rect x="107.50" y="354.64" width="20" height="17.36" fill="#60a5fa"/>
+  <rect x="130.50" y="354.61" width="20" height="17.39" fill="#0f766e"/>
+  <rect x="153.50" y="355.04" width="20" height="16.96" fill="#5eead4"/>
+  <rect x="176.50" y="355.53" width="20" height="16.47" fill="#ea580c"/>
+  <rect x="199.50" y="356.59" width="20" height="15.41" fill="#fbbf24"/>
+  <g font-size="7" fill="#334155" text-anchor="middle">
+    <text x="94.50" y="350.4">5.33</text>
+    <text x="117.50" y="350.6">5.26</text>
+    <text x="140.50" y="350.6">5.27</text>
+    <text x="163.50" y="351.0">5.14</text>
+    <text x="186.50" y="351.5">4.99</text>
+    <text x="209.50" y="352.6">4.67</text>
+  </g>
+  <g font-size="10.5" fill="#334155" text-anchor="middle">
+    <text x="152.0" y="390">50 kHz</text>
+    <text x="152.0" y="403" font-size="9.5" fill="#64748b">delay=10</text>
+  </g>
+  <!-- 100 kHz -->
+  <rect x="249.50" y="337.45" width="20" height="34.55" fill="#1d4ed8"/>
+  <rect x="272.50" y="338.04" width="20" height="33.96" fill="#60a5fa"/>
+  <rect x="295.50" y="338.08" width="20" height="33.92" fill="#0f766e"/>
+  <rect x="318.50" y="339.23" width="20" height="32.77" fill="#5eead4"/>
+  <rect x="341.50" y="341.44" width="20" height="30.56" fill="#ea580c"/>
+  <rect x="364.50" y="344.77" width="20" height="27.23" fill="#fbbf24"/>
+  <g font-size="7" fill="#334155" text-anchor="middle">
+    <text x="259.50" y="333.4">10.47</text>
+    <text x="282.50" y="334.0">10.29</text>
+    <text x="305.50" y="334.1">10.28</text>
+    <text x="328.50" y="335.2">9.93</text>
+    <text x="351.50" y="337.4">9.26</text>
+    <text x="374.50" y="340.8">8.25</text>
+  </g>
+  <g font-size="10.5" fill="#334155" text-anchor="middle">
+    <text x="317.0" y="390">100 kHz</text>
+    <text x="317.0" y="403" font-size="9.5" fill="#64748b">delay=5</text>
+  </g>
+  <!-- 250 kHz -->
+  <rect x="414.50" y="289.70" width="20" height="82.30" fill="#1d4ed8"/>
+  <rect x="437.50" y="291.91" width="20" height="80.09" fill="#60a5fa"/>
+  <rect x="460.50" y="292.70" width="20" height="79.30" fill="#0f766e"/>
+  <rect x="483.50" y="298.15" width="20" height="73.85" fill="#5eead4"/>
+  <rect x="506.50" y="309.60" width="20" height="62.40" fill="#ea580c"/>
+  <rect x="529.50" y="321.61" width="20" height="50.39" fill="#fbbf24"/>
+  <g font-size="7" fill="#334155" text-anchor="middle">
+    <text x="424.50" y="285.7">24.94</text>
+    <text x="447.50" y="287.9">24.27</text>
+    <text x="470.50" y="288.7">24.03</text>
+    <text x="493.50" y="294.1">22.38</text>
+    <text x="516.50" y="305.6">18.91</text>
+    <text x="539.50" y="317.6">15.27</text>
+  </g>
+  <g font-size="10.5" fill="#334155" text-anchor="middle">
+    <text x="482.0" y="390">250 kHz</text>
+    <text x="482.0" y="403" font-size="9.5" fill="#64748b">delay=2</text>
+  </g>
+  <!-- 800 kHz -->
+  <rect x="579.50" y="143.87" width="20" height="228.13" fill="#1d4ed8"/>
+  <rect x="602.50" y="162.85" width="20" height="209.15" fill="#60a5fa"/>
+  <rect x="625.50" y="163.94" width="20" height="208.06" fill="#0f766e"/>
+  <rect x="648.50" y="195.09" width="20" height="176.91" fill="#5eead4"/>
+  <rect x="671.50" y="252.34" width="20" height="119.66" fill="#ea580c"/>
+  <rect x="694.50" y="294.38" width="20" height="77.62" fill="#fbbf24"/>
+  <g font-size="7" fill="#334155" text-anchor="middle">
+    <text x="589.50" y="139.9">69.13</text>
+    <text x="612.50" y="158.8">63.38</text>
+    <text x="635.50" y="159.9">63.05</text>
+    <text x="658.50" y="191.1">53.61</text>
+    <text x="681.50" y="248.3">36.26</text>
+    <text x="704.50" y="290.4">23.52</text>
+  </g>
+  <g font-size="10.5" fill="#334155" text-anchor="middle">
+    <text x="647.0" y="390">800 kHz</text>
+    <text x="647.0" y="403" font-size="9.5" fill="#64748b">delay=1</text>
+  </g>
+  <text x="20" y="428" font-size="9.5" fill="#64748b">三条路径共用同一套 I2C 时序与 EP0 协议，差异仅来自主机侧每笔控制传输次数：Linux 内核每条 i2c_msg 后附加一次 CMD_GET_STATUS；WebUSB 比原生 WinUSB 多一层浏览器运行时。</text>
+</svg></figure>
+<h4>6.4 边界性能</h4>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>实测结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">单笔写（数据长度，不含 2 B 地址）</td>
+<td><strong>253 B ACK</strong>（总载荷 255 B，协议上限）；254 B 拒绝（总载荷 256 B 超限）</td>
+</tr>
+<tr>
+<td class="cell-k">单笔读</td>
+<td>255 B 正常；读回与写值逐字节一致</td>
+</tr>
+<tr>
+<td class="cell-k">单笔写 255 B × 3 页（0x0100 / 0x7F00 / 0x8000）</td>
+<td>写/读 status 全 ACK，<code>mismatch = 0</code></td>
+</tr>
+<tr>
+<td class="cell-k">读不存在从机（0x60，16 B）</td>
+<td>返回满 16 B <code>0xFF</code>，<code>GET_STATUS = 2 (NAK)</code></td>
+</tr>
+<tr>
+<td class="cell-k">地址 &gt; 0x7F / 未知命令 / 写 &gt; 255 B</td>
+<td>STALL</td>
+</tr>
+<tr>
+<td class="cell-k">协议一致性</td>
+<td>WebUSB 与 Linux 内核 <code>i2c-tiny-usb.ko</code> 两种主机路径下协议行为一致；连续读后写 1200 轮无失败</td>
+</tr>
+</tbody>
+</table></div>
+<h4>6.5 与参考实现的对比</h4>
+<h5>6.5.1 对比对象</h5>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>对象</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">原始版 i2c-tiny-usb</td>
+<td>Till Harbaum，2005–2007；ATtiny45 + 软件 USB（Low Speed）+ GPIO 位操作；本协议、命令集与 Linux 内核驱动的来源</td>
+</tr>
+<tr>
+<td class="cell-k">增强版 I2C-MP-USB</td>
+<td>Thomas Fischl，2019 版（v1.1）；硬件 USB Full Speed；兼容同一 <code>i2c-tiny-usb</code> 驱动，另提供 Python / Java 库；详见应用笔记 AN-001 §6</td>
+</tr>
+<tr>
+<td class="cell-k">本产品 UK534 v27.3</td>
+<td>本手册 §1–§6</td>
+</tr>
+</tbody>
+</table></div>
+<h5>6.5.2 规格对比</h5>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>原始版 i2c-tiny-usb（ATtiny45）</th>
+<th>增强版 I2C-MP-USB</th>
+<th>UK534 v27.3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">USB 链路</td>
+<td>软件 USB，Low Speed 1.5 Mbps</td>
+<td>硬件 USB，Full Speed 12 Mbps</td>
+<td>硬件 USB，Full Speed 12 Mbps</td>
+</tr>
+<tr>
+<td class="cell-k">VID : PID</td>
+<td><code>0403:C631</code>（借用 FTDI 号段）</td>
+<td><code>0403:C631</code>（借用）</td>
+<td><strong><code>1C40:0534</code></strong>（EZPrototypes 捐赠给 i2c-tiny-usb 的正式号段）</td>
+</tr>
+<tr>
+<td class="cell-k">接口形态</td>
+<td>单 Vendor 接口、0 端点、仅 EP0</td>
+<td>单 Vendor 接口、0 端点、仅 EP0</td>
+<td>单 Vendor 接口、0 端点、仅 EP0</td>
+</tr>
+<tr>
+<td class="cell-k">协议命令集</td>
+<td>命令 0..4，Linux 驱动的来源实现</td>
+<td>同一套（<code>i2c-tiny-usb.ko</code> 原生识别，version 1.01）</td>
+<td>同一套（<code>i2c-tiny-usb.ko</code> 原生识别，<code>bcdDevice=0x0110</code>）</td>
+</tr>
+<tr>
+<td class="cell-k"><code>GET_FUNC</code> 功能位</td>
+<td><code>0x0EFF0009</code>（多报 PEC bit3）</td>
+<td>页面未公布</td>
+<td><code>0x0EFF0001</code>（如实声明，不虚报 PEC）</td>
+</tr>
+<tr>
+<td class="cell-k">I2C 实现</td>
+<td>GPIO 位操作（官方注明可能不完全符合 I2C 规范）</td>
+<td>硬件 I2C</td>
+<td>片上硬件 I2C 主机，支持 repeated START</td>
+</tr>
+<tr>
+<td class="cell-k">SCL 档位</td>
+<td>软件位延时，默认 <code>delay=10</code> ≈ 50 kHz，实用 ≤100 kHz</td>
+<td>软件可配 46 kHz–1 MHz，默认 100 kHz</td>
+<td>50 / 100 / 250 / <strong>800 kHz</strong> 四档（<code>CMD_SET_DELAY</code> 映射，800 kHz 为 Fm+ 合规上限）</td>
+</tr>
+<tr>
+<td class="cell-k">单笔上限</td>
+<td>长度字段 8-bit（≤254 B），受 256 B RAM 约束，实测可用约 ≤200 B</td>
+<td>同协议，≤255 B</td>
+<td>写 255 B（2 B 地址 + 253 B 数据）、读 255 B</td>
+</tr>
+<tr>
+<td class="cell-k">I/O 电平与上拉</td>
+<td>5 V 总线供电，依赖外部上拉</td>
+<td>输入高电平 2.1–5 V；集成 4.7 kΩ 上拉，可切换 5 V / 3.3 V / 关断</td>
+<td>3.3 V 逻辑域（板载稳压）；<strong>无内置上拉</strong>，必须外接（800 kHz 档推荐 2.2 kΩ / 1.5 kΩ）</td>
+</tr>
+<tr>
+<td class="cell-k">主机软件</td>
+<td>Linux 内核驱动 + libusb 演示程序</td>
+<td>Linux 内核驱动 + <code>pyI2C_MP_USB</code>（SMBus 风格 API）/ <code>jI2C_MP_USB</code></td>
+<td>Linux 内核驱动 + 单文件 WebUSB 在线终端 + 浏览器 <code>GET_URL</code> 落地页</td>
+</tr>
+<tr>
+<td class="cell-k">Windows 驱动</td>
+<td>libusb-win32 / Zadig</td>
+<td>Zadig + <code>libusb-1.0.dll</code></td>
+<td>插上即由系统内置 <code>winusb.sys</code> 自动绑定（MS OS 2.0 描述符集声明 <code>WINUSB</code>，零安装）；异常场景一条命令重建签名驱动包</td>
+</tr>
+<tr>
+<td class="cell-k">异常保护</td>
+<td>1 s 看门狗；SCL 死等无超时</td>
+<td>页面未公布</td>
+<td>总线卡死自动恢复（9 个 SCL 脉冲 + STOP + 外设复位）；事务有超时判定</td>
+</tr>
+<tr>
+<td class="cell-k">许可 / 量产条件</td>
+<td>GPL + 借用 VID，不宜直接量产</td>
+<td>开源设计（软件与原理图），借用 VID</td>
+<td>MIT 许可 + 正式 VID + WebUSB 落地页 / 签名 WinUSB 驱动包</td>
+</tr>
+</tbody>
+</table></div>
+<h5>6.5.3 吞吐对比</h5>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>实现</th>
+<th>软件路径</th>
+<th>SCL</th>
+<th style="text-align: right;">写</th>
+<th style="text-align: right;">读</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">原始版 i2c-tiny-usb</td>
+<td>Linux 内核驱动</td>
+<td>≈50 kHz（位操作）</td>
+<td style="text-align: right;">小事务有效 &lt;300 B/s</td>
+<td style="text-align: right;">同左（受链路限制）</td>
+<td><code>i2cdetect</code> 全扫描约 4–5 s；一次控制传输 ≈1.5–2 ms；I2C 侧上限约 5 KB/s</td>
+</tr>
+<tr>
+<td class="cell-k">增强版 I2C-MP-USB</td>
+<td>用户态 libusb（<code>pyI2C_MP_USB</code>）</td>
+<td>400 kHz</td>
+<td style="text-align: right;">官方未公布</td>
+<td style="text-align: right;"><strong>31.25 kB/s</strong></td>
+<td>官方页数据：1000 B 块读 ≈32 ms（Ubuntu 16.04 / ThinkPad X201）</td>
+</tr>
+<tr>
+<td class="cell-k">UK534 v27.3</td>
+<td>WinUSB 原生（pyusb，终测基准）</td>
+<td>800 kHz</td>
+<td style="text-align: right;"><strong>69.13 KB/s</strong></td>
+<td style="text-align: right;"><strong>63.38 KB/s</strong></td>
+<td>本手册 §6.2.1；32768 B 全片校验 <code>mismatch=0</code></td>
+</tr>
+<tr>
+<td class="cell-k">UK534 v27.3</td>
+<td>WebUSB（浏览器用户态）</td>
+<td>800 kHz</td>
+<td style="text-align: right;">63.05 KB/s</td>
+<td style="text-align: right;">53.61 KB/s</td>
+<td>本手册 §6.2.2；<code>mismatch=0</code></td>
+</tr>
+<tr>
+<td class="cell-k">UK534 v27.3</td>
+<td>Linux 内核 <code>i2c-tiny-usb.ko</code></td>
+<td>800 kHz</td>
+<td style="text-align: right;">36.26 KB/s</td>
+<td style="text-align: right;">23.52 KB/s</td>
+<td>内核每条 msg 后附加 <code>CMD_GET_STATUS</code>，见 §6.2.3</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>对比结论</strong></p>
+<ul>
+<li><strong>链路代差</strong>：原始版为 Low Speed（1.5 Mbps）软件 USB + GPIO 位操作，瓶颈在 USB 与位操作；UK534 与 I2C-MP-USB 均为 Full Speed（12 Mbps）硬件 USB，I2C 侧由硬件外设产生，SCL 可上探到数百 kHz–1 MHz 量级。</li>
+<li><strong>吞吐量级</strong>：在用户态软件路径下，UK534 800 kHz 写 69.13 KB/s / 读 63.38 KB/s（WinUSB 原生；Chrome WebUSB 路径 63.05 / 53.61），读约为 I2C-MP-USB 官方 400 kHz 读 31.25 kB/s 的 2.0 倍（WebUSB 路径 1.7 倍）；I2C-MP-USB 未公布写数据，原始版仅有小事务量级数据（&lt;300 B/s），均不作直接比较。</li>
+<li><strong>链路效率同量级</strong>：按 9 bit/B 理论值折算，I2C-MP-USB 约 70%（400 kHz），UK534 约 79.6% / 73.0%（800 kHz 写 / 读，WinUSB 原生，见 §6.2.1）；剩余开销主要来自每笔控制传输的固定往返（写 0.69 ms / 读 1.05 ms）。</li>
+<li><strong>量测口径提示</strong>：三者数据来自不同主机、不同软件路径（内核驱动 / libusb / WinUSB 原生 / WebUSB）与不同块长（1000 B / 32768 B），百分比仅作同量级参考，不构成严格同条件对比。</li>
+<li><strong>产品化差异</strong>：UK534 以正式 VID:PID、插上即用（MS OS 2.0 自动绑定内置 <code>winusb.sys</code> + WebUSB 落地页）、800 kHz 合规档面向量产；原始版以极低成本（&lt;10 mA、极少外围）与 GPL 生态面向教学；I2C-MP-USB 以集成可切换上拉与跨平台主机库面向快速原型。</li>
+<li><strong>应用生态</strong>：三者共用 <code>i2c-tiny-usb</code> 协议与 Linux 内核驱动，增强版社区验证过的器件与脚本（传感器、ADC/DAC、数字电位器、智能电池、LCD、EEPROM 等，见 §1.2 与应用笔记 AN-001 §6）可在 UK534 上按同一方式使用。</li>
+</ul>
+</section>
+<section class="doc" id="s7">
+  <h3><span class="num">07</span>主机软件与使用</h3>
+<h4>7.1 Linux</h4>
+<p>内核主线 <code>drivers/i2c/busses/i2c-tiny-usb.c</code> 按 <code>1C40:0534</code> 原生匹配，无需 DKMS 或外部驱动。</p>
+<pre><code class="language-bash">i2cdetect -l                 # 应出现 i2c-tiny-usb adapter 一行
+i2cdetect -y 0               # 扫描 7 位地址（例如 0x50 的 FeRAM 显示 50）
+i2cget -y 0 0x50 0x00        # 单字节读
+i2ctransfer -y 0 w2@0x50 0x00 0x10 r4   # 2B 指针 + 4B 读（随机读）
+</code></pre>
+<ul>
+<li>访问 <code>/dev/i2c-N</code> 需 root 或 <code>i2c</code> 组权限。</li>
+<li>驱动探测时下发 <code>CMD_SET_DELAY(10)</code>（约 50 kHz）；如需 800 kHz 可将驱动模块参数 <code>delay</code> 设为 1 或通过 <code>CMD_SET_DELAY(1)</code> 直接设置。</li>
+<li>SMBus 模拟层（<code>i2c_smbus_xfer_emulated()</code>）按 1 字节 command 建模，2 字节地址器件请用 <code>I2C_RDWR</code>（<code>i2ctransfer</code> / Python <code>ioctl</code>）。</li>
+</ul>
+<h4>7.2 Windows</h4>
+<ul>
+<li><strong>插上即用</strong>：Windows 读取 MS OS 2.0 描述符集得到 <code>USB\MS_COMP_WINUSB</code> 兼容 ID，由系统内置 <code>winusb.sys</code> 自动绑定。设备管理器显示 <code>UK534-USB4I2C</code>（通用串行总线设备），服务 <code>WinUSB</code>，无 COM 口、无黄色感叹号。</li>
+<li><strong>异常场景兜底</strong>：曾枚举过旧版本设备（<code>usbflags</code> 旧缓存）、曾清理过驱动或手动卸载后，按 §7.2.1 运行一次安装命令（自动清缓存并重建签名 WinUSB 驱动包绑定）。</li>
+<li><strong>还原干净状态</strong>：运行 §7.2.1 的卸载命令（同步删除驱动包、绑定、缓存与发布者证书）。</li>
+<li>重装或只读复核同样使用 §7.2.1 的安装器。</li>
+</ul>
+<h5>7.2.1 PowerShell 安装 WinUSB（异常兜底 / 重装 / 卸载）</h5>
+<p>入口：在线一条命令（管理员 PowerShell；未提权时脚本自动弹 UAC），或本地安装器 <code>uk534_winusb_install\Install_UK534_WinUSB.cmd</code>（双击）。在线命令与在线页面同在 <code>pythoniot.github.io</code> 域名下，不依赖 <code>raw.githubusercontent.com</code>。<strong>正常使用无需运行本节任何命令。</strong></p>
+<pre><code class="language-powershell"># 在线安装（推荐；内置预签名驱动包，不依赖 Windows SDK）
+powershell -NoProfile -ExecutionPolicy Bypass -c &quot;irm https://pythoniot.github.io/WebSerial/install_winusb_uk534.ps1 | iex&quot;
+
+# 在线卸载（移除驱动包、设备绑定、usbflags 缓存与发布者证书；回到未装驱动的干净状态）
+powershell -NoProfile -ExecutionPolicy Bypass -c &quot;irm https://pythoniot.github.io/WebSerial/uninstall_winusb_uk534.ps1 | iex&quot;
+
+# 本地安装器（工作区 uk534_winusb_install\）
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install_winusb_uk534.ps1 -WaitSeconds 20
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install_winusb_uk534.ps1 -CheckOnly   # 只读体检，不提权
+</code></pre>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>动作</th>
+<th>成功判据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">1 清残留</td>
+<td>删同 VID:PID 冲突 OEM 包 → 清 <code>usbflags\1C400534*</code> → <code>pnputil /remove-device</code> → <code>/scan-devices</code></td>
+<td>无旧包与旧缓存残留</td>
+</tr>
+<tr>
+<td class="cell-k">2 签名 WinUSB 驱动包（兜底绑定路径）</td>
+<td>生成/释放 <code>uk534_winusb.inf</code>（<code>Include=winusb.inf</code>、<code>Needs=WINUSB.NT</code>）→ <code>makecat</code> 生成 <code>uk534_winusb.cat</code> → 自签名证书（公钥入「受信任的根证书颁发机构」与「受信任的发布者」）→ <code>signtool</code> SHA-256 签名 + <code>verify /pa</code> → <code>pnputil /add-driver &lt;inf&gt; /install</code> → 重枚举 → 校验</td>
+<td><code>DEVPKEY_Device_Service = WinUSB</code> 且 <code>Status = OK</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>卸载命令执行顺序：删同 VID:PID 的 OEM 包 → 移除设备节点 → 清 <code>usbflags\1C400534*</code> → 从「个人」「受信任的根证书颁发机构」「受信任的发布者」三个存储删除发布者证书 → <code>pnputil /scan-devices</code> → 校验无残留包、无证书、非 WinUSB 绑定。成功输出 <code>RESULT: OK - uninstalled (no package, no certificate, device unbound)</code>；此后设备在设备管理器中回归「其他设备」未绑定状态（属正常），再次使用重新运行安装命令即可。</p>
+<p>实测结果（2026-12-31，v27.3）：设备插上后 <code>CompatibleIds</code> 含 <code>USB\MS_COMP_WINUSB</code>（MS OS 2.0 设备级描述符集生效），<code>Status=OK</code>、<code>Problem=CM_PROB_NONE</code>、<code>Service=WinUSB</code>，产品名 <code>UK534-USB4I2C</code>、<code>REV_0110</code>；Chrome / Edge 访问在线页面时弹出设备通知并进入落地页。安装命令（在线预签名包与本地现场签名包）在上述基础上可再次绑定，结果一致（<code>Inf=oem*.inf</code>）。</p>
+<p>产物：过程日志 <code>install_winusb_uk534.log</code>；运行记录 <code>安装记录_UK534_WinUSB_PowerShell_&lt;日期&gt;.md</code>（卸载为 <code>uninstall_record_uk534_winusb_&lt;日期&gt;.md</code>）；本地安装器阶段 2 生成 <code>driver\uk534_winusb.inf</code> / <code>.cdf</code> / <code>.cat</code> 与证书公钥 <code>uk534_winusb_signer.cer</code>；在线命令产物位于 <code>%ProgramData%\UK534_WinUSB</code>。</p>
+<p>只读复核：</p>
+<pre><code class="language-powershell">Get-PnpDevice -PresentOnly | Where-Object { $_.InstanceId -like '*VID_1C40&amp;PID_0534*' } |
+  ForEach-Object { [pscustomobject]@{ Id=$_.InstanceId
+    Service=(Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName DEVPKEY_Device_Service).Data } }
+</code></pre>
+<h4>7.3 WebUSB 在线页面</h4>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">页面</td>
+<td><code>https://pythoniot.github.io/WebSerial/uk534.html</code>（v4.0 单文件，纯 EP0 WebUSB）</td>
+</tr>
+<tr>
+<td class="cell-k">功能</td>
+<td>自动枚举全部已授权 UK534 / i2c-tiny-usb 兼容设备、按 UID 排序分配 <code>i2c-N</code>、<code>i2cdetect</code> / 读写 / <code>devinfo</code> / <code>fwver</code> / <code>selftest</code> / <code>bench</code></td>
+</tr>
+<tr>
+<td class="cell-k">免弹窗</td>
+<td>Chrome/Edge 需要 <code>WebUsbAllowDevicesForUrls</code> 加入 <code>https://pythoniot.github.io/WebSerial/*</code>（脚本 <code>i2c-tiny-usb-webterminal/enable_chrome_policy_user.ps1</code>）</td>
+</tr>
+<tr>
+<td class="cell-k">落地页</td>
+<td>设备 BOS WebUSB 能力项 <code>iLandingPage=1</code> 指向 <code>GET_URL</code>；浏览器枚举时发 <code>GET_DESCRIPTOR(BOS)</code> 与 <code>GET_URL</code>，满足条件时弹出通知</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout note"><div class="t">说明</div><p>页面内置 <code>selftest</code> / <code>bench</code> 按 AT24C02（1 字节地址指针）建模；接 MB85RC256V 等 2 字节地址器件时，相关项会因地址语义不匹配而报错（写入本身 ACK）。此类器件请使用 2 字节地址的测试工具或 Linux 侧 <code>i2c-tiny-usb.ko</code>。</p></div>
+<h4>7.4 多设备</h4>
+<ul>
+<li>每块板序列号唯一（UID 派生），Linux 按枚举顺序/序列号生成多个 <code>/dev/i2c-N</code>，Web 页面按序列号字典序稳定分配 <code>i2c-0/1/...</code>。</li>
+<li><code>i2cdetect -l</code> 可看到多个 <code>i2c-tiny-usb</code> 适配器。</li>
+</ul>
+</section>
+<section class="doc" id="s8">
+  <h3><span class="num">08</span>应用约束与已知限制</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>说明 / 建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">最高 SCL</td>
+<td>800 kHz（<code>wValue=1</code>）。<code>delay=1</code> 对应 800 kHz 而非 1 MHz；1 MHz 时 <code>tHIGH</code> 不满足 Fm+</td>
+</tr>
+<tr>
+<td class="cell-k">800 kHz 上拉</td>
+<td>必须 2.2 kΩ 或 1.5 kΩ；4.7 kΩ 时 <code>tr ≈ 400 ns</code> 超限</td>
+</tr>
+<tr>
+<td class="cell-k">单笔写上限</td>
+<td>255 B（含地址）；256 B 起 STALL。主机驱动勿下发 &gt;255 B 写</td>
+</tr>
+<tr>
+<td class="cell-k">单笔读上限</td>
+<td>255 B（协议约定与已验证上限）；UK534 缓冲 1024 B，QT Py 兼容板 256 B</td>
+</tr>
+<tr>
+<td class="cell-k">协议地址</td>
+<td>仅 7 位 <code>0x00–0x7F</code>；10 位地址不支持</td>
+</tr>
+<tr>
+<td class="cell-k">2 字节地址器件</td>
+<td>地址指针与数据必须合并在<strong>单条 <code>i2c_msg</code></strong>（单次 <code>CMD_I2C_IO</code>）中；拆成两条会因每条 msg 重新 <code>START/Sr + 地址</code> 而错址</td>
+</tr>
+<tr>
+<td class="cell-k">SMBus 模拟</td>
+<td>仅 1 字节 command 语义，2 字节地址器件不适用</td>
+</tr>
+<tr>
+<td class="cell-k">断电 / 重插</td>
+<td>板型、配置不保存；上电默认 100 kHz（主机通常立即设 50 kHz）</td>
+</tr>
+<tr>
+<td class="cell-k">总线恢复</td>
+<td>卡死时由 <code>CMD_SET_DELAY</code> 触发 9 脉冲 + STOP + 外设复位；恢复后建议重设频率</td>
+</tr>
+<tr>
+<td class="cell-k">Windows usbflags 缓存</td>
+<td>旧版本设备残留缓存会导致黄色感叹号（Problem 28）；运行 §7.2.1 安装器自动清理并完成绑定</td>
+</tr>
+<tr>
+<td class="cell-k">状态指示灯</td>
+<td>本产品不驱动 LED / NeoPixel，无指示灯功能</td>
+</tr>
+<tr>
+<td class="cell-k">版本管理</td>
+<td>芯片出厂固化 v27.3，不支持现场更新；选型按硬件版本对应</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="doc" id="s9">
+  <h3><span class="num">09</span>参考文档</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>文档</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">应用笔记 AN-001：FeRAM 吞吐实测与 <code>i2c-tiny-usb</code> 兼容性（含参考实现对比与应用案例）</td>
+<td><code>docs/应用笔记_AN-001_UK534_FeRAM吞吐优化与实测.md</code></td>
+</tr>
+<tr>
+<td class="cell-k">Windows WinUSB 安装器（PowerShell，§7.2.1）</td>
+<td><code>uk534_winusb_install/install_winusb_uk534.ps1</code>（双击入口 <code>Install_UK534_WinUSB.cmd</code>，日志 <code>install_winusb_uk534.log</code>）</td>
+</tr>
+<tr>
+<td class="cell-k">在线安装 WinUSB（§7.2.1）</td>
+<td><code>https://pythoniot.github.io/WebSerial/install_winusb_uk534.ps1</code></td>
+</tr>
+<tr>
+<td class="cell-k">在线卸载 WinUSB（§7.2.1）</td>
+<td><code>https://pythoniot.github.io/WebSerial/uninstall_winusb_uk534.ps1</code></td>
+</tr>
+<tr>
+<td class="cell-k">UK534 WinUSB 运行记录（脚本自动生成）</td>
+<td><code>uk534_winusb_install/安装记录_UK534_WinUSB_PowerShell_&lt;日期&gt;.md</code></td>
+</tr>
+<tr>
+<td class="cell-k">原始版 i2c-tiny-usb（Till Harbaum，协议来源）</td>
+<td><code>https://github.com/harbaum/I2C-Tiny-USB</code></td>
+</tr>
+<tr>
+<td class="cell-k">增强版 I2C-MP-USB（Thomas Fischl，应用案例与主机库）</td>
+<td><code>https://www.fischl.de/i2c-mp-usb/</code></td>
+</tr>
+<tr>
+<td class="cell-k">Linux 内核 <code>i2c-tiny-usb</code> 驱动</td>
+<td><code>drivers/i2c/busses/i2c-tiny-usb.c</code></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="doc" id="s10">
+  <h3><span class="num">10</span>附录 A 快速上手检查表</h3>
+<ol>
+<li>按硬件版本选用对应型号（UK534 或 UK534-QTPY），接 USB 后确认设备枚举为 <code>1C40:0534</code>、<code>bcdDevice=0x0110</code>、<code>iProduct=UK534-USB4I2C</code>，无 COM 口。</li>
+<li>I2C 侧接好从机并外加合适上拉（800 kHz 档 2.2 kΩ / 1.5 kΩ）。</li>
+<li>Linux：<code>i2cdetect -l</code> 出现 <code>i2c-tiny-usb</code>；<code>i2cdetect -y N</code> 扫到从机地址；<code>i2cget</code> / <code>i2ctransfer</code> 读写正常。</li>
+<li>Windows：插上即自动绑定 WinUSB（设备管理器 <code>UK534-USB4I2C</code>、服务 <code>WinUSB</code>、无感叹号）；Chrome/Edge 打开 <code>uk534.html</code> 弹出设备通知并可自动连接。</li>
+</ol>
+</section>
+</main>
+<footer>
+  UK534 文档中心 &middot; <span class="snapshot">UK534-USB4I2C · 快照 2026-12-31</span><br>
+  <a href="uk534.html">在线终端</a> &middot; <a href="https://github.com/pythoniot/WebSerial" target="_blank" rel="noopener">pythoniot/WebSerial</a> &middot; 硬件开源 <b>oshwhub.com/openiic</b>
+</footer>
+</body>
+</html>
