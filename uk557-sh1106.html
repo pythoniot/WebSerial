@@ -278,7 +278,7 @@ footer{border-top:1px solid var(--s900);background:rgba(2,6,23,.9);color:var(--s
         <select id="selFreq" disabled>
           <option value="10000">10 kHz</option>
           <option value="50000">50 kHz</option>
-          <option value="100000">100 kHz</option><option value="400000" selected>400 kHz</option>
+          <option value="100000" selected>100 kHz</option><option value="400000">400 kHz</option>
           <option value="1000000">1 MHz</option>
         </select>
       </label>
@@ -514,7 +514,7 @@ footer{border-top:1px solid var(--s900);background:rgba(2,6,23,.9);color:var(--s
 
 <footer>
   <div class="container footer-inner">
-    <span>UK557-WST2I2C 单协议 USB 桥 · 固件 v2.0.0 · VID 16C0 / PID 27DD</span>
+    <span>UK557-WST2I2C 单协议 USB 桥 · 固件 v2.8.5 · VID 16C0 / PID 27DD</span>
     <span>Chrome / Edge 89+ · Web Serial API</span>
   </div>
 </footer>
@@ -1020,7 +1020,7 @@ function stopDemo() {
 }
 
 /* ---------- 事件绑定 ---------- */
-$("btnConnect").onclick = async () => { if (cli.connected) { stopPolling(); await cli.disconnect(); } else { await cli.connect(); } refreshStatus(); };
+$("btnConnect").onclick = async () => { if (cli.connected) { stopPolling(); await cli.disconnect(); } else { await cli.connect(); if (cli.connected) { try { await cli.setFreq(+$("selFreq").value); } catch (e) {} } } refreshStatus(); };
 $("btnDisconnect").onclick = async () => { stopDemo(); stopVScroll(); await cli.disconnect(); refreshStatus(); };
 $("btnIdent").onclick = async () => { if (await guard()) { await cli.identify(); log("INFO", cli.verified ? "身份校验通过：" + cli.identity.board : "身份未匹配 UK557"); } };
 $("btnPing").onclick = async () => { if (!await guard()) return; const ok = await cli.ping(state.addr); log(ok ? "INFO" : "ERR", `ping 0x${HEX(state.addr)} → ${ok ? "ACK" : "NACK"}`); if (ok) $("ck1").checked = true; };

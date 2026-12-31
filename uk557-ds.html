@@ -132,7 +132,7 @@ footer a{color:#67e8f9;text-decoration:none}
     <div class="kicker">数据手册 / Datasheet</div>
     <h2>UK557 数据手册</h2>
     <p class="lead">器件规格说明。下列参数均为 UK557 芯片及整机的实际规格，以实板与固件状态为准。</p>
-    <div class="meta-row"><span class="meta">固件 v2.8.2</span><span class="meta">UK557 · QFN28</span><span class="meta">快照 2026-12-21</span></div>
+    <div class="meta-row"><span class="meta">固件 v2.8.5</span><span class="meta">UK557 · QFN28</span><span class="meta">快照 2026-12-31</span></div>
   </div>
 
 <div class="toc">
@@ -158,7 +158,7 @@ footer a{color:#67e8f9;text-decoration:none}
       <tr><td class="cell-k">芯片</td><td>UK557 专用芯片，QFN28 封装，3.3 V 逻辑</td></tr>
       <tr><td class="cell-k">主机接口</td><td>USB 2.0 全速，CDC 虚拟串口 + WebUSB 落地页</td></tr>
       <tr><td class="cell-k">目标总线</td><td>I²C（标准 / 快速模式），外部上拉</td></tr>
-      <tr><td class="cell-k">固件版本</td><td>v2.8.2</td></tr>
+      <tr><td class="cell-k">固件版本</td><td>v2.8.5</td></tr>
       <tr><td class="cell-k">配套页面</td><td>23 个单文件 HTML（通用控制台 + EEPROM + 21 器件测试页）</td></tr>
     </tbody>
   </table></div>
@@ -175,7 +175,7 @@ footer a{color:#67e8f9;text-decoration:none}
       <tr><td class="cell-k">USB 规范 / 速率</td><td>USB 2.0 全速（Full Speed），12 Mbps</td><td>CDC 虚拟串口类</td></tr>
       <tr><td class="cell-k">端点</td><td>16 个可配置（支持双缓冲）</td><td>CDC 批量端点 + 控制端点</td></tr>
       <tr><td class="cell-k">端口波特率选项</td><td>10k / 50k / 100k / 200k / 400k / 1M（页面）/ 500k–4.5M（index）</td><td>CDC 下 baudRate 为 line coding，不代表真实 USB 速率</td></tr>
-      <tr><td class="cell-k">端到端吞吐</td><td>EEPROM 稳态 11.55 KiB/s；二进制快路径显著更高</td><td>实测值受 I²C 写周期约束，见 2.2</td></tr>
+      <tr><td class="cell-k">端到端吞吐</td><td>FRAM 通用底层 400 kHz：写 <b>15.4 kB/s</b>、读 <b>12.2 kB/s</b>；EEPROM 稳态 11.55 KiB/s</td><td>通用 <code>wb</code> / <code>[r:n]</code> 实测；EEPROM 受写周期 tWR 约束，见 2.2</td></tr>
       <tr><td class="cell-k">落地页持久化</td><td><code>www &lt;url&gt;</code> 写 Flash，重启保持</td><td>产品功能</td></tr>
     </tbody>
   </table></div>
@@ -186,13 +186,13 @@ footer a{color:#67e8f9;text-decoration:none}
   <div class="tbl-wrap"><table>
     <thead><tr><th>指标</th><th>UK557 规格</th><th>说明</th></tr></thead>
     <tbody>
-      <tr><td class="cell-k">速率模式</td><td>标准 100 kHz / 快速 400 kHz；<code>config freq</code> 接受 10k–1M，页面档位 10k/50k/100k/200k/400k/1M</td><td>1M 超出规范快速模式，需评估波形</td></tr>
+      <tr><td class="cell-k">速率模式</td><td>标准 100 kHz / 快速 400 kHz；<code>config freq</code> 接受 10k–1M，页面档位 10k/50k/100k/200k/400k/1M，默认 100 kHz</td><td>1M 超出规范快速模式，需评估波形</td></tr>
       <tr><td class="cell-k">寻址</td><td>7 位 / 10 位；扫描 0x01–0x7E（7 位）</td><td>实际使用 7 位</td></tr>
       <tr><td class="cell-k">引脚</td><td>SCL/ SDA</td><td>板载 I²C 接口</td></tr>
       <tr><td class="cell-k">上拉电阻</td><td>板上 10 kΩ + ≈100 pF，tr ≈ 2.2 µs</td><td>仅适合 ≤100 kHz，见下方警告</td></tr>
-      <tr><td class="cell-k">单条读长度</td><td><code>read</code> 内部 ≤16 B 分块、32 B 长读不截断；<code>dump</code> ≤512 B</td><td>固件层约束</td></tr>
+      <tr><td class="cell-k">单条读长度</td><td><code>read</code> 按 SCL 自适应分帧：100 kHz ≤27 B、400 kHz ≤111 B、1 MHz ≤128 B；<code>dump</code> ≤512 B</td><td>固件层约束（读超时预算）</td></tr>
       <tr><td class="cell-k">批量写</td><td><code>ewb</code> 页对齐 + ACK polling；<code>wb</code> ≤1024 B 一帧</td><td>专用快路径</td></tr>
-      <tr><td class="cell-k">实测吞吐</td><td>AT24C32（32 B 页）400 kHz 稳态 <b>11.55 KiB/s</b></td><td>受 EEPROM 写周期 tWR 约束，非总线带宽</td></tr>
+      <tr><td class="cell-k">实测吞吐</td><td>FRAM（通用底层命令）400 kHz 写 <b>15.4 kB/s</b> / 读 <b>12.2 kB/s</b>；1 MHz 写 17.9 / 读 15.1 kB/s；AT24C32（32 B 页）<code>ewb</code> 400 kHz 稳态 <b>11.55 KiB/s</b></td><td>通用吞吐由 USB CDC 往返与 I²C 共同决定；EEPROM 受写周期 tWR 约束</td></tr>
       <tr><td class="cell-k">总线恢复</td><td><code>recover</code>：16×SCL 脉冲 + STOP + I²C 引擎重初始化</td><td>专用可靠性机制</td></tr>
     </tbody>
   </table></div>
@@ -236,18 +236,18 @@ footer a{color:#67e8f9;text-decoration:none}
   <h3><span class="num">05</span>合规与限制</h3>
   <div class="callout warn"><div class="t">已知限制</div>
     <ul style="margin:6px 0 0">
-      <li>板上 10 kΩ 上拉限制总线速率，400 kHz / 1 MHz 波形不合规，需硬件改上拉。</li>
+      <li>板上 10 kΩ 上拉限制总线速率，400 kHz / 1 MHz 波形不合规，需硬件改上拉；工具页默认 100 kHz。</li>
       <li>EEPROM 写入吞吐受内部写周期 tWR 约束，400 kHz 下稳态约 11.55 KiB/s，已近物理上限。</li>
       <li><code>config save/load</code> 仅 RAM 快照，掉电丢失。</li>
       <li>DA213B 等个别器件可能出现 CHIPID 与三轴数据全 00，需检查接线、供电与器件身份。</li>
     </ul>
   </div>
-  <p class="snapshot">产品数值以 UK557 实板与固件为准；快照 2026-12-21。</p>
+  <p class="snapshot">产品数值以 UK557 实板与固件为准；快照 2026-12-31。</p>
 </section>
 
 </main>
 <footer>
-  UK557 文档中心 &middot; <span class="snapshot">快照 2026-12-21</span><br>
+  UK557 文档中心 &middot; <span class="snapshot">快照 2026-12-31</span><br>
   <a href="https://github.com/pythoniot/WebSerial" target="_blank" rel="noopener">pythoniot/WebSerial</a> &middot; 硬件开源 <b>oshwhub.com/openiic</b>
 </footer>
 </body>

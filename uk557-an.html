@@ -132,7 +132,7 @@ footer a{color:#67e8f9;text-decoration:none}
     <div class="kicker">应用笔记 / Application Note</div>
     <h2>UK557 应用笔记</h2>
     <p class="lead">使用说明、命令详解与排障要点。</p>
-    <div class="meta-row"><span class="meta">23 页工具盘点</span><span class="meta">快照 2026-12-21</span></div>
+    <div class="meta-row"><span class="meta">23 页工具盘点</span><span class="meta">快照 2026-12-31</span></div>
   </div>
 
 <div class="toc">
@@ -155,6 +155,7 @@ footer a{color:#67e8f9;text-decoration:none}
     <li><b>用 Chrome / Edge 打开工具页</b>Web Serial 需要 Chromium 89+；Firefox / Safari 不支持。可从 GitHub Pages 打开，或下载 ZIP 后离线打开 <code>index.html</code>。</li>
     <li><b>选择波特率并连接</b>点工具栏 <code>Connect</code>，在弹窗中选 UK557 的 USB 串口。波特率对 CDC 传输不影响实际速率，保持默认即可。</li>
     <li><b>确认状态</b>状态灯变绿显示 <code>Connected</code>；终端出现 <code>UK557-WST2I2C-PRO Ready!</code> 即就绪，输入 <code>help</code> 查看命令。</li>
+    <li><b>默认总线 100 kHz</b>连接后页面自动把 I²C 时钟设为 100 kHz，与板载 10 kΩ 上拉匹配；换好上拉后再切 400 kHz / 1 MHz。</li>
     <li><b>（可选）写入落地页</b>点「写入当前网址」，固件把该页 URL 写入 Flash，下次插上自动打开；仅在收到 <code>saved to flash</code> 才算成功。</li>
   </ol>
 </section>
@@ -183,6 +184,7 @@ footer a{color:#67e8f9;text-decoration:none}
     <li><b>写入确认</b>采用 ACK polling 等待内部写周期；校验以「写入后直接校验」为准，必要时读回核对。</li>
     <li><b>批量快路径</b><code>ewb</code> 一次下发多页，显著快于逐条 Hex 命令；大容量写入推荐使用。</li>
     <li><b>吞吐自测</b>一键测写入吞吐，显示 KiB/s、帧数、平均/最慢耗时，作为总线健康度参考。</li>
+    <li><b>吞吐参考</b>400 kHz 下 FRAM 通用底层命令约写 15.4 kB/s、读 12.2 kB/s；AT24C32（32 B 页）<code>ewb</code> 稳态约 11.55 KiB/s。</li>
   </ul>
   <div class="callout warn"><div class="t">标准验证顺序</div>写入 → 直接校验（不读回）→ 读回核对 → 导出 bin 离线 CRC。遇到「读回不同但校验通过」先核对操作顺序。</div>
 </section>
@@ -217,7 +219,7 @@ footer a{color:#67e8f9;text-decoration:none}
       <tr><td class="cell-k">空行</td><td>直接回车</td><td>重复上一条命令。</td></tr>
     </tbody>
   </table></div>
-  <p>示例：<code>help</code> 输出命令清单；<code>status</code> 显示 <code>Bus: I2C | 400kHz | external 10k pull-ups</code>。</p>
+  <p>示例：<code>help</code> 输出命令清单；<code>status</code> 显示 <code>Bus: I2C | 100kHz | external 10k pull-ups</code>。</p>
   <div class="callout note"><div class="t">提示符与返回值</div>常规命令提示符为 <code>I2C&gt;</code>，进入 EEPROM 子 shell 后为 <code>eeprom&gt;</code>。成功与提示信息以命令名开头，失败以 <code>ERROR</code> / <code>WARNING</code> 标注；是否应答请看对应行的 <code>ACK</code> / <code>NACK</code> 与 <code>rc</code> 值。</div>
 
   <h4>5.2 扫描与探测</h4>
@@ -235,7 +237,7 @@ footer a{color:#67e8f9;text-decoration:none}
   <div class="tbl-wrap"><table>
     <thead><tr><th>命令</th><th>语法</th><th>行为 / 返回</th><th>示例</th></tr></thead>
     <tbody>
-      <tr><td class="cell-k">read</td><td><code>read &lt;a&gt; &lt;r&gt; [n]</code></td><td>复合读：先写寄存器指针并保持总线，再重复 START 读 <code>n</code> 字节。<code>n</code> 默认 1，范围 1–128；长读按 ≤16 B 分块。</td><td><code>read 0x68 0x3B 6</code></td></tr>
+      <tr><td class="cell-k">read</td><td><code>read &lt;a&gt; &lt;r&gt; [n]</code></td><td>复合读：先写寄存器指针并保持总线，再重复 START 读 <code>n</code> 字节。<code>n</code> 默认 1，范围 1–128；长读按 SCL 自适应分帧（100 kHz ≤27 B / 400 kHz ≤111 B / 1 MHz ≤128 B）。</td><td><code>read 0x68 0x3B 6</code></td></tr>
       <tr><td class="cell-k">write</td><td><code>write &lt;a&gt; &lt;r&gt; &lt;hex..&gt;</code></td><td>写寄存器指针后连续写入十六进制字节序列，至少 1 字节。</td><td><code>write 0x50 0x00 0x12 0x34</code></td></tr>
       <tr><td class="cell-k">dump</td><td><code>dump &lt;a&gt; [n]</code></td><td>从偏移 0 起连续读，<code>n</code> 默认 256、最大 512，按 16 B 分块输出。</td><td><code>dump 0x50 128</code></td></tr>
       <tr><td class="cell-k">wb</td><td><code>wb &lt;a&gt; &lt;n&gt; [pfx]</code> + 原始字节</td><td>二进制突发写，紧跟命令行的 <code>n</code> 个原始字节由固件同步读取（<code>n</code> ≤ 1024），按 ≤128 B 帧下发；<code>pfx</code> 为每帧前置字节（如 OLED 数据头）。</td><td>由 OLED 页面下发</td></tr>
@@ -263,7 +265,7 @@ footer a{color:#67e8f9;text-decoration:none}
   <div class="tbl-wrap"><table>
     <thead><tr><th>命令</th><th>语法</th><th>说明</th></tr></thead>
     <tbody>
-      <tr><td class="cell-k">read</td><td><code>read &lt;off&gt; [len]</code></td><td>按 16 位偏移读，<code>len</code> 默认 16、最大 64；内部按 ≤16 B 分块。</td></tr>
+      <tr><td class="cell-k">read</td><td><code>read &lt;off&gt; [len]</code></td><td>按 16 位偏移读，<code>len</code> 默认 16、最大 64；内部按 SCL 自适应分帧。</td></tr>
       <tr><td class="cell-k">write</td><td><code>write &lt;off&gt; &lt;hex..&gt;</code></td><td>写入后自动 ACK polling 等待内部写周期完成。</td></tr>
       <tr><td class="cell-k">fill</td><td><code>fill &lt;off&gt; &lt;hex&gt; &lt;len&gt;</code></td><td>用单字节值填充，<code>len</code> 范围 1–64，写完同样等待写周期。</td></tr>
       <tr><td class="cell-k">exit</td><td><code>exit</code> / <code>quit</code></td><td>退出子 shell，返回 <code>I2C&gt;</code>。</td></tr>
@@ -291,7 +293,7 @@ footer a{color:#67e8f9;text-decoration:none}
   <div class="tbl-wrap"><table>
     <thead><tr><th>命令</th><th>语法</th><th>说明</th></tr></thead>
     <tbody>
-      <tr><td class="cell-k">config freq</td><td><code>config freq &lt;hz|400k|1m&gt;</code></td><td>设置 I²C 时钟，接受 10k–1M，<code>400k</code> / <code>1m</code> 为简写。板载 10 kΩ 上拉只适合 ≤100 kHz。</td></tr>
+      <tr><td class="cell-k">config freq</td><td><code>config freq &lt;hz|400k|1m&gt;</code></td><td>设置 I²C 时钟，接受 10k–1M，<code>400k</code> / <code>1m</code> 为简写。板载 10 kΩ 上拉只适合 ≤100 kHz（工具页默认 100 kHz）。</td></tr>
       <tr><td class="cell-k">config save</td><td><code>config save</code></td><td>保存当前配置为 RAM 快照，复位后丢失。</td></tr>
       <tr><td class="cell-k">config load</td><td><code>config load</code></td><td>恢复已保存的 RAM 快照；未保存过会提示先 <code>config save</code>。</td></tr>
       <tr><td class="cell-k">config reset</td><td><code>config reset</code></td><td>清除 RAM 快照。</td></tr>
@@ -300,7 +302,7 @@ footer a{color:#67e8f9;text-decoration:none}
       <tr><td class="cell-k">www default</td><td><code>www default</code></td><td>恢复默认落地页并保存。</td></tr>
     </tbody>
   </table></div>
-  <p>示例：<code>config freq 400k</code> → <code>config save</code>；<code>www https://example.com/tool.html</code>。落地页只有收到 <code>saved to flash</code> 才算写入成功。</p>
+  <p>示例：<code>config freq 100k</code> → <code>config save</code>；<code>www https://example.com/tool.html</code>。落地页只有收到 <code>saved to flash</code> 才算写入成功。</p>
 
   <h4>5.8 行编辑</h4>
   <p>终端按键由固件处理，可在命令行内任意位置修改后再回车发送。</p>
@@ -328,7 +330,7 @@ footer a{color:#67e8f9;text-decoration:none}
 
 </main>
 <footer>
-  UK557 文档中心 &middot; <span class="snapshot">快照 2026-12-21</span><br>
+  UK557 文档中心 &middot; <span class="snapshot">快照 2026-12-31</span><br>
   <a href="https://github.com/pythoniot/WebSerial" target="_blank" rel="noopener">pythoniot/WebSerial</a> &middot; 硬件开源 <b>oshwhub.com/openiic</b>
 </footer>
 </body>

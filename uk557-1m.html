@@ -132,7 +132,7 @@ footer a{color:#67e8f9;text-decoration:none}
     <div class="kicker">一分钟快速入门 / Quick Start</div>
     <h2>UK557 一分钟快速入门</h2>
     <p class="lead">最精简的连接、配置与跑通第一步操作。</p>
-    <div class="meta-row"><span class="meta">连接 → 配置 → 读数</span><span class="meta">需 Chrome / Edge</span><span class="meta">快照 2026-12-21</span></div>
+    <div class="meta-row"><span class="meta">连接 → 配置 → 读数</span><span class="meta">需 Chrome / Edge</span><span class="meta">快照 2026-12-31</span></div>
   </div>
 
 <div class="callout note"><div class="t">目标</div>一分钟内完成<b>连接 → 配置 → 扫到器件 → 读出第一笔数据</b>。只需浏览器，无需安装驱动。</div>
@@ -150,7 +150,7 @@ I2C&gt;</code></pre>
 
 <section class="doc" id="s2">
   <h3><span class="num">02</span>配置（约 10 秒）</h3>
-  <p>默认即可用。如需设置总线速率，在终端输入（按板载 10 kΩ 上拉，建议先用 100 kHz）：</p>
+  <p>工具页连接后默认把总线设为 100 kHz（匹配板载 10 kΩ 上拉）。如需更高速率，先换好上拉再设置：</p>
   <pre><code>config freq 100k      # 或 400k（需 2.2–4.7kΩ 上拉）
 scan                  # 扫描总线上所有器件</code></pre>
   <p>扫描会列出应答地址，例如 <code>Found device at 0x48</code> 表示发现一个器件。</p>
@@ -190,7 +190,7 @@ Hex: 14 E0            # 有符号 16 位 / 256 = 20.875 °C</code></pre>
 
 </main>
 <footer>
-  UK557 文档中心 &middot; <span class="snapshot">快照 2026-12-21</span><br>
+  UK557 文档中心 &middot; <span class="snapshot">快照 2026-12-31</span><br>
   <a href="https://github.com/pythoniot/WebSerial" target="_blank" rel="noopener">pythoniot/WebSerial</a> &middot; 硬件开源 <b>oshwhub.com/openiic</b>
 </footer>
 </body>
