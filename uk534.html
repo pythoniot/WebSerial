@@ -196,6 +196,8 @@
   .card a { color: #67e8f9; text-decoration: none; word-break: break-all; }
   .card a:hover { text-decoration: underline; }
   .card code { font: 11px var(--mono); color: #a5f3fc; background: rgba(8, 51, 68, 0.55); padding: 1px 5px; border-radius: 4px; }
+  .card .cmdbox { margin: 8px 0 6px; padding: 8px 10px; font: 11px/1.55 var(--mono); color: #a5f3fc; background: rgba(8, 51, 68, 0.55); border: 1px solid rgba(34, 211, 238, 0.25); border-radius: 6px; white-space: pre-wrap; word-break: break-all; user-select: all; }
+  .card .cmdnote { display: block; font-size: 11px; line-height: 1.6; color: #64748b; }
 
   footer { border-top: 1px solid var(--border); padding: 10px 24px; text-align: center; font-size: 11px; color: #64748b; }
   footer b { color: #94a3b8; }
@@ -239,7 +241,7 @@
       <span class="matrix-label">Supported<br>adapters</span>
       <div class="chip-row">
         <span class="row-tag">VID:PID</span>
-        <span class="chip plain" title="UK534-USB4I2C（制造商 i2c-tiny-usb，WCID 免驱，CH32 UID 唯一序列号，内核原生识别）">1C40:0534</span>
+        <span class="chip plain" title="UK534-USB4I2C（制造商 i2c-tiny-usb，Windows 装一次 WinUSB 驱动包，CH32 UID 唯一序列号，内核原生识别）">1C40:0534</span>
         <span class="chip plain" title="经典 i2c-tiny-usb / UK534 早期固件（FTDI 借用号）">0403:C631</span>
         <span class="chip plain" title="内核白名单其余兼容设备">1209:0001</span>
       </div>
@@ -304,7 +306,9 @@
     </div>
     <div class="card">
       <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>USB 驱动（WinUSB）</h3>
-      <b>UK534-USB4I2C</b>（<code>1C40:0534</code> or <code>0403:C631</code>）免驱绑定 WinUSB；Linux 由内核 <b>i2c-tiny-usb.c</b> 原生识别。
+      Windows 首次使用需装一次 WinUSB 驱动：以管理员身份打开 PowerShell，粘贴下面命令回车（约 30 秒，自动下载签名驱动包并完成绑定）；窗口出现 <code>RESULT: OK</code> 后刷新本页即可。Linux 由内核 <b>i2c-tiny-usb.c</b> 原生识别，无需安装。
+      <div class="cmdbox">powershell -NoProfile -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/pythoniot/WebSerial/main/install_winusb_uk534.ps1 | iex"</div>
+      <span class="cmdnote">会新增受信任证书 <code>PythonIOT UK534 WinUSB Publisher</code>（可在 <code>certlm.msc</code> 删除）；日志位于 <code>%ProgramData%\UK534_WinUSB</code>。</span>
     </div>
     <div class="card">
       <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>协议与源码</h3>
@@ -6376,7 +6380,7 @@ const I2C_M_RD=0x01;
 const STATUS_IDLE=0, STATUS_ADDRESS_ACK=1, STATUS_ADDRESS_NAK=2;
 
 const FILTERS=[
-  {vendorId:0x1c40, productId:0x0534},  /* UK534-USB4I2C（i2c-tiny-usb 制造商 + WCID + UID 序列号） */
+  {vendorId:0x1c40, productId:0x0534},  /* UK534-USB4I2C（i2c-tiny-usb 制造商 + UID 序列号） */
   {vendorId:0x0403, productId:0xc631},  /* FTDI 借用号：经典 i2c-tiny-usb / UK534 早期固件 */
   {vendorId:0x1209, productId:0x0001},  /* 通用 i2c-tiny-usb (PIDCODE USB4I2C) */
   {vendorId:0x1c0f}, {vendorId:0x2fe3, productId:0x0013}
@@ -6385,15 +6389,15 @@ const FILTERS=[
 /* -------------------------------------------------------------------------
    USB4I2C / i2c-tiny-usb 驱动兼容映射（已固定）
    设备识别以 VID:PID + EP0 协议握手为准，不依赖 iProduct 字符串：
-   UK534-USB4I2C (1C40:0534) 制造商 i2c-tiny-usb，提供 MS OS 1.0/2.0 (WCID)
-   描述符，Windows 免驱自动 WinUSB；Linux 内核 i2c-tiny-usb.c 原生识别。
+   UK534-USB4I2C (1C40:0534) 制造商 i2c-tiny-usb，Windows 需安装签名
+   WinUSB 驱动包（页面「USB 驱动」卡片一条命令）；Linux 内核 i2c-tiny-usb.c 原生识别。
    iSerialNumber 由 CH32 96-bit UID 派生，每块板唯一且稳定，
    多板 i2c-N 按序列号排序绑定，不随枚举/插入顺序漂移。
    EP0 OUT 缺陷已在 SDK dcd_stm32_fsdev.c 根治，Web 侧无需哑写/分片兜底。
    ------------------------------------------------------------------------- */
 const DEVICE_PROFILES=[
   {vid:0x1c40,pid:0x0534,alias:'UK534-USB4I2C',kernel:'i2c-tiny-usb.c',
-   desc:'UK534 USB4I2C（制造商 i2c-tiny-usb，WCID 免驱，UID 唯一序列号，EP0 根治）',
+   desc:'UK534 USB4I2C（制造商 i2c-tiny-usb，WinUSB 驱动包，UID 唯一序列号，EP0 根治）',
    names:['UK534-USB4I2C','UK534-USB42I2C','i2c-tiny-usb','TINYI2C']},
   {vid:0x0403,pid:0xc631,alias:'UK534-USB4I2C / EZ_FT',kernel:'i2c-tiny-usb.c',
    desc:'FTDI 借用号：经典 i2c-tiny-usb / UK534 早期固件（可能附带 CDC 串口接口）',
@@ -6777,10 +6781,10 @@ function firmwareLabel(d){
   const prod=d.productName||'', mfg=d.manufacturerName||'', sn=d.serialNumber||'';
   const bcd=((d.deviceVersionMajor||0)<<8)|(((d.deviceVersionMinor||0)&0x0f)<<4)|(d.deviceVersionSubminor||0);
   if(prod==='UK534-USB4I2C'&&mfg==='i2c-tiny-usb'&&bcd===0x0106&&/^[0-9A-F]{24}$/.test(sn))
-    return 'UK534-USB4I2C（CH32 UID 唯一序列号 + EP0 OUT 根治 + WCID 免驱）';
+    return 'UK534-USB4I2C（CH32 UID 唯一序列号 + EP0 OUT 根治 + WinUSB 驱动包）';
   if(prod==='UK534-USB4I2C'&&mfg==='i2c-tiny-usb'&&bcd===0x0106)
     return 'UK534-USB4I2C（bcdDevice 0x0106；序列号非 UID 格式，请核对）';
-  if(prod==='UK534-USB4I2C'&&mfg==='i2c-tiny-usb'&&bcd===0x0105) return 'UK534-USB4I2C（EP0 OUT 根治 + WCID 免驱，序列号固定）';
+  if(prod==='UK534-USB4I2C'&&mfg==='i2c-tiny-usb'&&bcd===0x0105) return 'UK534-USB4I2C（EP0 OUT 根治，序列号固定）';
   if(prod==='UK534-USB4I2C'||prod==='UK534-USB42I2C') return 'UK534 固件（描述符与量产版不同，建议核对 SDK 补丁）';
   return prod||'i2c-tiny-usb 兼容固件';
 }
@@ -6814,7 +6818,7 @@ function printDeviceInfo(info){
   out('  状态码    : IDLE=0 ADDR_ACK=1 ADDR_NAK=2',A.d);
   out('  主机策略  : '+(compatLegacy?'兼容旧固件 V12（absorb 哑写 + 单笔写 <=8B）':'原生路径（无哑写、无 <=8B 写限制，8B EEPROM 页对齐）'),compatLegacy?A.y:A.g);
   out('  多板绑定  : '+(d&&/^[0-9A-F]{24}$/.test(d.serialNumber||'')?'UID 唯一序列号，i2c-N 按序列号排序分配（与插入顺序无关）':'序列号非 UID 格式；多板时按序列号排序分配 i2c-N'),A.d);
-  out('  Windows   : 1C40:0534 提供 MS OS 1.0/2.0 WCID，自动免驱绑定 WinUSB。',A.d);
+  out('  Windows   : 1C40:0534 需安装 WinUSB 驱动包（本页「USB 驱动」卡片一条命令），绑定后 Service=WinUSB。',A.d);
   out('  Linux     : 内核 '+vid.toLowerCase()+':'+pid.toLowerCase()+' 匹配 i2c-tiny-usb.c -> /dev/i2c-N',A.d);
   if(info) out(`  兼容自检  : ${info.ok?'✓ PASS':'✗ FAIL'} (ECHO=${info.echoOk?'OK':'--'}, GET_FUNC=${info.capsVal!==undefined?'0x'+info.capsVal.toString(16).padStart(8,'0'):'--'})`,info.ok?A.g:A.y);
   else out('  兼容自检  : 尚未执行，点击 Connect 后自动握手验证',A.d);
@@ -7435,7 +7439,7 @@ async function connectReal(){
       const s=await openSlot(d,slots.length);
       if(s) slots.push(s);
     }
-    if(!slots.length){ out('未找到可打开的 UK534 适配器（请确认 WCID/WinUSB 已绑定）。',A.r); return; }
+    if(!slots.length){ out('未找到可打开的 UK534 适配器（请确认已安装 WinUSB 驱动包）。',A.r); return; }
     usbDevices=slots; activeBus=0;
     const s0=usbDevices[0];
     dev=s0.usb; useMock=false; mock=null; lastCompat=null;
@@ -7449,13 +7453,13 @@ async function connectReal(){
     lastCompat=await compatCheck();
     s0.compatChecked=true; s0.compatResult=lastCompat;
     out(`协议握手 (i2c-0): ${lastCompat.ok?'✓ 兼容 i2c-tiny-usb EP0 驱动':'✗ 未响应，请检查 WinUSB 驱动绑定'}`,lastCompat.ok?A.g:A.r);
-    if(!lastCompat.ok) out('Windows: 1C40:0534 应由 WCID 自动绑定 WinUSB；若旧 INF 残留请运行 driver/修复制造商_管理员.cmd，旧 0403:C631 需 Zadig。',A.y);
+    if(!lastCompat.ok) out('Windows: 请先按本页「USB 驱动（WinUSB）」卡片的命令安装 WinUSB 驱动包，装好后刷新本页重试；旧 0403:C631 需 Zadig。',A.y);
     if(usbDevices.length<2) out('只看到 1 块？WebUSB 一次弹窗只授权一个设备：点「+ Add device」（或输入 add）选另一块 UK534；输入 usbscan 查看浏览器授权详情。',A.d);
     out('i2cdetect -l 列出全部总线；bus [N] 切换；i2cget -y 1 0x50 0x00 直接指定 i2c-1；devinfo 查看详情。',A.d);
     redraw();
   }catch(e){
     if(e&&e.name==='NotFoundError') return;
-    out('连接失败: '+e.message+'（Windows 请确认 WCID/WinUSB 已绑定，旧设备需 Zadig；其他页面须先 Disconnect）',A.r);
+    out('连接失败: '+e.message+'（Windows 请确认已安装 WinUSB 驱动包；其他页面须先 Disconnect）',A.r);
   }
 }
 async function addDevice(){
@@ -7641,7 +7645,7 @@ window.addEventListener('load',()=>{
   });
   out('I2C-Tiny-USB Web Terminal v4.0  |  UK534-USB4I2C (1C40:0534)  |  WebUSB + term.js',A.c+A.b);
   out('Mode: Mock  |  AT24C02@0x50  MCP9808@0x18  PCF8583@0x51  |  help',A.d);
-  out('Real: WCID 免驱 WinUSB -> 自动枚举已授权全部 UK534/i2c-tiny-usb（按 UID 序列号稳定分配 i2c-N）',A.d);
+  out('Real: WinUSB 已绑定 -> 自动枚举已授权全部 UK534/i2c-tiny-usb（按 UID 序列号稳定分配 i2c-N）',A.d);
   out('免弹窗策略: 启用网页免弹窗访问_管理员.cmd（Chrome/Edge WebUsbAllowDevicesForUrls）',A.d);
   out('量产验收: selftest 200 (10 项标准 + C2 读后写压测)  |  at24c02 0x50  |  devinfo',A.d);
   out('');
