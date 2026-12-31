@@ -198,9 +198,8 @@
   .card code { font: 11px var(--mono); color: #a5f3fc; background: rgba(8, 51, 68, 0.55); padding: 1px 5px; border-radius: 4px; }
   /* ---------- 文档中心（卡片内链接列表） ---------- */
   .card .doclinks { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 6px; margin-top: 4px; }
-  .card .doclinks a { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 6px 6px; border-radius: 8px; font-size: 11.5px; line-height: 1.5; color: #a5f3fc; text-decoration: none; word-break: normal; white-space: nowrap; background: rgba(8, 51, 68, 0.45); border: 1px solid rgba(34, 211, 238, 0.22); transition: all 0.15s; }
-  .card .doclinks a:hover { text-decoration: none; color: #ecfeff; border-color: var(--cyan); background: rgba(14, 116, 144, 0.45); }
-  .card .doclinks a .ar { font-family: var(--mono); color: #67e8f9; }
+  .card .doclinks a { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 6px 6px; border-radius: 8px; font-size: 12px; font-weight: 600; line-height: 1.5; color: #fff; text-decoration: none; word-break: normal; white-space: nowrap; background: #b45309; border: 1px solid #b45309; transition: all 0.15s; }
+  .card .doclinks a:hover { text-decoration: none; color: #fff; background: #c2610c; border-color: #c2610c; box-shadow: 0 0 12px rgba(251, 191, 36, 0.3); }
 
   /* ---------- USB 驱动（WinUSB）独立栏目 ---------- */
   .driver-sec { margin: 14px 0 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 13px 18px 14px; font-size: 12.5px; line-height: 1.7; color: var(--muted); }
@@ -277,13 +276,13 @@
 <main>
   <div class="toolbar">
     <label for="I2CClock">I2C&nbsp;Clock</label>
-    <select name="clock" id="I2CClock" title="I2C 总线时钟（CMD_SET_DELAY wValue = 500000 / 频率）">
+    <select name="clock" id="I2CClock" title="I2C 总线时钟（CMD_SET_DELAY wValue：10/5/2/1 → 50/100/250/800 kHz）">
       <option value="10">50 kHz</option>
       <option value="5">100 kHz</option>
       <option value="20">25 kHz</option>
       <option value="50">10 kHz</option>
       <option value="2">250 kHz</option>
-      <option value="1">500 kHz</option>
+      <option value="1">800 kHz</option>
     </select>
     <button id="ConnectButton" type="button" disabled>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
@@ -6466,6 +6465,9 @@ const out=(s,color)=>{ if(term){ term.write((color||'')+String(s)+A.reset+'\r\n'
 const ps1=A.g+'i2c-tools:~#'+A.reset+' ';
 
 let term=null, dev=null, useMock=true, mock=null, recipient='interface', usbLogs=[], lastProbeStatus=STATUS_IDLE, warnedIdle=false, lastCompat=null, compatLegacy=false, lastDelayUs=10;
+/* CMD_SET_DELAY wValue → SCL：wValue=1 为器件最快档 800 kHz，其余按 500000/wValue 取整 */
+const delayToHz=us=>(us===1?800000:Math.round(500000/Math.max(1,us)));
+const delayToKhz=us=>Math.round(delayToHz(us)/1000);
 let usbDevices=[], activeBus=0, autoMode=true; /* 多 UK534 总线表：{usb,bus,label,serial,recipient,compatLegacy,lastDelayUs,compatChecked} */
 try{ autoMode=localStorage.getItem('i2ct_auto')!=='0'; }catch(e){}
 const logBox=document.getElementById('BusLog'), logCount=document.getElementById('BusLogCount'),
@@ -6632,7 +6634,7 @@ const driver={
   async setDelay(us){
     await ctrlOut(CMD_SET_DELAY,us&0xffff,0,new Uint8Array(0));
     lastDelayUs=us&0xffff;
-    busLog('OUT',`CMD_SET_DELAY wValue=${lastDelayUs}us (f≈${Math.round(500000/lastDelayUs)}kHz)`);
+    busLog('OUT',`CMD_SET_DELAY wValue=${lastDelayUs}us (f≈${delayToKhz(lastDelayUs)}kHz)`);
   },
   async getStatus(){
     const s=await ctrlIn(CMD_GET_STATUS,0,0,1);
@@ -6872,7 +6874,7 @@ const COMMANDS={
     out('  echo 0x55     ECHO 4字节回环(可选, 内核 probe 不依赖它)');
     out('  caps          读 CMD_GET_FUNC 能力位');
     out('  fwver         读 USB 描述符识别固件版本（兼容 V12 旧指纹）');
-    out('  delay [us]    读/设位延时 (f≈500000/wValue)');
+    out('  delay [us]    读/设位延时 (10/5/2/1us → 50/100/250/800kHz)');
     out('  at24c02 [地址]  AT24C02 一键验收（ECHO/FUNC/DELAY/探测/写读回）');
     out('  selftest [N]   10 项标准检查 + N 轮 C2 读后写压测（默认 200）');
     out('  bench [N]      吞吐基准：连续块读 / EEPROM 页写 / I2C 与 USB 瓶颈（默认 256B）');
@@ -7089,9 +7091,9 @@ const COMMANDS={
     out('兼容模式: compatLegacy='+(compatLegacy?'on — 旧固件 V12（absorb 哑写 + 单笔写 <=8B）':'off — 原生路径（无哑写、无 <=8B 限制）'),compatLegacy?A.y:A.g);
   },
   async delay(a){
-    if(!a.length){ out(`当前位延时: ${lastDelayUs} us (f≈${Math.round(500000/lastDelayUs)}kHz)；运行 delay 10 设置`); return; }
+    if(!a.length){ out(`当前位延时: ${lastDelayUs} us (f≈${delayToKhz(lastDelayUs)}kHz)；运行 delay 10 设置`); return; }
     const us=Math.max(1,num(a[0])); await api.setDelay(us);
-    out(`已设置 CMD_SET_DELAY wValue=${lastDelayUs}us (f≈${Math.round(500000/lastDelayUs)}kHz)`,A.g);
+    out(`已设置 CMD_SET_DELAY wValue=${lastDelayUs}us (f≈${delayToKhz(lastDelayUs)}kHz)`,A.g);
   },
   async at24c02(a){
     const addr=a.length?num(a[0]):0x50;
@@ -7212,7 +7214,7 @@ const COMMANDS={
   },
   async bench(a){
     const N=a.length?Math.max(8,Math.min(2048,Math.floor(num(a[0])||256))):256;
-    const us=Math.max(1,lastDelayUs), f=500000/us;
+    const us=Math.max(1,lastDelayUs), f=delayToHz(us);
     const kb=(bytes,ms)=>ms>0?(bytes/1024/(ms/1000)).toFixed(2):'--';
     out(`=== 吞吐基准 N=${N} B (delay=${us}us, SCL≈${(f/1000).toFixed(1)}kHz, ${useMock?'Mock':'Real WebUSB'}) ===`,A.c+A.b);
     /* USB 往返基线：纯 ECHO 控制传输，不含 I2C 事务 */
@@ -7241,7 +7243,7 @@ const COMMANDS={
     const i2c255ms=9*258/f*1000, i2c255kb=(255*f/(9*258)/1024).toFixed(2);
     out(`  I2C 理论     : 255B 事务 ${i2c255ms.toFixed(2)}ms ≈ ${i2c255kb} KB/s；连续字节≈${(f*8/9/1024).toFixed(2)} KB/s`,A.d);
     out(`  瓶颈判断     : ${i2c255ms>echoMs*2?'I2C 时钟为主（提高 SCL 可显著提速）':'USB 往返为主（提高 SCL 收益有限）'}`,A.y);
-    out('  提示         : 位延时 10/5/2/1us → 50/100/250/500kHz；页面延时为非真机实测值，真机数字以此命令为准。',A.d);
+    out('  提示         : 位延时 10/5/2/1us → 50/100/250/800kHz；页面延时为非真机实测值，真机数字以此命令为准。',A.d);
   },
   async bus(a){
     if(a.length&&/^\d+$/.test(a[0])){ await selectBus(parseInt(a[0],10)); return; }
