@@ -198,6 +198,7 @@
   .card code { font: 11px var(--mono); color: #a5f3fc; background: rgba(8, 51, 68, 0.55); padding: 1px 5px; border-radius: 4px; }
   .card .cmdbox { margin: 8px 0 6px; padding: 8px 10px; font: 11px/1.55 var(--mono); color: #a5f3fc; background: rgba(8, 51, 68, 0.55); border: 1px solid rgba(34, 211, 238, 0.25); border-radius: 6px; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; user-select: all; }
   .card .cmdnote { display: block; font-size: 11px; line-height: 1.6; color: #64748b; }
+  .card .cmdlabel { display: block; margin: 9px 0 0; font-size: 11px; font-weight: 600; color: #94a3b8; letter-spacing: 0.2px; }
 
   footer { border-top: 1px solid var(--border); padding: 10px 24px; text-align: center; font-size: 11px; color: #64748b; }
   footer b { color: #94a3b8; }
@@ -306,9 +307,12 @@
     </div>
     <div class="card">
       <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>USB 驱动（WinUSB）</h3>
-      Windows 首次使用需装一次 WinUSB 驱动：以管理员身份打开 PowerShell，粘贴下面命令回车（约 30 秒，自动下载签名驱动包并完成绑定）；窗口出现 <code>RESULT: OK</code> 后刷新本页即可。Linux 由内核 <b>i2c-tiny-usb.c</b> 原生识别，无需安装。
-      <div class="cmdbox">powershell -NoProfile -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/pythoniot/WebSerial/main/install_winusb_uk534.ps1 | iex"</div>
-      <span class="cmdnote">会新增受信任证书 <code>PythonIOT UK534 WinUSB Publisher</code>（可在 <code>certlm.msc</code> 删除）；日志位于 <code>%ProgramData%\UK534_WinUSB</code>。</span>
+      Windows 首次使用先装一次驱动（约 30 秒，自动下载签名驱动包并完成绑定，不需要 Zadig）；Linux 免装，内核 <b>i2c-tiny-usb.c</b> 原生识别。插上设备后浏览器若没有自动弹出本页也没关系——<b>本页就是安装入口</b>，手动打开 <code>pythoniot.github.io/WebSerial/uk534.html</code> 即可。以管理员身份打开 PowerShell（开始菜单搜索 PowerShell → 右键「以管理员身份运行」），粘贴下面命令回车，看到 <code>RESULT: OK</code> 后刷新本页。
+      <span class="cmdlabel">安装 / 修复</span>
+      <div class="cmdbox">powershell -NoProfile -ExecutionPolicy Bypass -c "irm https://pythoniot.github.io/WebSerial/install_winusb_uk534.ps1 | iex"</div>
+      <span class="cmdlabel">卸载（移除驱动包、设备绑定、注册表缓存与证书，回到未装驱动的干净状态）</span>
+      <div class="cmdbox">powershell -NoProfile -ExecutionPolicy Bypass -c "irm https://pythoniot.github.io/WebSerial/uninstall_winusb_uk534.ps1 | iex"</div>
+      <span class="cmdnote">安装会新增受信任证书 <code>PythonIOT UK534 WinUSB Publisher</code>（卸载命令会一并删除，也可在 <code>certlm.msc</code> 手动删）；日志与记录位于 <code>%ProgramData%\UK534_WinUSB</code>。</span>
     </div>
     <div class="card">
       <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>协议与源码</h3>
