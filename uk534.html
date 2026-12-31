@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>I2C-Tiny-USB Web Terminal · USB4I2C (WebUSB + i2c-tools)</title>
+<title>UK534-USB4I2C I2C-Tiny-USB Web Terminal · WebUSB + i2c-tools</title>
 <meta name="description" content="UK534-USB4I2C WebUSB 终端：浏览器直连 i2c-tiny-usb，兼容 Linux i2c-tools 命令，支持多设备与即插即用。">
-<meta property="og:title" content="I2C-Tiny-USB Web Terminal · UK534-USB4I2C">
+<meta property="og:title" content="UK534-USB4I2C I2C-Tiny-USB Web Terminal">
 <meta property="og:description" content="UK534-USB4I2C WebUSB 落地页与 i2c-tools 兼容终端（Chrome / Edge）。">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://pythoniot.github.io/WebSerial/uk534.html">
@@ -197,8 +197,8 @@
   .card a:hover { text-decoration: underline; }
   .card code { font: 11px var(--mono); color: #a5f3fc; background: rgba(8, 51, 68, 0.55); padding: 1px 5px; border-radius: 4px; }
   /* ---------- 文档中心（卡片内链接列表） ---------- */
-  .card .doclinks { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
-  .card .doclinks a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 8px; font-size: 12px; color: #a5f3fc; text-decoration: none; word-break: normal; background: rgba(8, 51, 68, 0.45); border: 1px solid rgba(34, 211, 238, 0.22); transition: all 0.15s; }
+  .card .doclinks { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 6px; margin-top: 4px; }
+  .card .doclinks a { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 6px 6px; border-radius: 8px; font-size: 11.5px; line-height: 1.5; color: #a5f3fc; text-decoration: none; word-break: normal; white-space: nowrap; background: rgba(8, 51, 68, 0.45); border: 1px solid rgba(34, 211, 238, 0.22); transition: all 0.15s; }
   .card .doclinks a:hover { text-decoration: none; color: #ecfeff; border-color: var(--cyan); background: rgba(14, 116, 144, 0.45); }
   .card .doclinks a .ar { font-family: var(--mono); color: #67e8f9; }
 
@@ -245,7 +245,7 @@
           </svg>
         </div>
         <div>
-          <h1>I2C-Tiny-USB Web Terminal</h1>
+          <h1>UK534-USB4I2C I2C-Tiny-USB Web Terminal</h1>
           <p>WebUSB + i2c-tools 终端（1:1 复刻） &mdash; Chrome / Edge 内核</p>
         </div>
       </div>
@@ -325,9 +325,9 @@
     <div class="card">
       <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>文档中心</h3>
       <div class="doclinks">
-        <a href="uk534-1m.html"><span>1 分钟快速入门</span><span class="ar">→</span></a>
-        <a href="uk534-ds.html"><span>产品手册</span><span class="ar">→</span></a>
-        <a href="uk534-an.html"><span>应用笔记 AN-001</span><span class="ar">→</span></a>
+        <a href="uk534-1m.html"><span>1 分钟快速入门</span></a>
+        <a href="uk534-ds.html"><span>产品手册</span></a>
+        <a href="uk534-an.html"><span>应用笔记 AN-001</span></a>
       </div>
     </div>
   </div>
@@ -360,7 +360,7 @@
 </main>
 
 <footer>
-  I2C-Tiny-USB Web Terminal &middot; term.js (MIT, &copy; 2012-2013 Christopher Jeffrey) &middot; 对齐内核 <b>i2c-tiny-usb.c</b> &middot; OpenSource Hardware at <b>oshwhub.com/openiic</b>
+  UK534-USB4I2C I2C-Tiny-USB Web Terminal &middot; term.js (MIT, &copy; 2012-2013 Christopher Jeffrey) &middot; 对齐内核 <b>i2c-tiny-usb.c</b> &middot; OpenSource Hardware at <b>oshwhub.com/openiic</b>
 </footer>
 
 <script>
@@ -6851,7 +6851,7 @@ function printDeviceInfo(info){
 
 const COMMANDS={
   async help(){
-    out('I2C-Tiny-USB Web Terminal v4.0 — UK534-USB4I2C · 对齐 Linux i2c-tools',A.c+A.b);
+    out('UK534-USB4I2C I2C-Tiny-USB Web Terminal v4.0 · 对齐 Linux i2c-tools',A.c+A.b);
     out('');
     out('总线与探测:',A.y);
     out('  i2cdetect -l                     列出本机全部 UK534 总线（按 UID 序列号稳定分配 i2c-0/1/...）');
@@ -7668,7 +7668,7 @@ window.addEventListener('load',()=>{
     if(ev.target.closest('button,select,input,textarea,a,.term-wrap')) return;
     setTimeout(keepTerminalFocus,0);
   });
-  out('I2C-Tiny-USB Web Terminal v4.0  |  UK534-USB4I2C (1C40:0534)  |  WebUSB + term.js',A.c+A.b);
+  out('UK534-USB4I2C I2C-Tiny-USB Web Terminal v4.0  |  1C40:0534  |  WebUSB + term.js',A.c+A.b);
   out('Mode: Mock  |  AT24C02@0x50  MCP9808@0x18  PCF8583@0x51  |  help',A.d);
   out('Real: WinUSB 已绑定 -> 自动枚举已授权全部 UK534/i2c-tiny-usb（按 UID 序列号稳定分配 i2c-N）',A.d);
   out('免弹窗策略: 启用网页免弹窗访问_管理员.cmd（Chrome/Edge WebUsbAllowDevicesForUrls）',A.d);
