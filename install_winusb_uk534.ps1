@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    UK534-USB4I2C (VID_1C40&PID_0534) one-shot WinUSB driver installer for Windows.
+    UK534-USB4I2C (VID_1C40&PID_0534) one-shot WinUSB driver installer / uninstaller for Windows.
 
 .DESCRIPTION
     Windows does not auto-bind this device to WinUSB (the device does not complete
@@ -13,12 +13,17 @@
       3) trust the publisher certificate in LocalMachine Root + TrustedPublisher
       4) pnputil /add-driver <inf> /install, re-enumerate, verify Service=WinUSB
 
-    Usage (elevated PowerShell; the script self-elevates via UAC otherwise):
-      powershell -NoProfile -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/pythoniot/WebSerial/main/install_winusb_uk534.ps1 | iex"
+    Install (elevated PowerShell; the script self-elevates via UAC otherwise):
+      powershell -NoProfile -ExecutionPolicy Bypass -c "irm https://pythoniot.github.io/WebSerial/install_winusb_uk534.ps1 | iex"
+
+    Uninstall (removes the package, the device binding, the usbflags cache and
+    the signer certificate from LocalMachine My / Root / TrustedPublisher):
+      powershell -NoProfile -ExecutionPolicy Bypass -c "irm https://pythoniot.github.io/WebSerial/uninstall_winusb_uk534.ps1 | iex"
 
     Output files (kept for support):
       %ProgramData%\UK534_WinUSB\install_winusb_uk534.log
       %ProgramData%\UK534_WinUSB\install_record_uk534_winusb_<date>.md
+      %ProgramData%\UK534_WinUSB\uninstall_record_uk534_winusb_<date>.md
 
     Read-only check (nothing changed, no elevation):
       set UK534_CHECK_ONLY=1 before running the same command.
@@ -27,8 +32,10 @@
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 
-$RemoteUrl = 'https://raw.githubusercontent.com/pythoniot/WebSerial/main/install_winusb_uk534.ps1'
-$CheckOnly = ($env:UK534_CHECK_ONLY -eq '1')
+$RemoteUrl    = 'https://pythoniot.github.io/WebSerial/install_winusb_uk534.ps1'
+$UninstallUrl = 'https://pythoniot.github.io/WebSerial/uninstall_winusb_uk534.ps1'
+$CheckOnly    = ($env:UK534_CHECK_ONLY -eq '1')
+$UninstallMode = ($env:UK534_MODE -eq 'uninstall') -or ($env:UK534_UNINSTALL -eq '1')
 
 $DevVid  = '1C40'
 $DevPid  = '0534'
@@ -147,16 +154,21 @@ $isAdmin = Test-Admin
 if (-not $isAdmin -and -not $CheckOnly) {
     Write-Log 'Requesting Administrator privileges (UAC -> Yes)...' 'Cyan'
     try {
-        if ($PSCommandPath -and (Test-Path -LiteralPath $PSCommandPath) -and ((Split-Path -Leaf $PSCommandPath) -like 'install_winusb_uk534*.ps1')) {
+        $modePrefix = ''
+        if ($UninstallMode) { $modePrefix = '$env:UK534_MODE=''uninstall''; ' }
+        if ($PSCommandPath -and (Test-Path -LiteralPath $PSCommandPath) -and ((Split-Path -Leaf $PSCommandPath) -like '*winusb_uk534*.ps1')) {
             $elevArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-NoExit', '-File', ('"' + $PSCommandPath + '"'))
+            if ($UninstallMode) {
+                $elevArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-NoExit', '-Command', ($modePrefix + '& "' + $PSCommandPath + '"'))
+            }
         } else {
-            $elevArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-NoExit', '-Command', ("irm '" + $RemoteUrl + "' | iex"))
+            $elevArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-NoExit', '-Command', ($modePrefix + "irm '" + $RemoteUrl + "' | iex"))
         }
         Start-Process -FilePath 'powershell.exe' -ArgumentList $elevArgs -Verb RunAs -ErrorAction Stop | Out-Null
-        Write-Log 'A new elevated PowerShell window is running the installer. Follow the RESULT line there.' 'Cyan'
+        Write-Log 'A new elevated PowerShell window is running the script. Follow the RESULT line there.' 'Cyan'
     } catch {
         Write-Log ('ELEVATE_FAILED: ' + $_.Exception.Message) 'Red'
-        Write-Log 'Open PowerShell as Administrator and run the install command again.' 'Yellow'
+        Write-Log 'Open PowerShell as Administrator and run the same command again.' 'Yellow'
     }
     exit 0
 }
@@ -181,14 +193,18 @@ if (-not $CheckOnly) {
 }
 
 Write-Log '================================================================' 'Cyan'
-Write-Log ' UK534 WinUSB installer (one-shot, signed driver package)' 'Cyan'
+if ($UninstallMode) {
+    Write-Log ' UK534 WinUSB uninstaller (one-shot)' 'Cyan'
+} else {
+    Write-Log ' UK534 WinUSB installer (one-shot, signed driver package)' 'Cyan'
+}
 Write-Log '================================================================' 'Cyan'
 Write-Log ('time={0}  host={1}  user={2}  admin={3}  target={4}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $env:COMPUTERNAME, $env:USERNAME, $isAdmin, $HwId)
 
 # ======================= 2. Locate device =======================
 $rows = @(Get-DevRows)
 Show-Rows -Title 'initial state' -Rows $rows
-if ($rows.Count -eq 0) {
+if ($rows.Count -eq 0 -and -not $UninstallMode) {
     Write-Log 'UK534 not present. Plug it in now (waiting up to 20 s)...' 'Yellow'
     $deadline = (Get-Date).AddSeconds(20)
     while ((Get-Date) -lt $deadline) {
@@ -199,7 +215,7 @@ if ($rows.Count -eq 0) {
     $rows = @(Get-DevRows)
     Show-Rows -Title 'state after wait' -Rows $rows
 }
-if ($rows.Count -eq 0) {
+if ($rows.Count -eq 0 -and -not $UninstallMode) {
     $script:Result = 'NO_DEVICE: no ' + $HwId + ' present after waiting 20 s.'
     Write-Log ('RESULT: ' + $script:Result) 'Yellow'
     if ($script:TranscriptOn) { try { Stop-Transcript | Out-Null } catch {} }
@@ -216,6 +232,93 @@ if ($CheckOnly) {
     Write-Log ''
     Write-Log 'RESULT: CHECK-ONLY - state listed above (nothing changed).' 'Yellow'
     exit 0
+}
+
+# ======================= 3b. Uninstall =======================
+if ($UninstallMode) {
+    Write-Log ''
+    Write-Log 'Mode: UNINSTALL (driver package, device binding, usbflags cache, signer cert)' 'Cyan'
+
+    # 3b.1 remove driver packages registered for this hardware id
+    $pkgs = @()
+    $oemFiles = Get-ChildItem -Path (Join-Path $env:WINDIR 'INF') -Filter 'oem*.inf' -ErrorAction SilentlyContinue
+    foreach ($f in $oemFiles) {
+        try { $t = Get-Content -LiteralPath $f.FullName -Raw -ErrorAction Stop } catch { continue }
+        if ($t -match [regex]::Escape($Match)) { $pkgs += $f.Name }
+    }
+    if ($pkgs.Count -eq 0) {
+        Write-Log '  driver package: none registered'
+        Add-Step 'delete-driver' ('scan ' + $env:WINDIR + '\INF for ' + $Match) '0' 'none found'
+    } else {
+        foreach ($oem in $pkgs) {
+            Write-Log ('  pnputil /delete-driver ' + $oem + ' /uninstall /force') 'Yellow'
+            $o = & pnputil /delete-driver $oem /uninstall /force 2>&1 | Out-String
+            Add-Step ('delete-driver ' + $oem) ('pnputil /delete-driver ' + $oem + ' /uninstall /force') ([string]$LASTEXITCODE) (($o -replace '\s+', ' ').Trim())
+        }
+    }
+
+    # 3b.2 remove device nodes (present or not)
+    foreach ($r in @(Get-DevRows)) {
+        Write-Log ('  pnputil /remove-device ' + $r.InstanceId) 'Yellow'
+        $o = & pnputil /remove-device $r.InstanceId 2>&1 | Out-String
+        Add-Step 'remove-device' ('pnputil /remove-device ' + $r.InstanceId) ([string]$LASTEXITCODE) (($o -replace '\s+', ' ').Trim())
+    }
+
+    # 3b.3 clear usbflags descriptor cache
+    $cleared = 0
+    $flagRoot = 'HKLM:\SYSTEM\CurrentControlSet\Control\usbflags'
+    Get-ChildItem -Path $flagRoot -ErrorAction SilentlyContinue |
+        Where-Object { $_.PSChildName -like $FlagPfx } |
+        ForEach-Object {
+            Write-Log ('  removing usbflags\' + $_.PSChildName) 'Yellow'
+            Remove-Item -Path $_.PSPath -Recurse -Force -ErrorAction SilentlyContinue
+            $cleared++
+        }
+    Write-Log ('  usbflags cleared: ' + $cleared)
+    Add-Step 'clear-usbflags' ('delete ' + $flagRoot + '\' + $FlagPfx) '0' ('removed ' + $cleared)
+
+    # 3b.4 drop the signer certificate from the machine stores
+    $removedCerts = 0
+    foreach ($store in @('My', 'Root', 'TrustedPublisher')) {
+        $storePath = 'Cert:\LocalMachine\' + $store
+        $certs = @(Get-ChildItem -Path $storePath -ErrorAction SilentlyContinue |
+                   Where-Object { $_.Subject -eq $SignerSubject })
+        foreach ($c in $certs) {
+            try {
+                Remove-Item -Path $c.PSPath -Force -ErrorAction Stop
+                $removedCerts++
+                Write-Log ('  certificate removed from LocalMachine\' + $store + ' (thumb ' + $c.Thumbprint + ')') 'Yellow'
+                Add-Step ('remove-cert ' + $store) ($storePath + ' ' + $SignerSubject) '0' ('thumb ' + $c.Thumbprint)
+            } catch {
+                Add-Step ('remove-cert ' + $store) ($storePath + ' ' + $SignerSubject) '1' $_.Exception.Message
+            }
+        }
+    }
+    Write-Log ('  certificates removed: ' + $removedCerts)
+
+    # 3b.5 rescan so the device falls back to the unbound (other device) state
+    $o3 = & pnputil /scan-devices 2>&1 | Out-String
+    Add-Step 'scan-devices' 'pnputil /scan-devices' ([string]$LASTEXITCODE) (($o3 -replace '\s+', ' ').Trim())
+
+    # 3b.6 verify: no package, no certificate, not bound to WinUSB
+    $leftPkg = 0
+    foreach ($f in @(Get-ChildItem -Path (Join-Path $env:WINDIR 'INF') -Filter 'oem*.inf' -ErrorAction SilentlyContinue)) {
+        try { $t = Get-Content -LiteralPath $f.FullName -Raw -ErrorAction Stop } catch { continue }
+        if ($t -match [regex]::Escape($Match)) { $leftPkg++ }
+    }
+    $leftCert = 0
+    foreach ($store in @('My', 'Root', 'TrustedPublisher')) {
+        $leftCert += @(Get-ChildItem -Path ('Cert:\LocalMachine\' + $store) -ErrorAction SilentlyContinue |
+                       Where-Object { $_.Subject -eq $SignerSubject }).Count
+    }
+    $boundAfter = Test-Bound
+    if ($leftPkg -eq 0 -and $leftCert -eq 0 -and -not $boundAfter) {
+        $script:Result = 'OK - uninstalled (no package, no certificate, device unbound)'
+        Write-Log $script:Result 'Green'
+    } else {
+        $script:Result = 'UNINSTALL_INCOMPLETE (packages=' + $leftPkg + ' certs=' + $leftCert + ' bound=' + $boundAfter + ')'
+        Write-Log $script:Result 'Yellow'
+    }
 }
 
 # ======================= 4. Install =======================
@@ -350,7 +453,7 @@ $UsbFlagsAfter = Get-UsbFlagsText
 
 if ($WorkDir) {
     $sb = New-Object System.Text.StringBuilder
-    [void]$sb.AppendLine('# UK534 WinUSB install record (one-shot online installer)')
+    [void]$sb.AppendLine('# UK534 WinUSB ' + $(if ($UninstallMode) { 'uninstall' } else { 'install' }) + ' record (one-shot online script)')
     [void]$sb.AppendLine('')
     [void]$sb.AppendLine('| Item | Value |')
     [void]$sb.AppendLine('|---|---|')
@@ -396,10 +499,16 @@ if ($WorkDir) {
     [void]$sb.AppendLine('')
     [void]$sb.AppendLine('## Command')
     [void]$sb.AppendLine('```powershell')
-    [void]$sb.AppendLine('powershell -NoProfile -ExecutionPolicy Bypass -c "irm ' + $RemoteUrl + ' | iex"')
+    if ($UninstallMode) {
+        [void]$sb.AppendLine('powershell -NoProfile -ExecutionPolicy Bypass -c "irm ' + $UninstallUrl + ' | iex"')
+    } else {
+        [void]$sb.AppendLine('powershell -NoProfile -ExecutionPolicy Bypass -c "irm ' + $RemoteUrl + ' | iex"')
+    }
     [void]$sb.AppendLine('```')
     try {
-        $rec = Join-Path $WorkDir ('install_record_uk534_winusb_{0}.md' -f (Get-Date -Format 'yyyy-MM-dd'))
+        $recName = 'install_record_uk534_winusb_{0}.md'
+        if ($UninstallMode) { $recName = 'uninstall_record_uk534_winusb_{0}.md' }
+        $rec = Join-Path $WorkDir ($recName -f (Get-Date -Format 'yyyy-MM-dd'))
         Set-Content -Path $rec -Value $sb.ToString() -Encoding ASCII
         Write-Log ('Record written: ' + $rec) 'Cyan'
     } catch {
