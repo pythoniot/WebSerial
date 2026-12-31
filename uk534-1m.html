@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UK534 1 分钟快速入门 · USB4I2C</title>
+<link rel="canonical" href="https://pythoniot.github.io/WebSerial/uk534-1m.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Cpath d='M8 11h4l3 10h2l3-10h4' stroke='%2322d3ee' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0f172a;--panel:#1e293b;--panel-2:#0b1220;--border:#334155;
+  --text:#e2e8f0;--muted:#94a3b8;--cyan:#22d3ee;--cyan-dark:#0891b2;
+  --green:#34d399;--red:#f87171;--amber:#fbbf24;--blue:#60a5fa;
+  --mono:'JetBrains Mono','Cascadia Mono',Consolas,'Courier New',monospace;
+  --content-max:1180px;
+}
+@media(min-width:1600px){:root{--content-max:1400px}}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1100px 500px at 85% -10%,rgba(34,211,238,.07),transparent 60%),
+             radial-gradient(900px 500px at -10% 110%,rgba(34,211,238,.05),transparent 60%),var(--bg);
+  color:var(--text);font-family:system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  min-height:100vh;display:flex;flex-direction:column;line-height:1.7;
+}
+.wrap{width:100%;max-width:var(--content-max);margin:0 auto;padding:0 24px}
+@media(max-width:640px){.wrap{padding:0 14px}}
+
+/* Header —— 与 WebSerial 页头同构 */
+header{border-bottom:1px solid var(--border);background:rgba(15,23,42,.85);padding:12px 0;position:sticky;top:0;z-index:20}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:22px 40px;flex-wrap:wrap}
+.header-top{display:flex;align-items:center;gap:16px;min-height:40px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#0e7490,#164e63);border:1px solid rgba(34,211,238,.4);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand h1{font-size:16px;font-weight:700;margin:0;letter-spacing:.2px}
+.brand p{margin:2px 0 0;font-size:11px;color:var(--muted)}
+.docnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+.docnav a{font-size:11px;font-family:var(--mono);text-decoration:none;padding:5px 11px;border-radius:999px;color:#93a4bb;background:rgba(51,65,85,.4);border:1px solid #3d4d63;transition:all .15s}
+.docnav a:hover{color:#ecfeff;background:rgba(14,116,144,.55);border-color:var(--cyan)}
+.docnav a.active{color:#a5f3fc;background:rgba(8,51,68,.6);border-color:rgba(34,211,238,.45);box-shadow:0 0 10px rgba(34,211,238,.18)}
+.docnav a.back{color:#67e8f9;border-color:rgba(34,211,238,.5);background:rgba(8,51,68,.45)}
+@media(max-width:900px){.docnav{margin-left:0}}
+@media(max-width:1100px){.dochero .lead{flex-basis:100%;min-width:0}}
+@media(max-width:900px){.toc{flex-wrap:wrap}.toc a{flex:1 1 45%}}
+
+main{flex:1;width:100%;max-width:var(--content-max);margin:0 auto;padding:26px 24px 40px}
+@media(max-width:640px){main{padding:18px 14px 30px}}
+
+/* 文档头 */
+.dochero{padding:6px 0 20px;border-bottom:1px solid var(--border);margin-bottom:26px;display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 14px}
+.dochero .kicker{flex-basis:100%;font:700 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin-bottom:2px}
+.dochero h2{font-size:25px;font-weight:800;margin:0;letter-spacing:.2px;white-space:nowrap;flex-shrink:0}
+@media(max-width:640px){.dochero h2{font-size:23px}}
+.dochero .lead{color:var(--muted);font-size:13.5px;max-width:none;margin:0;flex:1;min-width:160px}
+.meta-row{display:flex;flex-wrap:nowrap;gap:6px;margin-top:0;flex-shrink:0}
+.meta{font:10.5px/1.4 var(--mono);padding:3px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+.meta b{color:var(--cyan)}
+
+/* 章节 */
+section.doc{margin:0 0 34px;scroll-margin-top:70px}
+section.doc>h3{font-size:19px;font-weight:750;margin:0 0 14px;padding-bottom:9px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+section.doc>h3 .num{font:700 12px/1 var(--mono);color:#0b1220;background:var(--cyan);border-radius:6px;padding:5px 8px}
+section.doc h4{font-size:15px;font-weight:700;margin:22px 0 10px;color:#a5f3fc}
+p{margin:0 0 13px;font-size:14px;color:#cbd5e1}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:0 0 7px;font-size:14px;color:#cbd5e1}
+b,strong{color:#f1f5f9}
+code{font-family:var(--mono);font-size:12.5px;background:rgba(8,51,68,.6);border:1px solid rgba(34,211,238,.18);color:#a5f3fc;border-radius:5px;padding:1px 6px;white-space:nowrap}
+pre{background:#05080f;border:1px solid var(--border);border-radius:10px;padding:14px 16px;overflow:auto;margin:0 0 16px;box-shadow:inset 0 0 30px rgba(0,0,0,.35)}
+pre code{background:none;border:0;color:#cbd5e1;padding:0;font-size:12.5px;line-height:1.65;white-space:pre}
+
+/* 表格 */
+.tbl-wrap{overflow:auto;margin:0 0 18px;border:1px solid var(--border);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}
+th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+thead th{background:rgba(8,51,68,.55);color:#a5f3fc;font-weight:700;font-size:12px;letter-spacing:.02em;white-space:nowrap}
+tbody tr:nth-child(even){background:rgba(30,41,59,.45)}
+tbody tr:last-child td{border-bottom:0}
+td code{font-size:12px}
+.cell-k{color:#e2e8f0;font-weight:600}
+.diff-ok{color:var(--green);font-weight:600}
+.diff-warn{color:var(--amber);font-weight:600}
+.diff-bad{color:var(--red);font-weight:600}
+
+/* 提示块 */
+.callout{border:1px solid var(--border);border-left:3px solid var(--cyan);border-radius:10px;padding:13px 16px;margin:0 0 18px;background:rgba(30,41,59,.55);font-size:13.5px;color:#cbd5e1}
+.callout .t{font-weight:700;color:#a5f3fc;margin-bottom:4px;display:flex;align-items:center;gap:7px}
+.callout.warn{border-left-color:var(--amber);background:rgba(120,53,15,.16)}
+.callout.warn .t{color:#fcd34d}
+.callout.note{border-left-color:var(--blue);background:rgba(30,58,95,.28)}
+.callout.note .t{color:#93c5fd}
+
+/* 徽标 */
+.badge{display:inline-block;font:700 11px/1.3 var(--mono);padding:3px 9px;border-radius:999px;vertical-align:middle}
+.badge.ok{color:#a7f3d0;background:rgba(6,78,59,.5);border:1px solid rgba(52,211,153,.4)}
+.badge.soon{color:#fde68a;background:rgba(120,53,15,.4);border:1px solid rgba(251,191,36,.4)}
+.badge.info{color:#a5f3fc;background:rgba(8,51,68,.6);border:1px solid rgba(34,211,238,.35)}
+
+/* 目录卡 */
+.toc{display:flex;flex-wrap:nowrap;gap:7px;margin:0 0 28px}
+.toc a{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 8px;background:var(--panel);border:1px solid var(--border);border-radius:10px;text-decoration:none;color:var(--text);font-size:12px;transition:all .15s;flex:1;min-width:0;white-space:nowrap}
+.toc a:hover{border-color:var(--cyan);background:rgba(14,116,144,.28)}
+.toc a .n{font:700 11px/1 var(--mono);color:var(--cyan);background:rgba(8,51,68,.7);border-radius:5px;padding:4px 7px}
+
+/* 步骤 */
+.steps{counter-reset:step;margin:0 0 18px;padding:0;list-style:none}
+.steps li{counter-increment:step;position:relative;padding:0 0 18px 44px;margin:0}
+.steps li::before{content:counter(step);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#0e7490,#164e63);border:1px solid rgba(34,211,238,.4);color:#e2e8f0;font:700 14px/30px var(--mono);text-align:center}
+.steps li b{display:block;margin-bottom:3px;color:#a5f3fc}
+
+footer{border-top:1px solid var(--border);padding:16px 24px;text-align:center;font-size:11px;color:#64748b;line-height:1.8}
+footer b{color:#94a3b8}
+footer a{color:#67e8f9;text-decoration:none}
+.snapshot{font:11px var(--mono);color:#64748b}
+
+
+/* ---- UK534 doc pages: overrides & additions ---- */
+.toc{flex-wrap:wrap}
+.toc a{flex:1 1 160px;min-width:0;white-space:normal;line-height:1.35;text-align:left;justify-content:flex-start;padding:9px 10px}
+.toc a .n{flex:none}
+section.doc h5{font-size:13.5px;font-weight:700;margin:18px 0 8px;color:#7dd3fc}
+.callout p{margin:0 0 6px}
+.callout p:last-child{margin-bottom:0}
+figure.fig{margin:4px 0 18px;padding:10px;background:#fff;border:1px solid var(--border);border-radius:12px;overflow:auto}
+figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap header-inner">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" style="width:22px;height:22px"><path d="M4 8h3l3 8h4l3-8h3"/></svg>
+        </div>
+        <div><h1>UK534 文档中心</h1><p>UK534-USB4I2C · USB → I²C 桥接器</p></div>
+      </div>
+    </div>
+    <nav class="docnav"><a href="uk534-1m.html" class="active">1分钟快速入门</a><a href="uk534-ds.html" class="">产品手册</a><a href="uk534-an.html" class="">应用笔记AN-001</a><a href="uk534.html" class="back">← 返回控制台</a></nav>
+  </div>
+</header>
+<main>
+  <div class="dochero">
+    <div class="kicker">快速入门 / Quick Start</div>
+    <h2>UK534 快速上手指南</h2>
+    <p class="lead">一页纸跑通：接 USB → Web 落地页 / 在线终端 → 驱动确认 → 扫描地址 → 读写 1 字节</p>
+    <div class="meta-row"><span class="meta">v27.3</span><span class="meta">VID:PID 1C40:0534</span><span class="meta">bcdDevice 0x0110</span><span class="meta">快照 2026-12-31</span></div>
+  </div>
+
+  <div class="toc">
+    <a href="#s1"><span class="n">01</span>准备与接线（上电前 1 分钟）</a><a href="#s2"><span class="n">02</span>接上 USB（10 秒）</a><a href="#s3"><span class="n">03</span>打开 Web 落地页 / 在线终端（30 秒）</a><a href="#s4"><span class="n">04</span>驱动确认（插上即用；异常时才处理）</a><a href="#s5"><span class="n">05</span>扫描从机地址</a><a href="#s6"><span class="n">06</span>最小应用：写入 1 字节并读回</a><a href="#s7"><span class="n">07</span>故障排查</a>
+  </div>
+
+
+
+<section class="doc" id="s1">
+  <h3><span class="num">01</span>准备与接线（上电前 1 分钟）</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>物品</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">UK534 适配器</td>
+<td>标准板（SCL = PB10，SDA = PB11）或 QT Py 兼容板（SCL = PB6，SDA = PB7），按实物型号接线</td>
+</tr>
+<tr>
+<td class="cell-k">从机模块</td>
+<td>推荐 <strong>AT24C02</strong> EEPROM（地址 <code>0x50</code>，1 字节地址），本指南以它为例</td>
+</tr>
+<tr>
+<td class="cell-k">上拉电阻</td>
+<td>≤100 kHz：4.7 kΩ ×2；250 kHz：2.2–4.7 kΩ；<strong>800 kHz：2.2 kΩ 或 1.5 kΩ</strong>。模块自带 4.7 kΩ 时，高速档需更换</td>
+</tr>
+<tr>
+<td class="cell-k">USB 线</td>
+<td>必须带数据线，纯充电线不枚举</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>UK534 标准板</th>
+<th>QT Py 兼容板</th>
+<th>接到 AT24C02 模块</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">SCL = PB10</td>
+<td>SCL = PB6</td>
+<td>SCL</td>
+</tr>
+<tr>
+<td class="cell-k">SDA = PB11</td>
+<td>SDA = PB7</td>
+<td>SDA</td>
+</tr>
+<tr>
+<td class="cell-k">GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td class="cell-k">—</td>
+<td>—</td>
+<td>VCC 接 3.3 V</td>
+</tr>
+</tbody>
+</table></div>
+<p>SCL / SDA 为开漏，<strong>上拉必须外接</strong>（本产品无内置上拉、无指示灯）；上拉电源取 3.3 V。</p>
+</section>
+<section class="doc" id="s2">
+  <h3><span class="num">02</span>接上 USB（10 秒）</h3>
+<p>用数据线把 UK534 接到电脑，等待约 1–2 秒枚举完成。正常表现：<strong>设备不产生 COM 口，Windows 自动绑定 WinUSB，Chrome / Edge 随即弹出在线落地页通知</strong>。</p>
+<ul>
+<li>Windows：设备管理器 →「通用串行总线设备」出现 <strong>UK534-USB4I2C</strong>（服务 <code>WinUSB</code>），无黄色感叹号，无需安装任何驱动。</li>
+<li>Linux：<code>lsusb</code> 出现 <code>ID 1c40:0534</code>。</li>
+</ul>
+</section>
+<section class="doc" id="s3">
+  <h3><span class="num">03</span>打开 Web 落地页 / 在线终端（30 秒）</h3>
+<ol>
+<li>插上 UK534 后，Chrome / Edge 会弹出设备通知，点击即跳到 <code>https://pythoniot.github.io/WebSerial/uk534.html</code>；也可随时手动打开该网址（<strong>本页就是入口，不依赖自动弹出</strong>）。</li>
+<li>点页面上的 <strong>Connect</strong> → 在浏览器弹窗中选 <strong>UK534-USB4I2C</strong> → 允许。</li>
+<li>连接成功：页面自动枚举本机全部已授权的 UK534，按序列号稳定分配 <code>i2c-0</code>、<code>i2c-1</code>…；终端即可输入命令。</li>
+<li>可选免弹窗：运行 <code>i2c-tiny-usb-webterminal/enable_chrome_policy_user.ps1</code>，重启浏览器后自动连接已授权设备。</li>
+</ol>
+</section>
+<section class="doc" id="s4">
+  <h3><span class="num">04</span>驱动确认（插上即用；异常时才处理）</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>电脑系统</th>
+<th>驱动来源</th>
+<th>确认方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">Windows</td>
+<td><strong>系统内置 <code>winusb.sys</code></strong>：设备声明 MS OS 2.0 兼容 ID <code>USB\MS_COMP_WINUSB</code>，Windows 自动绑定，零安装</td>
+<td>设备管理器 → UK534-USB4I2C → 属性 → 驱动程序：WinUSB；无感叹号</td>
+</tr>
+<tr>
+<td class="cell-k">Linux</td>
+<td>内核自带 <code>i2c-tiny-usb</code>，按 <code>1C40:0534</code> 自动匹配</td>
+<td><code>i2cdetect -l</code> 出现 <code>i2c-tiny-usb</code>；<code>dmesg \| tail</code> 可见绑定日志</td>
+</tr>
+<tr>
+<td class="cell-k">Linux 权限</td>
+<td>访问 <code>/dev/i2c-N</code> 默认需 root</td>
+<td>命令加 <code>sudo</code>，或 <code>sudo usermod -aG i2c $USER</code> 后重新登录</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Windows 异常兜底 / 重装 / 卸载（仅当出现黄色感叹号、装过旧版本或驱动被清理过时才需要；管理员 PowerShell）</strong>：</p>
+<pre><code class="language-powershell"># 兜底安装 / 修复（先清 usbflags 缓存，再写入签名 WinUSB 驱动包）
+powershell -NoProfile -ExecutionPolicy Bypass -c &quot;irm https://pythoniot.github.io/WebSerial/install_winusb_uk534.ps1 | iex&quot;
+
+# 卸载（移除驱动包、设备绑定、缓存与证书）
+powershell -NoProfile -ExecutionPolicy Bypass -c &quot;irm https://pythoniot.github.io/WebSerial/uninstall_winusb_uk534.ps1 | iex&quot;
+</code></pre>
+<p>两条命令与在线页面同在 <code>pythoniot.github.io</code> 域名下（不依赖 <code>raw.githubusercontent.com</code>）。在线命令使用内置预签名驱动包（不依赖 Windows SDK），窗口出现 <code>RESULT: OK</code> 即成功；安装证书 <code>PythonIOT UK534 WinUSB Publisher</code> 入本机受信任根与受信任发布者，卸载命令会一并删除；日志位于 <code>%ProgramData%\UK534_WinUSB</code>。卸载成功后设备回到「其他设备」未绑定状态（属正常）；重新插拔让 Windows 重新探测即可，如仍带黄色感叹号再重跑安装命令。</p>
+<p>本地安装器（工作区 <code>uk534_winusb_install\</code>，目标固定 <code>USB\VID_1C40&amp;PID_0534</code>，日志 <code>install_winusb_uk534.log</code> 与 <code>安装记录_UK534_WinUSB_PowerShell_&lt;日期&gt;.md</code>）：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>命令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">一键安装 / 重建</td>
+<td>双击 <code>uk534_winusb_install\Install_UK534_WinUSB.cmd</code>（UAC 点“是”）</td>
+</tr>
+<tr>
+<td class="cell-k">管理员 PowerShell</td>
+<td><code>powershell -NoProfile -ExecutionPolicy Bypass -File .\install_winusb_uk534.ps1 -WaitSeconds 20</code></td>
+</tr>
+<tr>
+<td class="cell-k">只读体检（不提权、不写文件）</td>
+<td><code>powershell -NoProfile -ExecutionPolicy Bypass -File .\install_winusb_uk534.ps1 -CheckOnly</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>本地安装器分两阶段：阶段 1 删同 VID:PID 冲突 OEM 包 → 清 <code>usbflags\1C400534*</code> → 重枚举；阶段 2 生成 <code>driver\uk534_winusb.inf</code> → <code>makecat</code> 编目 → 自签名证书（入受信任根与受信任发布者）→ <code>signtool</code> 签 <code>uk534_winusb.cat</code> → <code>pnputil /add-driver /install</code> → 校验 <code>DEVPKEY_Device_Service = WinUSB</code>。正常情况下无需运行：v27.3 插上即由系统内置 WinUSB 自动绑定（实测 <code>CompatibleIds</code> 含 <code>USB\MS_COMP_WINUSB</code>、<code>Status=OK</code>、<code>Service=WINUSB</code>）。全程无需 Zadig。</p>
+</section>
+<section class="doc" id="s5">
+  <h3><span class="num">05</span>扫描从机地址</h3>
+<p><strong>Web 终端</strong>（也可直接点页面上的 <code>i2cdetect</code> 快捷按钮）：</p>
+<pre><code>i2cdetect -y 0
+</code></pre>
+<p><strong>Linux 命令行</strong>：</p>
+<pre><code class="language-bash">i2cdetect -l          # 确认适配器，记下总线号（通常 i2c-0）
+sudo i2cdetect -y 0
+</code></pre>
+<p>预期：<code>0x50</code> 位置显示 <code>50</code>（AT24C02）。整屏 <code>--</code> 说明从机无应答，按 §6 排查。</p>
+</section>
+<section class="doc" id="s6">
+  <h3><span class="num">06</span>最小应用：写入 1 字节并读回</h3>
+<p>以下命令在 <strong>Web 终端</strong>与 <strong>Linux 命令行</strong>完全一致：</p>
+<pre><code>i2cset -y 0 0x50 0x00 0xA5    # 向地址 0x00 写入 0xA5
+sleep 0.01                    # AT24C02 写周期约 5 ms；Web 终端稍等再执行下一条即可
+i2cget -y 0 0x50 0x00         # 读回
+</code></pre>
+<p>预期输出 <code>0xa5</code> —— 最小应用跑通。</p>
+<p>Web 终端更省事的一键验收：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>命令</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k"><code>at24c02 0x50</code></td>
+<td>AT24C02 一键验收（回环、功能位、延时、探测、写读回）</td>
+</tr>
+<tr>
+<td class="cell-k"><code>selftest 200</code></td>
+<td>10 项标准检查 + 200 轮读后写</td>
+</tr>
+<tr>
+<td class="cell-k"><code>bench</code></td>
+<td>吞吐基准</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout note"><div class="t">说明</div><p>改用 MB85RC256V（32 KB FeRAM，2 字节地址）时，地址指针与数据必须放在<strong>同一笔传输</strong>：<code>i2ctransfer -y 0 w3@0x50 0x01 0x00 0xA5</code> 写入；<code>i2ctransfer -y 0 w2@0x50 0x01 0x00 r1</code> 读回（返回 <code>0xa5</code>）。</p></div>
+</section>
+<section class="doc" id="s7">
+  <h3><span class="num">07</span>故障排查</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">插入后毫无反应</td>
+<td>换带数据的 USB 线；换 USB 口；确认设备管理器 / <code>lsusb</code> 是否出现 <code>1C40:0534</code></td>
+</tr>
+<tr>
+<td class="cell-k">Windows 黄色感叹号 / 未知设备</td>
+<td>多为旧版本 <code>usbflags</code> 缓存或驱动被清理：运行 §3 的在线安装命令（或双击 <code>uk534_winusb_install\Install_UK534_WinUSB.cmd</code>）清缓存并重建绑定；仍不行：拔插后重试，或设备管理器卸载设备后重跑命令</td>
+</tr>
+<tr>
+<td class="cell-k">浏览器不弹落地页通知</td>
+<td>先手动打开 §2 网址（本页即入口）；确认使用 Chrome / Edge、站点设置中 USB 设备已允许；若设备管理器里有黄色感叹号，按 §3 兜底命令处理后重插</td>
+</tr>
+<tr>
+<td class="cell-k">Connect 弹窗里看不到设备</td>
+<td>设备被其他页面或程序占用（关闭其它终端页；Linux 上先不要用 <code>/dev/i2c</code>）；Windows 确认已是 WinUSB</td>
+</tr>
+<tr>
+<td class="cell-k"><code>i2cdetect</code> 全是 <code>--</code></td>
+<td>查 SCL / SDA / GND 接线；上拉是否接到 3.3 V；总线号是否写对（<code>i2cdetect -l</code>）</td>
+</tr>
+<tr>
+<td class="cell-k">读回 <code>0xFF</code> 且报 NAK</td>
+<td>从机未接或地址不对，先 <code>i2cdetect</code> 确认地址</td>
+</tr>
+<tr>
+<td class="cell-k">800 kHz 下读写异常</td>
+<td>4.7 kΩ 上拉在 800 kHz 下上升时间超限 → 换 2.2 kΩ / 1.5 kΩ，缩短走线</td>
+</tr>
+<tr>
+<td class="cell-k">Linux <code>Permission denied</code></td>
+<td>命令前加 <code>sudo</code>，或加入 <code>i2c</code> 组后重新登录</td>
+</tr>
+</tbody>
+</table></div>
+<p>性能速查（800 kHz 四档之最高档，MB85RC256V 32 KB 全片校验 <code>mismatch=0</code>）：WinUSB 原生主机写 <strong>69.13 KB/s</strong> / 读 <strong>63.38 KB/s</strong>（理论值 79.6% / 73.0%）；Chrome WebUSB 写 <strong>63.05 KB/s</strong> / 读 <strong>53.61 KB/s</strong>；Linux 内核主机写 <strong>36.26 KB/s</strong> / 读 <strong>23.52 KB/s</strong>。四档完整数据（50 / 100 / 250 / 800 kHz）与规格见产品手册 §6 与 AN-001 §3。</p>
+</section>
+</main>
+<footer>
+  UK534 文档中心 &middot; <span class="snapshot">UK534-USB4I2C · 快照 2026-12-31</span><br>
+  <a href="uk534.html">在线终端</a> &middot; <a href="https://github.com/pythoniot/WebSerial" target="_blank" rel="noopener">pythoniot/WebSerial</a> &middot; 硬件开源 <b>oshwhub.com/openiic</b>
+</footer>
+</body>
+</html>
