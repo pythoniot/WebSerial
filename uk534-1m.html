@@ -134,7 +134,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
         <div class="brand-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" style="width:22px;height:22px"><path d="M4 8h3l3 8h4l3-8h3"/></svg>
         </div>
-        <div><h1>UK534 文档中心</h1><p>UK534-USB4I2C · USB → I²C 桥接器</p></div>
+        <div><h1>UK534-USB4I2C 文档中心</h1><p>USB → I²C 主机适配专用芯片</p></div>
       </div>
     </div>
     <nav class="docnav"><a href="uk534-1m.html" class="active">1分钟快速入门</a><a href="uk534-ds.html" class="">产品手册</a><a href="uk534-an.html" class="">应用笔记AN-001</a><a href="uk534.html" class="back">← 返回控制台</a></nav>
@@ -143,13 +143,13 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <main>
   <div class="dochero">
     <div class="kicker">快速入门 / Quick Start</div>
-    <h2>UK534 快速上手指南</h2>
-    <p class="lead">一页纸跑通：接 USB → Web 落地页 / 在线终端 → 驱动确认 → 扫描地址 → 读写 1 字节</p>
-    <div class="meta-row"><span class="meta">v27.3</span><span class="meta">VID:PID 1C40:0534</span><span class="meta">bcdDevice 0x0110</span><span class="meta">快照 2026-12-31</span></div>
+    <h2>UK534-USB4I2C 快速上手指南</h2>
+    <p class="lead">一页纸跑通：接 USB → 打开在线终端 → 确认识别 → 扫描地址 → 读写 1 字节</p>
+    <div class="meta-row"><span class="meta">Rev 1.0</span><span class="meta">VID:PID 1C40:0534</span><span class="meta">bcdDevice 0x0110</span><span class="meta">器件版本 1.10</span></div>
   </div>
 
   <div class="toc">
-    <a href="#s1"><span class="n">01</span>准备与接线（上电前 1 分钟）</a><a href="#s2"><span class="n">02</span>接上 USB（10 秒）</a><a href="#s3"><span class="n">03</span>打开 Web 落地页 / 在线终端（30 秒）</a><a href="#s4"><span class="n">04</span>驱动确认（插上即用；异常时才处理）</a><a href="#s5"><span class="n">05</span>扫描从机地址</a><a href="#s6"><span class="n">06</span>最小应用：写入 1 字节并读回</a><a href="#s7"><span class="n">07</span>故障排查</a>
+    <a href="#s1"><span class="n">01</span>准备与接线（上电前 1 分钟）</a><a href="#s2"><span class="n">02</span>接上 USB（10 秒）</a><a href="#s3"><span class="n">03</span>打开在线终端（30 秒）</a><a href="#s4"><span class="n">04</span>系统识别确认（插上即用；异常时才处理）</a><a href="#s5"><span class="n">05</span>扫描从机地址</a><a href="#s6"><span class="n">06</span>最小应用：写入 1 字节并读回</a><a href="#s7"><span class="n">07</span>故障排查</a>
   </div>
 
 
@@ -166,7 +166,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <tbody>
 <tr>
 <td class="cell-k">UK534 适配器</td>
-<td>标准板（SCL = PB10，SDA = PB11）或 QT Py 兼容板（SCL = PB6，SDA = PB7），按实物型号接线</td>
+<td>标准型（SCL = PB10，SDA = PB11）或 QT Py 兼容板型（SCL = PB6，SDA = PB7），按实物型号接线</td>
 </tr>
 <tr>
 <td class="cell-k">从机模块</td>
@@ -185,8 +185,8 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <div class="tbl-wrap"><table>
 <thead>
 <tr>
-<th>UK534 标准板</th>
-<th>QT Py 兼容板</th>
+<th>UK534 标准型</th>
+<th>QT Py 兼容板型</th>
 <th>接到 AT24C02 模块</th>
 </tr>
 </thead>
@@ -224,16 +224,16 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 </ul>
 </section>
 <section class="doc" id="s3">
-  <h3><span class="num">03</span>打开 Web 落地页 / 在线终端（30 秒）</h3>
+  <h3><span class="num">03</span>打开在线终端（30 秒）</h3>
 <ol>
 <li>插上 UK534 后，Chrome / Edge 会弹出设备通知，点击即跳到 <code>https://pythoniot.github.io/WebSerial/uk534.html</code>；也可随时手动打开该网址（<strong>本页就是入口，不依赖自动弹出</strong>）。</li>
 <li>点页面上的 <strong>Connect</strong> → 在浏览器弹窗中选 <strong>UK534-USB4I2C</strong> → 允许。</li>
 <li>连接成功：页面自动枚举本机全部已授权的 UK534，按序列号稳定分配 <code>i2c-0</code>、<code>i2c-1</code>…；终端即可输入命令。</li>
-<li>可选免弹窗：运行 <code>i2c-tiny-usb-webterminal/enable_chrome_policy_user.ps1</code>，重启浏览器后自动连接已授权设备。</li>
+<li>可选免弹窗：在 Chrome / Edge 策略中把 <code>https://pythoniot.github.io/WebSerial/*</code> 加入 <code>WebUsbAllowDevicesForUrls</code>，重启浏览器后自动连接已授权设备。</li>
 </ol>
 </section>
 <section class="doc" id="s4">
-  <h3><span class="num">04</span>驱动确认（插上即用；异常时才处理）</h3>
+  <h3><span class="num">04</span>系统识别确认（插上即用；异常时才处理）</h3>
 <div class="tbl-wrap"><table>
 <thead>
 <tr>
@@ -245,7 +245,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <tbody>
 <tr>
 <td class="cell-k">Windows</td>
-<td><strong>系统内置 <code>winusb.sys</code></strong>：设备声明 MS OS 2.0 兼容 ID <code>USB\MS_COMP_WINUSB</code>，Windows 自动绑定，零安装</td>
+<td><strong>系统内置 <code>winusb.sys</code></strong>：器件声明 MS OS 2.0 兼容 ID <code>USB\MS_COMP_WINUSB</code>，Windows 自动绑定，零安装</td>
 <td>设备管理器 → UK534-USB4I2C → 属性 → 驱动程序：WinUSB；无感叹号</td>
 </tr>
 <tr>
@@ -260,38 +260,14 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 </tr>
 </tbody>
 </table></div>
-<p><strong>Windows 异常兜底 / 重装 / 卸载（仅当出现黄色感叹号、装过旧版本或驱动被清理过时才需要；管理员 PowerShell）</strong>：</p>
-<pre><code class="language-powershell"># 兜底安装 / 修复（先清 usbflags 缓存，再写入签名 WinUSB 驱动包）
+<p><strong>Windows 异常场景（仅当出现黄色感叹号、主机曾枚举过早期版本或驱动被手动清理过时才需要；管理员 PowerShell）</strong>：</p>
+<pre><code class="language-powershell"># 重建绑定
 powershell -NoProfile -ExecutionPolicy Bypass -c &quot;irm https://pythoniot.github.io/WebSerial/install_winusb_uk534.ps1 | iex&quot;
 
-# 卸载（移除驱动包、设备绑定、缓存与证书）
+# 解除绑定（恢复为未配置状态）
 powershell -NoProfile -ExecutionPolicy Bypass -c &quot;irm https://pythoniot.github.io/WebSerial/uninstall_winusb_uk534.ps1 | iex&quot;
 </code></pre>
-<p>两条命令与在线页面同在 <code>pythoniot.github.io</code> 域名下（不依赖 <code>raw.githubusercontent.com</code>）。在线命令使用内置预签名驱动包（不依赖 Windows SDK），窗口出现 <code>RESULT: OK</code> 即成功；安装证书 <code>PythonIOT UK534 WinUSB Publisher</code> 入本机受信任根与受信任发布者，卸载命令会一并删除；日志位于 <code>%ProgramData%\UK534_WinUSB</code>。卸载成功后设备回到「其他设备」未绑定状态（属正常）；重新插拔让 Windows 重新探测即可，如仍带黄色感叹号再重跑安装命令。</p>
-<p>本地安装器（工作区 <code>uk534_winusb_install\</code>，目标固定 <code>USB\VID_1C40&amp;PID_0534</code>，日志 <code>install_winusb_uk534.log</code> 与 <code>安装记录_UK534_WinUSB_PowerShell_&lt;日期&gt;.md</code>）：</p>
-<div class="tbl-wrap"><table>
-<thead>
-<tr>
-<th>场景</th>
-<th>命令</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="cell-k">一键安装 / 重建</td>
-<td>双击 <code>uk534_winusb_install\Install_UK534_WinUSB.cmd</code>（UAC 点“是”）</td>
-</tr>
-<tr>
-<td class="cell-k">管理员 PowerShell</td>
-<td><code>powershell -NoProfile -ExecutionPolicy Bypass -File .\install_winusb_uk534.ps1 -WaitSeconds 20</code></td>
-</tr>
-<tr>
-<td class="cell-k">只读体检（不提权、不写文件）</td>
-<td><code>powershell -NoProfile -ExecutionPolicy Bypass -File .\install_winusb_uk534.ps1 -CheckOnly</code></td>
-</tr>
-</tbody>
-</table></div>
-<p>本地安装器分两阶段：阶段 1 删同 VID:PID 冲突 OEM 包 → 清 <code>usbflags\1C400534*</code> → 重枚举；阶段 2 生成 <code>driver\uk534_winusb.inf</code> → <code>makecat</code> 编目 → 自签名证书（入受信任根与受信任发布者）→ <code>signtool</code> 签 <code>uk534_winusb.cat</code> → <code>pnputil /add-driver /install</code> → 校验 <code>DEVPKEY_Device_Service = WinUSB</code>。正常情况下无需运行：v27.3 插上即由系统内置 WinUSB 自动绑定（实测 <code>CompatibleIds</code> 含 <code>USB\MS_COMP_WINUSB</code>、<code>Status=OK</code>、<code>Service=WINUSB</code>）。全程无需 Zadig。</p>
+<p>两条命令与在线页面同在 <code>pythoniot.github.io</code> 域名下；窗口出现 <code>RESULT: OK</code> 即成功。重建绑定会清除同 <code>VID:PID</code> 的旧枚举记录与冲突驱动包，把器件交回系统内置 <code>winusb.sys</code>，并在本机登记发布者证书 <code>PythonIOT UK534 WinUSB Publisher</code>（卸载命令会一并清除）。解除绑定后器件回到「其他设备」未绑定状态（属正常），再次使用重新插拔或重跑重建命令即可。全程无需 Zadig。</p>
 </section>
 <section class="doc" id="s5">
   <h3><span class="num">05</span>扫描从机地址</h3>
@@ -353,11 +329,11 @@ i2cget -y 0 0x50 0x00         # 读回
 </tr>
 <tr>
 <td class="cell-k">Windows 黄色感叹号 / 未知设备</td>
-<td>多为旧版本 <code>usbflags</code> 缓存或驱动被清理：运行 §3 的在线安装命令（或双击 <code>uk534_winusb_install\Install_UK534_WinUSB.cmd</code>）清缓存并重建绑定；仍不行：拔插后重试，或设备管理器卸载设备后重跑命令</td>
+<td>运行 §3 的在线重建命令；仍不行：拔插后重试，或设备管理器卸载设备后重跑命令</td>
 </tr>
 <tr>
 <td class="cell-k">浏览器不弹落地页通知</td>
-<td>先手动打开 §2 网址（本页即入口）；确认使用 Chrome / Edge、站点设置中 USB 设备已允许；若设备管理器里有黄色感叹号，按 §3 兜底命令处理后重插</td>
+<td>先手动打开 §2 网址（本页即入口）；确认使用 Chrome / Edge、站点设置中 USB 设备已允许；若设备管理器里有黄色感叹号，按 §3 处理后重插</td>
 </tr>
 <tr>
 <td class="cell-k">Connect 弹窗里看不到设备</td>
@@ -381,11 +357,11 @@ i2cget -y 0 0x50 0x00         # 读回
 </tr>
 </tbody>
 </table></div>
-<p>性能速查（800 kHz 四档之最高档，MB85RC256V 32 KB 全片校验 <code>mismatch=0</code>）：WinUSB 原生主机写 <strong>69.13 KB/s</strong> / 读 <strong>63.38 KB/s</strong>（理论值 79.6% / 73.0%）；Chrome WebUSB 写 <strong>63.05 KB/s</strong> / 读 <strong>53.61 KB/s</strong>；Linux 内核主机写 <strong>36.26 KB/s</strong> / 读 <strong>23.52 KB/s</strong>。四档完整数据（50 / 100 / 250 / 800 kHz）与规格见产品手册 §6 与 AN-001 §3。</p>
+<p>性能速查（800 kHz，MB85RC256V 32 KB 全片校验 <code>mismatch=0</code>）：WinUSB 原生主机写 <strong>69.13 KB/s</strong> / 读 <strong>63.38 KB/s</strong>（理论值 79.6% / 73.0%）；Chrome WebUSB 写 <strong>63.05 KB/s</strong> / 读 <strong>53.61 KB/s</strong>；Linux 内核主机写 <strong>36.26 KB/s</strong> / 读 <strong>23.52 KB/s</strong>。四档完整数据（50 / 100 / 250 / 800 kHz）与规格见产品手册 §6 与 AN-001 §3。</p>
 </section>
 </main>
 <footer>
-  UK534 文档中心 &middot; <span class="snapshot">UK534-USB4I2C · 快照 2026-12-31</span><br>
+  UK534 文档中心 &middot; <span class="snapshot">UK534-USB4I2C · Rev 1.0 · 2026-12</span><br>
   <a href="uk534.html">在线终端</a> &middot; <a href="https://github.com/pythoniot/WebSerial" target="_blank" rel="noopener">pythoniot/WebSerial</a> &middot; 硬件开源 <b>oshwhub.com/openiic</b>
 </footer>
 </body>
