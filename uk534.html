@@ -196,9 +196,22 @@
   .card a { color: #67e8f9; text-decoration: none; word-break: break-all; }
   .card a:hover { text-decoration: underline; }
   .card code { font: 11px var(--mono); color: #a5f3fc; background: rgba(8, 51, 68, 0.55); padding: 1px 5px; border-radius: 4px; }
-  .card .cmdbox { margin: 8px 0 6px; padding: 8px 10px; font: 11px/1.55 var(--mono); color: #a5f3fc; background: rgba(8, 51, 68, 0.55); border: 1px solid rgba(34, 211, 238, 0.25); border-radius: 6px; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; user-select: all; }
-  .card .cmdnote { display: block; font-size: 11px; line-height: 1.6; color: #64748b; }
-  .card .cmdlabel { display: block; margin: 9px 0 0; font-size: 11px; font-weight: 600; color: #94a3b8; letter-spacing: 0.2px; }
+  /* ---------- 文档中心（卡片内链接列表） ---------- */
+  .card .doclinks { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+  .card .doclinks a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 8px; font-size: 12px; color: #a5f3fc; text-decoration: none; word-break: normal; background: rgba(8, 51, 68, 0.45); border: 1px solid rgba(34, 211, 238, 0.22); transition: all 0.15s; }
+  .card .doclinks a:hover { text-decoration: none; color: #ecfeff; border-color: var(--cyan); background: rgba(14, 116, 144, 0.45); }
+  .card .doclinks a .ar { font-family: var(--mono); color: #67e8f9; }
+
+  /* ---------- USB 驱动（WinUSB）独立栏目 ---------- */
+  .driver-sec { margin: 14px 0 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 13px 18px 14px; font-size: 12.5px; line-height: 1.7; color: var(--muted); }
+  .driver-head { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 8px; }
+  .driver-head h3 { margin: 0; font-size: 13px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 7px; }
+  .driver-head h3 svg { width: 15px; height: 15px; color: var(--cyan); }
+  .driver-tag { font: 10.5px/1.5 var(--mono); padding: 2px 9px; border-radius: 999px; color: #a5f3fc; background: rgba(8, 51, 68, 0.6); border: 1px solid rgba(34, 211, 238, 0.32); white-space: nowrap; }
+  .driver-sec code { font: 11.5px var(--mono); color: #a5f3fc; background: rgba(8, 51, 68, 0.55); padding: 1px 5px; border-radius: 4px; }
+  .driver-sec .cmdlabel { display: block; margin: 10px 0 0; font-size: 11px; font-weight: 600; color: #94a3b8; letter-spacing: 0.2px; }
+  .driver-sec .cmdbox { margin: 6px 0 4px; padding: 9px 12px; font: 11.5px/1.55 var(--mono); color: #a5f3fc; background: rgba(8, 51, 68, 0.55); border: 1px solid rgba(34, 211, 238, 0.25); border-radius: 6px; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; user-select: all; }
+  .driver-sec .cmdnote { display: block; margin-top: 6px; font-size: 11px; line-height: 1.6; color: #64748b; }
 
   footer { border-top: 1px solid var(--border); padding: 10px 24px; text-align: center; font-size: 11px; color: #64748b; }
   footer b { color: #94a3b8; }
@@ -306,23 +319,31 @@
       <b>Ctrl+A</b> 后按 <b>C</b> 复制、按 <b>V</b> 粘贴；<code>↑↓</code> 历史、<code>Tab</code> 补全、<code>Ctrl+L</code> 清屏、<code>Ctrl+C</code> 取消当前行。
     </div>
     <div class="card">
-      <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>USB 驱动（WinUSB）</h3>
-      Windows 首次使用先装一次驱动（约 30 秒，自动下载签名驱动包并完成绑定，不需要 Zadig）；Linux 免装，内核 <b>i2c-tiny-usb.c</b> 原生识别。插上设备后浏览器若没有自动弹出本页也没关系——<b>本页就是安装入口</b>，手动打开 <code>pythoniot.github.io/WebSerial/uk534.html</code> 即可。以管理员身份打开 PowerShell（开始菜单搜索 PowerShell → 右键「以管理员身份运行」），粘贴下面命令回车，看到 <code>RESULT: OK</code> 后刷新本页。
-      <span class="cmdlabel">安装 / 修复</span>
-      <div class="cmdbox">powershell -NoProfile -ExecutionPolicy Bypass -c "irm https://pythoniot.github.io/WebSerial/install_winusb_uk534.ps1 | iex"</div>
-      <span class="cmdlabel">卸载（移除驱动包、设备绑定、注册表缓存与证书，回到未装驱动的干净状态）</span>
-      <div class="cmdbox">powershell -NoProfile -ExecutionPolicy Bypass -c "irm https://pythoniot.github.io/WebSerial/uninstall_winusb_uk534.ps1 | iex"</div>
-      <span class="cmdnote">安装会新增受信任证书 <code>PythonIOT UK534 WinUSB Publisher</code>（卸载命令会一并删除，也可在 <code>certlm.msc</code> 手动删）；日志与记录位于 <code>%ProgramData%\UK534_WinUSB</code>。</span>
-    </div>
-    <div class="card">
       <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>协议与源码</h3>
       逐位对齐 Linux <a href="https://github.com/torvalds/linux/blob/master/drivers/i2c/busses/i2c-tiny-usb.c" target="_blank" rel="noopener">drivers/i2c/busses/i2c-tiny-usb.c</a>；<a href="https://github.com/harbaum/I2C-Tiny-USB" target="_blank" rel="noopener">harbaum/I2C-Tiny-USB</a> · <a href="https://oshwhub.com/openiic" target="_blank" rel="noopener">oshwhub.com/openiic</a>
     </div>
     <div class="card">
-      <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 16.2A4.5 4.5 0 0 0 17.5 8h-1.8A7 7 0 0 0 4 14.9"/><path d="M12 12v9"/><path d="m8 17 4 4 4-4"/></svg>Offline usage</h3>
-      单文件离线可用：直接双击本 <b>HTML</b>（Chrome / Edge），无需服务器、无第三方 CDN；term.js 已内联。
+      <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>文档中心</h3>
+      <div class="doclinks">
+        <a href="uk534-1m.html"><span>1 分钟快速入门</span><span class="ar">→</span></a>
+        <a href="uk534-ds.html"><span>产品手册</span><span class="ar">→</span></a>
+        <a href="uk534-an.html"><span>应用笔记 AN-001</span><span class="ar">→</span></a>
+      </div>
     </div>
   </div>
+
+  <section class="driver-sec" id="WinUsbDriver">
+    <div class="driver-head">
+      <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>USB 驱动（WinUSB）</h3>
+      <span class="driver-tag">Windows 首次使用装一次 · Linux 内核原生识别</span>
+    </div>
+    Windows 首次使用先装一次驱动（约 30 秒，自动下载签名驱动包并完成绑定，不需要 Zadig）；Linux 免装，内核 <b>i2c-tiny-usb.c</b> 原生识别。插上设备后浏览器若没有自动弹出本页也没关系——<b>本页就是安装入口</b>，手动打开 <code>pythoniot.github.io/WebSerial/uk534.html</code> 即可。以管理员身份打开 PowerShell（开始菜单搜索 PowerShell → 右键「以管理员身份运行」），粘贴下面命令回车，看到 <code>RESULT: OK</code> 后刷新本页。
+    <span class="cmdlabel">安装 / 修复</span>
+    <div class="cmdbox">powershell -NoProfile -ExecutionPolicy Bypass -c "irm https://pythoniot.github.io/WebSerial/install_winusb_uk534.ps1 | iex"</div>
+    <span class="cmdlabel">卸载（移除驱动包、设备绑定、注册表缓存与证书，回到未装驱动的干净状态）</span>
+    <div class="cmdbox">powershell -NoProfile -ExecutionPolicy Bypass -c "irm https://pythoniot.github.io/WebSerial/uninstall_winusb_uk534.ps1 | iex"</div>
+    <span class="cmdnote">安装会新增受信任证书 <code>PythonIOT UK534 WinUSB Publisher</code>（卸载命令会一并删除，也可在 <code>certlm.msc</code> 手动删）；日志与记录位于 <code>%ProgramData%\UK534_WinUSB</code>。</span>
+  </section>
 
   <section class="v22-logbar collapsed" id="BusLogRoot">
     <div class="v22-head">
