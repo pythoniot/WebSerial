@@ -145,11 +145,11 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
     <div class="kicker">应用笔记 / Application Note</div>
     <h2>AN-001 FeRAM 吞吐与兼容性</h2>
     <p class="lead">UK534-USB4I2C 的 FeRAM 四档吞吐实测与 i2c-tiny-usb 兼容性结论，含与原始版 / 增强版参考实现的对比。</p>
-    <div class="meta-row"><span class="meta">AN-001 Rev 1.0</span><span class="meta">器件版本 1.10</span><span class="meta">MB85RC256V 32 KB</span><span class="meta">bcdDevice 0x0110</span></div>
+    <div class="meta-row"><span class="meta">AN-001 Rev 1.1</span><span class="meta">器件版本 1.10</span><span class="meta">内部版本 28.0</span><span class="meta">MB85RC256V 32 KB</span><span class="meta">bcdDevice 0x0110</span></div>
   </div>
 
   <div class="toc">
-    <a href="#s1"><span class="n">01</span>摘要</a><a href="#s2"><span class="n">02</span>规格要点</a><a href="#s3"><span class="n">03</span>实测吞吐</a><a href="#s4"><span class="n">04</span>数据完整性与协议一致性</a><a href="#s5"><span class="n">05</span>与两代参考实现的对比</a><a href="#s6"><span class="n">06</span>增强版 I2C-MP-USB：应用案例与应用说明</a><a href="#s7"><span class="n">07</span>结论与使用建议</a><a href="#s8"><span class="n">08</span>附录：Windows 驱动机制与在线配置工具</a><a href="#s9"><span class="n">09</span>参考资料</a>
+    <a href="#s1"><span class="n">01</span>摘要</a><a href="#s2"><span class="n">02</span>规格要点</a><a href="#s3"><span class="n">03</span>实测吞吐</a><a href="#s4"><span class="n">04</span>数据完整性与协议一致性</a><a href="#s5"><span class="n">05</span>与两代参考实现的对比</a><a href="#s6"><span class="n">06</span>增强版 I2C-MP-USB：应用案例与应用说明</a><a href="#s7"><span class="n">07</span>结论与使用建议</a><a href="#s8"><span class="n">08</span>附录：Windows 驱动机制与在线配置工具</a><a href="#s9"><span class="n">09</span>可靠性设计与量产自检（Rev 1.1 增补）</a><a href="#s10"><span class="n">10</span>参考资料</a>
   </div>
 
 
@@ -196,6 +196,10 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <tr>
 <td class="cell-k">Windows 绑定</td>
 <td>插上即自动绑定（<code>CompatibleIds</code> 含 <code>USB\MS_COMP_WINUSB</code>，<code>Service=WinUSB</code>）；异常场景可由在线驱动配置工具重建（§8）</td>
+</tr>
+<tr>
+<td class="cell-k">可靠性扩展（§9）</td>
+<td>独立看门狗标称 2.0 s（上电即启用）；上电自检 4 项；复位原因 6 位锁存；总线恢复最多 3 轮；健康诊断帧 60 B（vendor <code>0x5A</code>）；看门狗复位自检（vendor <code>0x5B</code>）；标准协议与吞吐口径不变</td>
 </tr>
 </tbody>
 </table></div>
@@ -365,6 +369,10 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <tr>
 <td class="cell-k">Linux 驱动</td>
 <td><code>i2c-tiny-usb.ko</code> 原生识别，无需修改</td>
+</tr>
+<tr>
+<td class="cell-k">扩展 vendor 请求</td>
+<td><code>0x5A</code> / <code>wIndex=0x554B</code>（只读健康诊断帧 60 B）与 <code>0x5B</code> / <code>wIndex=0x554C</code> / <code>wValue=0xA55A</code>（看门狗复位自检）；不占命令码 <code>0..4</code>，不改变上表任何契约项（§9）</td>
 </tr>
 </tbody>
 </table></div>
@@ -1181,7 +1189,265 @@ powershell -NoProfile -ExecutionPolicy Bypass -c &quot;irm https://pythoniot.git
 <p>期望输出：<code>Status=OK</code>、<code>Service=WinUSB</code>。</p>
 </section>
 <section class="doc" id="s9">
-  <h3><span class="num">09</span>参考资料</h3>
+  <h3><span class="num">09</span>可靠性设计与量产自检（Rev 1.1 增补）</h3>
+<h4>9.1 设计目标与边界</h4>
+<ul>
+<li><strong>目标</strong>：面向无人值守与产线拷机——总线被从机拉死、主循环卡死、供电或时钟扰动后，器件无需人工拔插即可自恢复并重新枚举；产线无需拆机即可判定单颗器件的健康状态。</li>
+<li><strong>不变性约束</strong>：USB 描述符（<code>bcdDevice=0x0110</code> 保持不变）、<code>i2c-tiny-usb</code> 命令集与 <code>GET_STATUS</code> 语义、SCL 五档映射、0 端点 / 纯 EP0 形态、引脚线序均不变；既有驱动、脚本与在线终端零改动。内部版本经健康诊断帧 <code>fw_major.fw_minor</code> 上报（28.0）。</li>
+</ul>
+<h4>9.2 机制清单</h4>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>机制</th>
+<th>规格</th>
+<th>触发与动作</th>
+<th>可观测性（健康帧）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">独立看门狗</td>
+<td>独立时钟源（LSI 标称 40 kHz，实际 30–60 kHz）、256 分频、标称 2.0 s（实际约 1.33–2.67 s）；初始化最早期启动，不可关闭</td>
+<td>主循环停止喂狗超过超时窗口 → 整机复位 → 重新枚举</td>
+<td><code>reset_cause</code> bit3（<code>0x08</code>）；<code>uptime_ms</code> 归零</td>
+</tr>
+<tr>
+<td class="cell-k">复位原因锁存</td>
+<td>启动最早阶段读取并清除 RCC 复位标志（引脚 / 上电 / 软件 / IWDG / WWDG / 低功耗）</td>
+<td>每次启动锁存一次</td>
+<td><code>reset_cause</code>（bit0..5）</td>
+</tr>
+<tr>
+<td class="cell-k">上电自检 POST</td>
+<td>144 MHz 时钟 / I2C 寄存器回读 / 96 位唯一 ID 非全 0·全 F / SCL·SDA 空闲高电平（失败先尝试恢复再复判）；不阻塞启动</td>
+<td>上电初始化完成后执行一次</td>
+<td><code>post_status</code>（bit0..3，0 = 全通过）</td>
+</tr>
+<tr>
+<td class="cell-k">总线恢复</td>
+<td>最多 3 轮：ODR 先置位再切开漏 → 9 个 SCL 脉冲（SDA 释放即提前结束）→ STOP → 切回复用开漏 → 主机复位并重设时序 → 复判 SCL / SDA 均高</td>
+<td><code>CMD_SET_DELAY</code> 等待总线空闲失败，或 START 超时</td>
+<td><code>bus_recover</code>、<code>bus_err</code>、<code>i2c_timeout</code>、<code>flags</code> bit0</td>
+</tr>
+<tr>
+<td class="cell-k">USB 生命周期</td>
+<td>挂载 / 挂起 / 拔出回调：挂起与拔出时结束被 <code>BEGIN</code> 持有的总线（STOP 释放）、清除未完成控制写、状态回到 <code>IDLE</code></td>
+<td>主机休眠、拔线、端口复位</td>
+<td><code>usb_mount</code> / <code>usb_suspend</code> / <code>usb_detach</code>、<code>flags</code> bit0 / bit2</td>
+</tr>
+<tr>
+<td class="cell-k">运行统计</td>
+<td>I2C 结果（成功 / 地址 NAK / 数据 NAK / 超时 / 总线错）与恢复轮数、USB 事件，全部 32 位累计</td>
+<td>每笔事务或事件累加</td>
+<td>偏移 24–59，共 9 个 <code>uint32</code></td>
+</tr>
+<tr>
+<td class="cell-k">看门狗复位自检</td>
+<td>收到 <code>bRequest=0x5B</code>、<code>wIndex=0x554C</code>、<code>wValue=0xA55A</code> 后停止喂狗并驻留</td>
+<td>约 2 s 后 IWDG 整机复位并重新枚举</td>
+<td>复位后 <code>reset_cause</code> bit3 = 1</td>
+</tr>
+</tbody>
+</table></div>
+<p>字段逐字节布局、位图定义与产线判定流程见产品手册 §5.5。</p>
+<figure class="fig"><svg role="img" aria-label="可靠性机制总览" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 486" width="760" height="486" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#475569"/>
+    </marker>
+    <marker id="ahd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect width="760" height="486" fill="#ffffff"/>
+  <text x="20" y="24" font-size="15" font-weight="700" fill="#0f172a">图 5  可靠性机制总览（上电自检 · 独立看门狗 · 总线恢复 · 健康诊断）</text>
+  <text x="20" y="40" font-size="9" fill="#64748b">内部版本 28.0 · 协议 / 描述符 / 吞吐口径不变 · 主机零改动</text>
+
+  <!-- ===== Row 1: startup chain ===== -->
+  <rect x="20" y="52" width="163" height="56" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="30" y="72" font-size="10.5" font-weight="700" fill="#1e3a8a">① 复位原因锁存</text>
+  <text x="30" y="88" font-size="8.3" fill="#1e40af">读 RCC 复位标志 → reset_cause</text>
+  <text x="30" y="100" font-size="8.3" fill="#1e40af">随后清除标志（仅锁存本次）</text>
+
+  <rect x="199" y="52" width="163" height="56" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="209" y="72" font-size="10.5" font-weight="700" fill="#1e3a8a">② 板级安全态</text>
+  <text x="209" y="88" font-size="8.3" fill="#1e40af">由各自板级配置表决定</text>
+  <text x="209" y="100" font-size="8.3" fill="#1e40af">指示灯熄灭 · 按键引脚上拉</text>
+
+  <rect x="378" y="52" width="163" height="56" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="388" y="72" font-size="10.5" font-weight="700" fill="#1e3a8a">③ IWDG 启动</text>
+  <text x="388" y="88" font-size="8.3" fill="#1e40af">LSI 独立时钟 · 标称 2.0 s</text>
+  <text x="388" y="100" font-size="8.3" fill="#1e40af">上电即启用 · 不可关闭</text>
+
+  <rect x="557" y="52" width="163" height="56" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="567" y="72" font-size="10.5" font-weight="700" fill="#1e3a8a">④ 枚举 + 上电自检</text>
+  <text x="567" y="88" font-size="8.3" fill="#1e40af">时钟 / I2C 寄存器 / UID / 电平</text>
+  <text x="567" y="100" font-size="8.3" fill="#1e40af">→ post_status · 不阻塞枚举</text>
+
+  <g stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#ah)">
+    <line x1="183" y1="80" x2="196" y2="80"/>
+    <line x1="362" y1="80" x2="375" y2="80"/>
+    <line x1="541" y1="80" x2="554" y2="80"/>
+    <line x1="638" y1="108" x2="638" y2="125"/>
+  </g>
+
+  <!-- ===== Row 2: runtime ===== -->
+  <rect x="20" y="128" width="720" height="44" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text x="32" y="147" font-size="10.5" font-weight="700" fill="#166534">⑤ 运行阶段：主循环喂狗 ＋ EP0 事务处理（i2c-tiny-usb 命令集 / 描述符 / SCL 映射 / 吞吐口径与既有版本完全一致）</text>
+  <text x="32" y="163" font-size="8.3" fill="#166534">运行时出现以下三类事件时分别由硬件外设、看门狗或 USB 生命周期回调接管，均不改变主机可见的协议行为</text>
+
+  <!-- bus from runtime to branches -->
+  <g stroke="#475569" stroke-width="1.4" fill="none">
+    <line x1="380" y1="172" x2="380" y2="188"/>
+    <line x1="132.5" y1="188" x2="617" y2="188"/>
+    <line x1="132.5" y1="188" x2="132.5" y2="202" marker-end="url(#ah)"/>
+    <line x1="369.5" y1="188" x2="369.5" y2="202" marker-end="url(#ah)"/>
+    <line x1="617" y1="188" x2="617" y2="202" marker-end="url(#ah)"/>
+  </g>
+  <text x="386" y="185" font-size="8.2" fill="#64748b">运行时事件</text>
+
+  <!-- ===== Row 3: branches ===== -->
+  <rect x="20" y="206" width="225" height="74" rx="7" fill="#fff7ed" stroke="#ea580c" stroke-width="1.2"/>
+  <text x="31" y="224" font-size="10.5" font-weight="700" fill="#9a3412">I2C 卡死 / START 超时</text>
+  <text x="31" y="241" font-size="8.3" fill="#9a3412">总线恢复 ≤ 3 轮：9 个 SCL 脉冲 + STOP</text>
+  <text x="31" y="255" font-size="8.3" fill="#9a3412">主机复位 + 重设时序 → 继续运行</text>
+  <text x="31" y="271" font-size="8.3" fill="#c2410c">bus_recover++ · bus_err / i2c_timeout 计数</text>
+
+  <rect x="262" y="206" width="215" height="74" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+  <text x="273" y="224" font-size="10.5" font-weight="700" fill="#991b1b">主循环卡死 &gt; 2.0 s</text>
+  <text x="273" y="241" font-size="8.3" fill="#991b1b">IWDG 整机复位（独立时钟）</text>
+  <text x="273" y="255" font-size="8.3" fill="#991b1b">→ 重新枚举，回到 ①</text>
+  <text x="273" y="271" font-size="8.3" fill="#b91c1c">reset_cause bit3 = 1 · uptime 归零</text>
+
+  <rect x="494" y="206" width="246" height="74" rx="7" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <text x="505" y="224" font-size="10.5" font-weight="700" fill="#334155">USB 挂起 / 拔出</text>
+  <text x="505" y="241" font-size="8.3" fill="#334155">STOP 释放被 BEGIN 持有的总线</text>
+  <text x="505" y="255" font-size="8.3" fill="#334155">清未完成控制写 · 状态回 IDLE</text>
+  <text x="505" y="271" font-size="8.3" fill="#475569">usb_suspend / usb_detach++ · usb_mount 计数</text>
+
+  <!-- dashed: events feed health frame -->
+  <g stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3" fill="none" marker-end="url(#ahd)">
+    <line x1="132.5" y1="280" x2="132.5" y2="295"/>
+    <line x1="369.5" y1="280" x2="369.5" y2="295"/>
+    <line x1="617" y1="280" x2="617" y2="295"/>
+  </g>
+  <text x="384" y="291" font-size="8.2" fill="#64748b">事件计数与状态汇入健康诊断帧</text>
+
+  <!-- ===== Health frame panel ===== -->
+  <rect x="20" y="298" width="720" height="172" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="36" y="318" font-size="11.2" font-weight="700" fill="#0f172a">健康诊断帧（vendor 0x5A · wIndex 0x554B · 固定 60 B · 只读）→ 产线判定 / 现场排障</text>
+
+  <g font-size="9" fill="#334155">
+    <text x="36" y="341">magic “UK53” · ver=1 · board_id（1 = 标准型，2 = QT Py 兼容板型）</text>
+    <text x="36" y="360">fw_major.fw_minor = 28.0 · bcd_device = 0x0110 · wdt_timeout_ms = 2000</text>
+    <text x="36" y="379">reset_cause（6 位）：PIN · POR · SW · IWDG · WWDG · LPWR</text>
+    <text x="36" y="398">post_status（4 位）：CLK · I2C_REGS · UID · BUS_STUCK（0 = 上电自检全部通过）</text>
+    <text x="36" y="417">scl_khz · state（IDLE / ACK / NAK）· flags（BUS_HELD · WDT_ON · PEND）· uptime_ms</text>
+    <text x="36" y="436">9 × uint32 累计统计：xfer_ok · nak_addr · nak_data · i2c_timeout · bus_err</text>
+    <text x="36" y="455">　　　　　　　　　bus_recover · usb_mount · usb_suspend · usb_detach</text>
+  </g>
+
+  <!-- 0x5B WDT self-test box -->
+  <rect x="552" y="326" width="176" height="128" rx="7" fill="#fff7ed" stroke="#fdba74" stroke-width="1.2"/>
+  <text x="563" y="344" font-size="10.2" font-weight="700" fill="#9a3412">看门狗复位自检（0x5B）</text>
+  <g font-size="8.3" fill="#7c2d12">
+    <text x="563" y="361">bRequest=0x5B · wIndex=0x554C</text>
+    <text x="563" y="375">wValue=0xA55A · OUT 0x40</text>
+    <text x="563" y="392">→ 停止喂狗并驻留</text>
+    <text x="563" y="406">→ 约 2 s 后 IWDG 整机复位</text>
+    <text x="563" y="420">→ 重新枚举，读健康帧：</text>
+    <text x="563" y="434">reset_cause bit3 = 1 · uptime 归零</text>
+    <text x="563" y="448">post_status = 0x00</text>
+  </g>
+</svg></figure>
+<h4>9.3 时序余量</h4>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>数值</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">看门狗标称 / 实际超时</td>
+<td>2000 ms / 约 1330–2670 ms</td>
+<td>—</td>
+</tr>
+<tr>
+<td class="cell-k">单笔最长合法 I2C 事务（10 kHz，255 B，9 bit/B）</td>
+<td>约 230 ms</td>
+<td>仅占最短实际超时的 17%，不误触发</td>
+</tr>
+<tr>
+<td class="cell-k">单笔 800 kHz 事务（255 B）</td>
+<td>约 2.9 ms</td>
+<td>占比 &lt; 0.3%</td>
+</tr>
+<tr>
+<td class="cell-k">上电自检</td>
+<td>初始化阶段一次执行，不阻塞枚举</td>
+<td>枚举时间不变</td>
+</tr>
+<tr>
+<td class="cell-k">看门狗复位到重新枚举</td>
+<td>约 1–3 s</td>
+<td>主机侧表现等同一次拔插</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>复位后主机可见状态：<code>SCL</code> 回到上电默认 100 kHz（Linux 驱动探测时重设 <code>delay=10</code>；其他主机按需重设）、协议状态 <code>IDLE</code>、统计清零；设备描述符与序列号不变。</li>
+<li>新增逻辑仅在主循环（一次寄存器写喂狗）、EP0 回调（统计递增、健康帧组装）与上电初始化路径上执行，不向 I2C 事务热路径加入等待或轮询，吞吐口径与 §3 一致。</li>
+</ul>
+<h4>9.4 产线验收判据</h4>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>判据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-k">健康帧可读</td>
+<td><code>bmRequestType=0xC0</code>、<code>bRequest=0x5A</code>、<code>wIndex=0x554B</code>、<code>wLength=60</code> 返回 60 B；<code>magic="UK53"</code>、<code>ver=1</code></td>
+</tr>
+<tr>
+<td class="cell-k">版本与板型</td>
+<td><code>fw_major.fw_minor = 28.0</code>；<code>board_id</code> 与实物一致（1 = 标准型，2 = QT Py 兼容板型）；<code>bcd_device=0x0110</code></td>
+</tr>
+<tr>
+<td class="cell-k">上电自检</td>
+<td><code>post_status=0x00</code></td>
+</tr>
+<tr>
+<td class="cell-k">看门狗已启用</td>
+<td><code>wdt_timeout_ms=2000</code>、<code>flags</code> bit1 = 1</td>
+</tr>
+<tr>
+<td class="cell-k">首次启动复位原因</td>
+<td><code>reset_cause</code> 含 <code>0x02</code>（上电）或 <code>0x01</code>（引脚复位）</td>
+</tr>
+<tr>
+<td class="cell-k">看门狗复位自检</td>
+<td>发 <code>0x5B</code> 后 1.33–2.67 s 复位，1–3 s 内重新枚举；复读 <code>reset_cause</code> bit3 = 1、<code>post_status=0x00</code>、<code>uptime_ms</code> 已复位</td>
+</tr>
+<tr>
+<td class="cell-k">统计一致性</td>
+<td>执行 N 笔成功事务后 <code>xfer_ok</code> 增加 N；访问不存在地址后 <code>nak_addr</code> 增加；主机休眠 / 拔线后 <code>usb_suspend</code> / <code>usb_detach</code> 增加</td>
+</tr>
+<tr>
+<td class="cell-k">协议回归</td>
+<td><code>GET_FUNC=0x0EFF0001</code>、<code>CMD_ECHO</code> 原值回显、<code>CMD_SET_DELAY</code> 五档、255 B 三页写读 <code>mismatch=0</code>、256 B 与越界地址 STALL、NAK 语义、失败回满 <code>0xFF</code> 全部与 §4 一致</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="doc" id="s10">
+  <h3><span class="num">10</span>参考资料</h3>
 <div class="tbl-wrap"><table>
 <thead>
 <tr>
@@ -1219,7 +1485,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -c &quot;irm https://pythoniot.git
 </section>
 </main>
 <footer>
-  UK534 文档中心 &middot; <span class="snapshot">UK534-USB4I2C · Rev 1.0 · 2026-12</span><br>
+  UK534 文档中心 &middot; <span class="snapshot">UK534-USB4I2C · Rev 1.1 · 2027-01</span><br>
   <a href="uk534.html">在线终端</a> &middot; <a href="https://github.com/pythoniot/WebSerial" target="_blank" rel="noopener">pythoniot/WebSerial</a> &middot; 硬件开源 <b>oshwhub.com/openiic</b>
 </footer>
 </body>
