@@ -145,7 +145,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
     <div class="kicker">快速入门 / Quick Start</div>
     <h2>UK534-USB4I2C 快速上手指南</h2>
     <p class="lead">一页纸跑通：接 USB → 打开在线终端 → 确认识别 → 扫描地址 → 读写 1 字节</p>
-    <div class="meta-row"><span class="meta">Rev 1.0</span><span class="meta">VID:PID 1C40:0534</span><span class="meta">bcdDevice 0x0110</span><span class="meta">器件版本 1.10</span></div>
+    <div class="meta-row"><span class="meta">Rev 1.1</span><span class="meta">VID:PID 1C40:0534</span><span class="meta">bcdDevice 0x0110</span><span class="meta">器件版本 1.10</span><span class="meta">内部版本 28.0</span></div>
   </div>
 
   <div class="toc">
@@ -355,13 +355,22 @@ i2cget -y 0 0x50 0x00         # 读回
 <td class="cell-k">Linux <code>Permission denied</code></td>
 <td>命令前加 <code>sudo</code>，或加入 <code>i2c</code> 组后重新登录</td>
 </tr>
+<tr>
+<td class="cell-k">设备偶发掉线 1–3 s 后自动重新枚举</td>
+<td>独立看门狗动作（总线被从机拉死、供电跌落等），器件已自动复位恢复；读健康帧看 <code>reset_cause</code> 是否含 <code>0x08</code>（产品手册 §5.5）。频繁发生请排查从机与供电</td>
+</tr>
+<tr>
+<td class="cell-k">想确认器件健康状态 / 做产线自检</td>
+<td>读健康诊断帧（vendor <code>0x5A</code>：复位原因、自检结果、SCL / 状态、I2C 与 USB 统计）；需要验证看门狗时发 <code>0x5B</code> 自检。字段与判据见产品手册 §5.5</td>
+</tr>
 </tbody>
 </table></div>
 <p>性能速查（800 kHz，MB85RC256V 32 KB 全片校验 <code>mismatch=0</code>）：WinUSB 原生主机写 <strong>69.13 KB/s</strong> / 读 <strong>63.38 KB/s</strong>（理论值 79.6% / 73.0%）；Chrome WebUSB 写 <strong>63.05 KB/s</strong> / 读 <strong>53.61 KB/s</strong>；Linux 内核主机写 <strong>36.26 KB/s</strong> / 读 <strong>23.52 KB/s</strong>。四档完整数据（50 / 100 / 250 / 800 kHz）与规格见产品手册 §6 与 AN-001 §3。</p>
+<p>可靠性速查：独立看门狗（标称 2.0 s，上电即启用、不可关闭）、上电自检、复位原因锁存、总线卡死自动恢复（最多 3 轮）、USB 挂起 / 拔出自动释放总线、健康诊断帧（vendor <code>0x5A</code>）与看门狗复位自检（vendor <code>0x5B</code>）；详见产品手册 §5.5。</p>
 </section>
 </main>
 <footer>
-  UK534 文档中心 &middot; <span class="snapshot">UK534-USB4I2C · Rev 1.0 · 2026-12</span><br>
+  UK534 文档中心 &middot; <span class="snapshot">UK534-USB4I2C · Rev 1.1 · 2027-01</span><br>
   <a href="uk534.html">在线终端</a> &middot; <a href="https://github.com/pythoniot/WebSerial" target="_blank" rel="noopener">pythoniot/WebSerial</a> &middot; 硬件开源 <b>oshwhub.com/openiic</b>
 </footer>
 </body>
