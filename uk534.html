@@ -254,7 +254,7 @@
       <span class="matrix-label">Supported<br>adapters</span>
       <div class="chip-row">
         <span class="row-tag">VID:PID</span>
-        <span class="chip plain" title="UK534-USB4I2C（制造商 i2c-tiny-usb，Windows 装一次 WinUSB 驱动包，CH32 UID 唯一序列号，内核原生识别）">1C40:0534</span>
+        <span class="chip plain" title="UK534-USB4I2C（制造商 i2c-tiny-usb，Windows 插上即自动绑定 WinUSB，UID 唯一序列号，内核原生识别）">1C40:0534</span>
         <span class="chip plain" title="经典 i2c-tiny-usb / UK534 早期固件（FTDI 借用号）">0403:C631</span>
         <span class="chip plain" title="内核白名单其余兼容设备">1209:0001</span>
       </div>
@@ -267,6 +267,7 @@
         <button class="chip link" type="button" data-cmd="at24c02 0x50">at24c02</button>
         <button class="chip link" type="button" data-cmd="selftest 200">selftest</button>
         <button class="chip link" type="button" data-cmd="devinfo">devinfo</button>
+        <button class="chip link" type="button" data-cmd="health">health</button>
         <button class="chip link" type="button" data-cmd="help">help</button>
       </div>
     </nav>
@@ -334,14 +335,15 @@
   <section class="driver-sec" id="WinUsbDriver">
     <div class="driver-head">
       <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>USB 驱动（WinUSB）</h3>
-      <span class="driver-tag">Windows 首次使用装一次 · Linux 内核原生识别</span>
+      <span class="driver-tag">Windows 插上即自动绑定 · Linux 内核原生识别</span>
     </div>
-    Windows 首次使用先装一次驱动（约 30 秒，自动下载签名驱动包并完成绑定，不需要 Zadig）；Linux 免装，内核 <b>i2c-tiny-usb.c</b> 原生识别。插上设备后浏览器若没有自动弹出本页也没关系——<b>本页就是安装入口</b>，手动打开 <code>pythoniot.github.io/WebSerial/uk534.html</code> 即可。以管理员身份打开 PowerShell（开始菜单搜索 PowerShell → 右键「以管理员身份运行」），粘贴下面命令回车，看到 <code>RESULT: OK</code> 后刷新本页。
-    <span class="cmdlabel">安装 / 修复</span>
+    Windows <b>插上即用</b>：器件以 MS OS 2.0 兼容 ID（<code>USB\MS_COMP_WINUSB</code>）声明接口，系统内置 <code>winusb.sys</code> 自动绑定，无需安装任何驱动、不需要 Zadig；Chrome / Edge 随即弹出本页。Linux 免装，内核 <b>i2c-tiny-usb.c</b> 原生识别。
+    <br>仅当设备出现黄色感叹号、主机曾枚举过早期版本或驱动被手动清理过时，才需要运行下方「修复绑定」命令（约 30 秒，自动下载签名驱动包并完成绑定；以管理员身份打开 PowerShell：开始菜单搜索 PowerShell → 右键「以管理员身份运行」→ 粘贴命令回车 → 看到 <code>RESULT: OK</code> 后刷新本页）。
+    <span class="cmdlabel">修复绑定（仅异常场景需要）</span>
     <div class="cmdbox">powershell -NoProfile -ExecutionPolicy Bypass -c "irm https://pythoniot.github.io/WebSerial/install_winusb_uk534.ps1 | iex"</div>
     <span class="cmdlabel">卸载（移除驱动包、设备绑定、注册表缓存与证书，回到未装驱动的干净状态）</span>
     <div class="cmdbox">powershell -NoProfile -ExecutionPolicy Bypass -c "irm https://pythoniot.github.io/WebSerial/uninstall_winusb_uk534.ps1 | iex"</div>
-    <span class="cmdnote">安装会新增受信任证书 <code>PythonIOT UK534 WinUSB Publisher</code>（卸载命令会一并删除，也可在 <code>certlm.msc</code> 手动删）；日志与记录位于 <code>%ProgramData%\UK534_WinUSB</code>。</span>
+    <span class="cmdnote">修复绑定会登记受信任证书 <code>PythonIOT UK534 WinUSB Publisher</code>（卸载命令会一并删除，也可在 <code>certlm.msc</code> 手动删）；日志与记录位于 <code>%ProgramData%\UK534_WinUSB</code>。</span>
   </section>
 
   <section class="v22-logbar collapsed" id="BusLogRoot">
@@ -6845,7 +6847,7 @@ function printDeviceInfo(info){
   out('  状态码    : IDLE=0 ADDR_ACK=1 ADDR_NAK=2',A.d);
   out('  主机策略  : '+(compatLegacy?'兼容旧固件 V12（absorb 哑写 + 单笔写 <=8B）':'原生路径（无哑写、无 <=8B 写限制，8B EEPROM 页对齐）'),compatLegacy?A.y:A.g);
   out('  多板绑定  : '+(d&&/^[0-9A-F]{24}$/.test(d.serialNumber||'')?'UID 唯一序列号，i2c-N 按序列号排序分配（与插入顺序无关）':'序列号非 UID 格式；多板时按序列号排序分配 i2c-N'),A.d);
-  out('  Windows   : 1C40:0534 需安装 WinUSB 驱动包（本页「USB 驱动」卡片一条命令），绑定后 Service=WinUSB。',A.d);
+  out('  Windows   : 1C40:0534 插上即自动绑定 WinUSB（MS OS 2.0 兼容 ID）；异常时运行本页「USB 驱动」卡片命令修复，绑定后 Service=WinUSB。',A.d);
   out('  Linux     : 内核 '+vid.toLowerCase()+':'+pid.toLowerCase()+' 匹配 i2c-tiny-usb.c -> /dev/i2c-N',A.d);
   if(info) out(`  兼容自检  : ${info.ok?'✓ PASS':'✗ FAIL'} (ECHO=${info.echoOk?'OK':'--'}, GET_FUNC=${info.capsVal!==undefined?'0x'+info.capsVal.toString(16).padStart(8,'0'):'--'})`,info.ok?A.g:A.y);
   else out('  兼容自检  : 尚未执行，点击 Connect 后自动握手验证',A.d);
@@ -6878,11 +6880,40 @@ const COMMANDS={
     out('  at24c02 [地址]  AT24C02 一键验收（ECHO/FUNC/DELAY/探测/写读回）');
     out('  selftest [N]   10 项标准检查 + N 轮 C2 读后写压测（默认 200）');
     out('  bench [N]      吞吐基准：连续块读 / EEPROM 页写 / I2C 与 USB 瓶颈（默认 256B）');
+    out('  health        读健康诊断帧（vendor 0x5A，内部版本 28.0+）：复位原因 / 上电自检 / 看门狗 / I2C 与 USB 统计');
     out('  connect       连接真实设备    mock  切换模拟模式');
     out('终端:',A.y);
     out('  clear 清屏 · history 历史 · ↑↓ 历史 · Tab 补全 · Ctrl+L 清屏');
     out('');
     out('建议验证顺序(真机): i2cset -y 0 0x50 0x00 0xAB → i2cget -y 0 0x50 0x00',A.d);
+  },
+  async health(){
+    if(useMock){ out('Mock 模式无健康诊断帧；连接真实 UK534（内部版本 28.0 及以上）后可用',A.d); return; }
+    let b;
+    try{ b=await ctrlIn(0x5A,0,0x554B,60); }
+    catch(e){ out('读健康帧失败: '+(e&&e.message||e)+'（需内部版本 28.0 及以上；旧版本对本请求返回 STALL）',A.r); return; }
+    if(!b||b.length<60||String.fromCharCode(b[0],b[1],b[2],b[3])!=='UK53'){ out('健康帧无效：返回 '+((b&&b.length)||0)+' 字节，设备可能不是 28.0+ 版本',A.r); return; }
+    const u16=o=>b[o]|(b[o+1]<<8), u32=o=>((b[o]|(b[o+1]<<8)|(b[o+2]<<16)|(b[o+3]<<24))>>>0);
+    const h2=v=>v.toString(16).padStart(2,'0');
+    const names=(v,t)=>t.filter(([m])=>v&m).map(([,n])=>n).join('|')||'0';
+    const RB=[[1,'PIN'],[2,'POR'],[4,'SW'],[8,'IWDG'],[0x10,'WWDG'],[0x20,'LPWR']];
+    const PB=[[1,'时钟!=144MHz'],[2,'I2C寄存器回读'],[4,'UID异常'],[8,'总线卡死']];
+    const FB=[[1,'BUS_HELD'],[2,'WDT_ON'],[4,'PEND']];
+    const boards={1:'UK534-USB4I2C 标准型',2:'UK534-USB4I2C（QT Py 兼容板型）'};
+    const states={0:'IDLE',1:'ACK',2:'NAK'};
+    const rc=b[10], ps=b[11], wdt=u16(12), scl=u16(14), st=b[16], fl=b[17];
+    busLog('IN',`VENDOR 0x5A wIndex=0x554B -> 60B health [${hex(b)}]`,'rx');
+    out('=== 健康诊断帧（vendor 0x5A · 60 B）===',A.c+A.b);
+    out('  板型        : '+(boards[b[5]]||('board_id='+b[5])),A.d);
+    out('  内部版本    : '+b[6]+'.'+b[7]+'  bcdDevice=0x'+hex4(u16(8))+(u16(8)===0x0110?'（器件版本 1.10）':''),A.d);
+    out('  复位原因    : 0x'+h2(rc)+' ['+names(rc,RB)+']'+(rc&8?'  ← 曾发生看门狗复位':''),(rc&8)?A.y:A.d);
+    out('  上电自检    : 0x'+h2(ps)+' ['+(ps?names(ps,PB):'全部通过')+']',ps?A.r:A.g);
+    out('  看门狗      : 标称 '+wdt+' ms · '+(fl&2?'已启用':'未启用'),(fl&2)?A.g:A.y);
+    out('  当前状态    : SCL '+scl+' kHz · 状态 '+(states[st]||st)+' · flags 0x'+h2(fl)+' ['+names(fl,FB)+']',A.d);
+    out('  运行时间    : '+u32(20)+' ms ('+(u32(20)/1000).toFixed(1)+' s)',A.d);
+    out('  I2C 统计    : 成功='+u32(24)+' 地址NAK='+u32(28)+' 数据NAK='+u32(32)+' 超时='+u32(36)+' 总线错='+u32(40)+' 恢复='+u32(44),A.d);
+    out('  USB 统计    : 挂载='+u32(48)+' 挂起='+u32(52)+' 拔出='+u32(56),A.d);
+    out('  提示        : vendor 0x5B（wIndex 0x554C, wValue 0xA55A）可触发看门狗复位自检，约 2 s 后整机复位并重新枚举',A.d);
   },
   async devinfo(){ printDeviceInfo(lastCompat); },
   async driver(){ printDeviceInfo(lastCompat); },
@@ -7674,7 +7705,7 @@ window.addEventListener('load',()=>{
   out('Mode: Mock  |  AT24C02@0x50  MCP9808@0x18  PCF8583@0x51  |  help',A.d);
   out('Real: WinUSB 已绑定 -> 自动枚举已授权全部 UK534/i2c-tiny-usb（按 UID 序列号稳定分配 i2c-N）',A.d);
   out('免弹窗策略: 启用网页免弹窗访问_管理员.cmd（Chrome/Edge WebUsbAllowDevicesForUrls）',A.d);
-  out('量产验收: selftest 200 (10 项标准 + C2 读后写压测)  |  at24c02 0x50  |  devinfo',A.d);
+  out('量产验收: selftest 200 (10 项标准 + C2 读后写压测)  |  at24c02 0x50  |  devinfo  |  health (健康诊断帧)',A.d);
   out('');
   redraw();
   setTimeout(keepTerminalFocus,50);
