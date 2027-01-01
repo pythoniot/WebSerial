@@ -309,6 +309,10 @@ i2cget -y 0 0x50 0x00         # 读回
 <td class="cell-k"><code>bench</code></td>
 <td>吞吐基准</td>
 </tr>
+<tr>
+<td class="cell-k"><code>health</code></td>
+<td>读健康诊断帧（复位原因、上电自检、看门狗状态、I2C / USB 统计；内部版本 28.0+）</td>
+</tr>
 </tbody>
 </table></div>
 <div class="callout note"><div class="t">说明</div><p>改用 MB85RC256V（32 KB FeRAM，2 字节地址）时，地址指针与数据必须放在<strong>同一笔传输</strong>：<code>i2ctransfer -y 0 w3@0x50 0x01 0x00 0xA5</code> 写入；<code>i2ctransfer -y 0 w2@0x50 0x01 0x00 r1</code> 读回（返回 <code>0xa5</code>）。</p></div>
