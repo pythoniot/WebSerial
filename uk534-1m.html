@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UK534 1 分钟快速入门 · USB4I2C</title>
+<title>UK534 / UK535 1 分钟快速入门 · USB4I2C</title>
 <link rel="canonical" href="https://pythoniot.github.io/WebSerial/uk534-1m.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Cpath d='M8 11h4l3 10h2l3-10h4' stroke='%2322d3ee' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -134,7 +134,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
         <div class="brand-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" style="width:22px;height:22px"><path d="M4 8h3l3 8h4l3-8h3"/></svg>
         </div>
-        <div><h1>UK534-USB4I2C 文档中心</h1><p>USB → I²C 主机适配专用芯片</p></div>
+        <div><h1>UK534 / UK535 文档中心</h1><p>USB → I²C 主机适配专用芯片 · UK534 量产定稿 · UK535 PCF8574 孪生版</p></div>
       </div>
     </div>
     <nav class="docnav"><a href="uk534-1m.html" class="active">1分钟快速入门</a><a href="uk534-ds.html" class="">产品手册</a><a href="uk534-an.html" class="">应用笔记AN-001</a><a href="uk534.html" class="back">← 返回控制台</a></nav>
@@ -143,13 +143,13 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <main>
   <div class="dochero">
     <div class="kicker">快速入门 / Quick Start</div>
-    <h2>UK534-USB4I2C 快速上手指南</h2>
-    <p class="lead">一页纸跑通：接 USB → 打开在线终端 → 确认识别 → 扫描地址 → 读写 1 字节</p>
-    <div class="meta-row"><span class="meta">Rev 1.1</span><span class="meta">VID:PID 1C40:0534</span><span class="meta">bcdDevice 0x0110</span><span class="meta">器件版本 1.10</span><span class="meta">内部版本 28.0</span></div>
+    <h2>UK534 / UK535 快速上手指南</h2>
+    <p class="lead">一页纸跑通：接 USB → 打开在线终端 → 确认识别 → 扫描地址 → 读写 1 字节；UK535 孪生版额外提供虚拟 PCF8574（P0–P7）</p>
+    <div class="meta-row"><span class="meta">Rev 1.2</span><span class="meta">VID:PID 1C40:0534</span><span class="meta">bcdDevice 0x0110</span><span class="meta">UK534 定稿 v28.0</span><span class="meta">UK535 v29.0</span></div>
   </div>
 
   <div class="toc">
-    <a href="#s1"><span class="n">01</span>准备与接线（上电前 1 分钟）</a><a href="#s2"><span class="n">02</span>接上 USB（10 秒）</a><a href="#s3"><span class="n">03</span>打开在线终端（30 秒）</a><a href="#s4"><span class="n">04</span>系统识别确认（插上即用；异常时才处理）</a><a href="#s5"><span class="n">05</span>扫描从机地址</a><a href="#s6"><span class="n">06</span>最小应用：写入 1 字节并读回</a><a href="#s7"><span class="n">07</span>故障排查</a>
+    <a href="#s1"><span class="n">01</span>准备与接线（上电前 1 分钟）</a><a href="#s2"><span class="n">02</span>接上 USB（10 秒）</a><a href="#s3"><span class="n">03</span>打开在线终端（30 秒）</a><a href="#s4"><span class="n">04</span>系统识别确认（插上即用；异常时才处理）</a><a href="#s5"><span class="n">05</span>扫描从机地址</a><a href="#s6"><span class="n">06</span>最小应用：写入 1 字节并读回</a><a href="#s7"><span class="n">07</span>故障排查</a><a href="#s8"><span class="n">08</span>UK535 孪生版速览（虚拟 PCF8574）</a>
   </div>
 
 
@@ -165,8 +165,8 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 </thead>
 <tbody>
 <tr>
-<td class="cell-k">UK534 适配器</td>
-<td>标准型（SCL = PB10，SDA = PB11）或 QT Py 兼容板型（SCL = PB6，SDA = PB7），按实物型号接线</td>
+<td class="cell-k">UK534 / UK535 适配器</td>
+<td>按器件丝印标识接线：SCL 接 SCL、SDA 接 SDA、GND 接 GND；UK535 另提供 P0–P7（见 §8）</td>
 </tr>
 <tr>
 <td class="cell-k">从机模块</td>
@@ -185,30 +185,25 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <div class="tbl-wrap"><table>
 <thead>
 <tr>
-<th>UK534 标准型</th>
-<th>QT Py 兼容板型</th>
+<th>UK534 / UK535 引脚</th>
 <th>接到 AT24C02 模块</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="cell-k">SCL = PB10</td>
-<td>SCL = PB6</td>
+<td class="cell-k">SCL</td>
 <td>SCL</td>
 </tr>
 <tr>
-<td class="cell-k">SDA = PB11</td>
-<td>SDA = PB7</td>
+<td class="cell-k">SDA</td>
 <td>SDA</td>
 </tr>
 <tr>
 <td class="cell-k">GND</td>
 <td>GND</td>
-<td>GND</td>
 </tr>
 <tr>
 <td class="cell-k">—</td>
-<td>—</td>
 <td>VCC 接 3.3 V</td>
 </tr>
 </tbody>
@@ -372,9 +367,49 @@ i2cget -y 0 0x50 0x00         # 读回
 <p>性能速查（800 kHz，MB85RC256V 32 KB 全片校验 <code>mismatch=0</code>）：WinUSB 原生主机写 <strong>69.13 KB/s</strong> / 读 <strong>63.38 KB/s</strong>（理论值 79.6% / 73.0%）；Chrome WebUSB 写 <strong>63.05 KB/s</strong> / 读 <strong>53.61 KB/s</strong>；Linux 内核主机写 <strong>36.26 KB/s</strong> / 读 <strong>23.52 KB/s</strong>。四档完整数据（50 / 100 / 250 / 800 kHz）与规格见产品手册 §6 与 AN-001 §3。</p>
 <p>可靠性速查：独立看门狗（标称 2.0 s，上电即启用、不可关闭）、上电自检、复位原因锁存、总线卡死自动恢复（最多 3 轮）、USB 挂起 / 拔出自动释放总线、健康诊断帧（vendor <code>0x5A</code>）与看门狗复位自检（vendor <code>0x5B</code>）；详见产品手册 §5.5。</p>
 </section>
+
+<section class="doc" id="s8">
+  <h3><span class="num">08</span>UK535 孪生版速览：虚拟 PCF8574 @ 0x25</h3>
+  <div class="callout note">
+    <div class="t">UK534 与 UK535 是孪生版</div>
+    <b>UK534-USB4I2C</b>（固件 v28.0，量产定稿）是纯 USB→I²C 主机适配器；<b>UK535-USB4I2C-PCF8574</b>（固件 v29.0）在其基础上片内模拟一颗 PCF8574，占用虚拟 I²C 地址 <code>0x25</code>，额外提供 8 位准双向 GPIO <b>P0–P7</b>。两型号共用 VID:PID <code>1C40:0534</code>、<code>bcdDevice=0x0110</code>、命令集与线序，<b>上位机软件零改动</b>。
+  </div>
+
+  <h4>1. 一眼识别 UK535</h4>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>识别方式</th><th>UK534（定稿 v28.0）</th><th>UK535（PCF8574 派生 v29.0）</th></tr></thead>
+    <tbody>
+      <tr><td class="cell-k">USB 设备显示名</td><td><code>UK534-USB4I2C</code></td><td><code>UK535-USB4I2C-PCF8574</code> <span class="badge info">ID 识别</span></td></tr>
+      <tr><td class="cell-k"><code>i2cdetect -y 0</code></td><td>仅显示物理从机（如 <code>50</code>）</td><td>额外出现 <code>25</code> <span class="badge ok">UK535 标志</span></td></tr>
+      <tr><td class="cell-k">健康诊断帧 <code>0x5A</code></td><td>内部版本 <code>28.0</code></td><td>内部版本 <code>29.0</code></td></tr>
+      <tr><td class="cell-k">P0–P7 端口</td><td>无（<code>0x25</code> 返回 NAK）</td><td>8 位准双向 GPIO，可作通用 PCF8574</td></tr>
+    </tbody>
+  </table></div>
+  <p>虚拟地址 <code>0x25</code> 的存在本身即可作为上位机识别 UK535 的 ID 信息；物理从机（如 <code>0x50</code> FeRAM / EEPROM）仍然原样透传，互不干扰。</p>
+
+  <h4>2. 三步跑通 P0–P7</h4>
+  <pre><code># 1) 扫描：UK535 同时出现 25 与物理从机（如 50）
+i2cdetect -y 0
+
+# 2) 写端口：P0–P7 输出 0xFE（共阳 LED 时 P0 点亮）
+i2ctransfer -y 0 w1@0x25 0xfe
+
+# 3) 读端口：不带寄存器地址
+i2cget -y 0 0x25</code></pre>
+  <div class="callout warn">
+    <div class="t">PCF8574 无寄存器指针</div>
+    <code>0x25</code> 的每一个读/写字节直接就是 P0–P7 端口值。<b>禁止</b>使用 <code>i2cdump</code> 或带寄存器地址的 <code>i2cget -y 0 0x25 0x00</code>；在线终端内置 <code>i2cset</code> 要求寄存器参数，请改用 <code>i2ctransfer -y 0 w1@0x25 0xXX</code> 写。上电端口为 <code>0xFF</code>（全高、弱上拉释放），<code>/INT</code> 关闭，由主机轮询。
+  </div>
+
+  <h4>3. 流水灯示例（共阳 3.3 V 上拉，低电平点亮）</h4>
+  <pre><code>0xfe 0xfd 0xfb 0xf7 0xef 0xdf 0xbf 0x7f   # P0 → P7
+0xbf 0xdf 0xef 0xf7 0xfb 0xfd 0xfe         # P6 → P1
+0xff                                       # 全灭</code></pre>
+  <p>每步写 <code>0x25</code> 后读回应与 latch 一致；连续 20 轮（320 步 / 640 笔虚拟事务）零错，物理 I²C 总线统计零变化。详细规格见产品手册 §11，应用与验收见 AN-002（应用笔记 §11）。</p>
+</section>
 </main>
 <footer>
-  UK534 文档中心 &middot; <span class="snapshot">UK534-USB4I2C · Rev 1.1 · 2027-01</span><br>
+  UK534 / UK535 文档中心 &middot; <span class="snapshot">UK534-USB4I2C v28.0 定稿 · UK535-USB4I2C-PCF8574 v29.0 · Rev 1.2 · 2027-01</span><br>
   <a href="uk534.html">在线终端</a> &middot; <a href="https://github.com/pythoniot/WebSerial" target="_blank" rel="noopener">pythoniot/WebSerial</a> &middot; 硬件开源 <b>oshwhub.com/openiic</b>
 </footer>
 </body>
