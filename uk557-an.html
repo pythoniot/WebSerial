@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UK557 应用笔记 · WST2I2C-PRO</title>
+<title>UK557 应用笔记 · WST2I2C</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Cpath d='M8 11h4l3 10h2l3-10h4' stroke='%2322d3ee' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -121,10 +121,10 @@ footer a{color:#67e8f9;text-decoration:none}
         <div class="brand-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" style="width:22px;height:22px"><path d="M4 8h3l3 8h4l3-8h3"/></svg>
         </div>
-        <div><h1>UK557 文档中心</h1><p>WST2I2C-PRO · USB → I²C 桥接器</p></div>
+        <div><h1>UK557 文档中心</h1><p>WST2I2C · USB → I²C 桥接器</p></div>
       </div>
     </div>
-    <nav class="docnav"><a href="uk557-1m.html" class="">1分钟快速入门</a><a href="uk557-an.html" class="active">应用笔记AN</a><a href="uk557-ds.html" class="">数据手册DS</a><a href="uk557.html" class="back">← 返回控制台</a></nav>
+    <nav class="docnav"><a href="uk557-1m.html" class="">1分钟快速入门</a><a href="uk557-an.html" class="active">应用笔记AN</a><a href="uk557-ds.html" class="">数据手册DS</a><a href="uk558-1m.html" class="">UK558 孪生版</a><a href="uk557.html" class="back">← 返回控制台</a></nav>
   </div>
 </header>
 <main>
@@ -132,7 +132,7 @@ footer a{color:#67e8f9;text-decoration:none}
     <div class="kicker">应用笔记 / Application Note</div>
     <h2>UK557 应用笔记</h2>
     <p class="lead">使用说明、命令详解与排障要点。</p>
-    <div class="meta-row"><span class="meta">23 页工具盘点</span><span class="meta">快照 2026-12-31</span></div>
+    <div class="meta-row"><span class="meta">23 页工具盘点</span><span class="meta">快照 2027-01-02</span></div>
   </div>
 
 <div class="toc">
@@ -142,6 +142,7 @@ footer a{color:#67e8f9;text-decoration:none}
   <a href="#s4"><span class="n">04</span>器件测试页</a>
   <a href="#s5"><span class="n">05</span>指令详解</a>
   <a href="#s6"><span class="n">06</span>排障与经验</a>
+  <a href="#s7"><span class="n">07</span>孪生型号 UK558</a>
 </div>
 
 <div class="callout note">
@@ -154,7 +155,7 @@ footer a{color:#67e8f9;text-decoration:none}
   <ol class="steps">
     <li><b>用 Chrome / Edge 打开工具页</b>Web Serial 需要 Chromium 89+；Firefox / Safari 不支持。可从 GitHub Pages 打开，或下载 ZIP 后离线打开 <code>index.html</code>。</li>
     <li><b>选择波特率并连接</b>点工具栏 <code>Connect</code>，在弹窗中选 UK557 的 USB 串口。波特率对 CDC 传输不影响实际速率，保持默认即可。</li>
-    <li><b>确认状态</b>状态灯变绿显示 <code>Connected</code>；终端出现 <code>UK557-WST2I2C-PRO Ready!</code> 即就绪，输入 <code>help</code> 查看命令。</li>
+    <li><b>确认状态</b>状态灯变绿显示 <code>Connected</code>；终端出现 <code>UK557-WST2I2C Ready!</code> 即就绪，输入 <code>help</code> 查看命令。</li>
     <li><b>默认总线 100 kHz</b>连接后页面自动把 I²C 时钟设为 100 kHz，与板载 10 kΩ 上拉匹配；换好上拉后再切 400 kHz / 1 MHz。</li>
     <li><b>（可选）写入落地页</b>点「写入当前网址」，固件把该页 URL 写入 Flash，下次插上自动打开；仅在收到 <code>saved to flash</code> 才算成功。</li>
   </ol>
@@ -327,10 +328,17 @@ footer a{color:#67e8f9;text-decoration:none}
   <div class="callout"><div class="t">落地页未写入</div>只有收到 <code>saved to flash</code> 才算写入成功；<code>save FAILED</code> 或超时无回显均按「未写入」处理。写入失败时请检查页面权限与设备连接。</div>
 </section>
 
+<section class="doc" id="s7">
+  <h3><span class="num">07</span>孪生型号 UK558 <span class="badge info">虚拟 PCF8574</span></h3>
+  <p>UK558（<code>UK558-WST2I2C</code>）是 UK557 的孪生版，I²C 接口、命令集、帧格式与全部 23 个 Web 页面保持一致，另在片内虚拟仿真一颗 PCF8574：占用虚拟地址 <code>0x25</code>（十进制 25），提供 8 位通用准双向 GPIO <code>P0–P7</code>，<code>/INT</code> 不仿真。</p>
+  <p>上位机无需修改任何页面：打开 <code>uk557.html</code> 或 <code>uk557-pcf8574.html</code>，在 <code>scan</code> 结果中会出现 <code>Found device at 0x25</code>，随后用 <code>[0x25 0xXX]</code> 写端口、<code>[0x25 r:1]</code> 读引脚、<code>identify 0x25</code> 查看虚拟器件信息。<code>0x25</code> 命中后直接走片内模型，不产生物理 I²C 事务，总线上其他从机不受影响。</p>
+  <p>型号识别：USB 设备/接口名显示 <code>UK558-WST2I2C</code> 与 <code>UK558-WST2I2C-PCF8574</code>，<code>status</code> 显示 <code>Board: UK558-WST2I2C</code> 与 <code>Serial: UK558-…</code>；UK557 则显示 <code>UK557-WST2I2C</code>。完整说明见 <a href="uk558-an.html">UK558 应用笔记</a>。</p>
+</section>
+
 
 </main>
 <footer>
-  UK557 文档中心 &middot; <span class="snapshot">快照 2026-12-31</span><br>
+  UK557 文档中心 &middot; <span class="snapshot">快照 2027-01-02</span><br>
   <a href="https://github.com/pythoniot/WebSerial" target="_blank" rel="noopener">pythoniot/WebSerial</a> &middot; 硬件开源 <b>oshwhub.com/openiic</b>
 </footer>
 </body>

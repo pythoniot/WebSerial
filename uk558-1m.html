@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UK558 一分钟快速入门 · WST2I2C</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Cpath d='M8 11h4l3 10h2l3-10h4' stroke='%2322d3ee' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0f172a;--panel:#1e293b;--panel-2:#0b1220;--border:#334155;
+  --text:#e2e8f0;--muted:#94a3b8;--cyan:#22d3ee;--cyan-dark:#0891b2;
+  --green:#34d399;--red:#f87171;--amber:#fbbf24;--blue:#60a5fa;
+  --mono:'JetBrains Mono','Cascadia Mono',Consolas,'Courier New',monospace;
+  --content-max:1180px;
+}
+@media(min-width:1600px){:root{--content-max:1400px}}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1100px 500px at 85% -10%,rgba(34,211,238,.07),transparent 60%),
+             radial-gradient(900px 500px at -10% 110%,rgba(34,211,238,.05),transparent 60%),var(--bg);
+  color:var(--text);font-family:system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  min-height:100vh;display:flex;flex-direction:column;line-height:1.7;
+}
+.wrap{width:100%;max-width:var(--content-max);margin:0 auto;padding:0 24px}
+@media(max-width:640px){.wrap{padding:0 14px}}
+
+/* Header —— 与 WebSerial 页头同构 */
+header{border-bottom:1px solid var(--border);background:rgba(15,23,42,.85);padding:12px 0;position:sticky;top:0;z-index:20}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:22px 40px;flex-wrap:wrap}
+.header-top{display:flex;align-items:center;gap:16px;min-height:40px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#0e7490,#164e63);border:1px solid rgba(34,211,238,.4);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand h1{font-size:16px;font-weight:700;margin:0;letter-spacing:.2px}
+.brand p{margin:2px 0 0;font-size:11px;color:var(--muted)}
+.docnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+.docnav a{font-size:11px;font-family:var(--mono);text-decoration:none;padding:5px 11px;border-radius:999px;color:#93a4bb;background:rgba(51,65,85,.4);border:1px solid #3d4d63;transition:all .15s}
+.docnav a:hover{color:#ecfeff;background:rgba(14,116,144,.55);border-color:var(--cyan)}
+.docnav a.active{color:#a5f3fc;background:rgba(8,51,68,.6);border-color:rgba(34,211,238,.45);box-shadow:0 0 10px rgba(34,211,238,.18)}
+.docnav a.back{color:#67e8f9;border-color:rgba(34,211,238,.5);background:rgba(8,51,68,.45)}
+@media(max-width:900px){.docnav{margin-left:0}}
+@media(max-width:1100px){.dochero .lead{flex-basis:100%;min-width:0}}
+@media(max-width:900px){.toc{flex-wrap:wrap}.toc a{flex:1 1 45%}}
+
+main{flex:1;width:100%;max-width:var(--content-max);margin:0 auto;padding:26px 24px 40px}
+@media(max-width:640px){main{padding:18px 14px 30px}}
+
+/* 文档头 */
+.dochero{padding:6px 0 20px;border-bottom:1px solid var(--border);margin-bottom:26px;display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 14px}
+.dochero .kicker{flex-basis:100%;font:700 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin-bottom:2px}
+.dochero h2{font-size:25px;font-weight:800;margin:0;letter-spacing:.2px;white-space:nowrap;flex-shrink:0}
+@media(max-width:640px){.dochero h2{font-size:23px}}
+.dochero .lead{color:var(--muted);font-size:13.5px;max-width:none;margin:0;flex:1;min-width:160px}
+.meta-row{display:flex;flex-wrap:nowrap;gap:6px;margin-top:0;flex-shrink:0}
+.meta{font:10.5px/1.4 var(--mono);padding:3px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+.meta b{color:var(--cyan)}
+
+/* 章节 */
+section.doc{margin:0 0 34px;scroll-margin-top:70px}
+section.doc>h3{font-size:19px;font-weight:750;margin:0 0 14px;padding-bottom:9px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+section.doc>h3 .num{font:700 12px/1 var(--mono);color:#0b1220;background:var(--cyan);border-radius:6px;padding:5px 8px}
+section.doc h4{font-size:15px;font-weight:700;margin:22px 0 10px;color:#a5f3fc}
+p{margin:0 0 13px;font-size:14px;color:#cbd5e1}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:0 0 7px;font-size:14px;color:#cbd5e1}
+b,strong{color:#f1f5f9}
+code{font-family:var(--mono);font-size:12.5px;background:rgba(8,51,68,.6);border:1px solid rgba(34,211,238,.18);color:#a5f3fc;border-radius:5px;padding:1px 6px;white-space:nowrap}
+pre{background:#05080f;border:1px solid var(--border);border-radius:10px;padding:14px 16px;overflow:auto;margin:0 0 16px;box-shadow:inset 0 0 30px rgba(0,0,0,.35)}
+pre code{background:none;border:0;color:#cbd5e1;padding:0;font-size:12.5px;line-height:1.65;white-space:pre}
+
+/* 表格 */
+.tbl-wrap{overflow:auto;margin:0 0 18px;border:1px solid var(--border);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}
+th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+thead th{background:rgba(8,51,68,.55);color:#a5f3fc;font-weight:700;font-size:12px;letter-spacing:.02em;white-space:nowrap}
+tbody tr:nth-child(even){background:rgba(30,41,59,.45)}
+tbody tr:last-child td{border-bottom:0}
+td code{font-size:12px}
+.cell-k{color:#e2e8f0;font-weight:600}
+.diff-ok{color:var(--green);font-weight:600}
+.diff-warn{color:var(--amber);font-weight:600}
+.diff-bad{color:var(--red);font-weight:600}
+
+/* 提示块 */
+.callout{border:1px solid var(--border);border-left:3px solid var(--cyan);border-radius:10px;padding:13px 16px;margin:0 0 18px;background:rgba(30,41,59,.55);font-size:13.5px;color:#cbd5e1}
+.callout .t{font-weight:700;color:#a5f3fc;margin-bottom:4px;display:flex;align-items:center;gap:7px}
+.callout.warn{border-left-color:var(--amber);background:rgba(120,53,15,.16)}
+.callout.warn .t{color:#fcd34d}
+.callout.note{border-left-color:var(--blue);background:rgba(30,58,95,.28)}
+.callout.note .t{color:#93c5fd}
+
+/* 徽标 */
+.badge{display:inline-block;font:700 11px/1.3 var(--mono);padding:3px 9px;border-radius:999px;vertical-align:middle}
+.badge.ok{color:#a7f3d0;background:rgba(6,78,59,.5);border:1px solid rgba(52,211,153,.4)}
+.badge.soon{color:#fde68a;background:rgba(120,53,15,.4);border:1px solid rgba(251,191,36,.4)}
+.badge.info{color:#a5f3fc;background:rgba(8,51,68,.6);border:1px solid rgba(34,211,238,.35)}
+
+/* 目录卡 */
+.toc{display:flex;flex-wrap:nowrap;gap:7px;margin:0 0 28px}
+.toc a{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 8px;background:var(--panel);border:1px solid var(--border);border-radius:10px;text-decoration:none;color:var(--text);font-size:12px;transition:all .15s;flex:1;min-width:0;white-space:nowrap}
+.toc a:hover{border-color:var(--cyan);background:rgba(14,116,144,.28)}
+.toc a .n{font:700 11px/1 var(--mono);color:var(--cyan);background:rgba(8,51,68,.7);border-radius:5px;padding:4px 7px}
+
+/* 步骤 */
+.steps{counter-reset:step;margin:0 0 18px;padding:0;list-style:none}
+.steps li{counter-increment:step;position:relative;padding:0 0 18px 44px;margin:0}
+.steps li::before{content:counter(step);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#0e7490,#164e63);border:1px solid rgba(34,211,238,.4);color:#e2e8f0;font:700 14px/30px var(--mono);text-align:center}
+.steps li b{display:block;margin-bottom:3px;color:#a5f3fc}
+
+footer{border-top:1px solid var(--border);padding:16px 24px;text-align:center;font-size:11px;color:#64748b;line-height:1.8}
+footer b{color:#94a3b8}
+footer a{color:#67e8f9;text-decoration:none}
+.snapshot{font:11px var(--mono);color:#64748b}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap header-inner">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" style="width:22px;height:22px"><path d="M4 8h3l3 8h4l3-8h3"/></svg>
+        </div>
+        <div><h1>UK558 文档中心</h1><p>WST2I2C · USB → I²C 桥接器 + 虚拟 PCF8574</p></div>
+      </div>
+    </div>
+    <nav class="docnav"><a href="uk558-1m.html" class="active">1分钟快速入门</a><a href="uk558-an.html" class="">应用笔记AN</a><a href="uk558-ds.html" class="">数据手册DS</a><a href="uk557-1m.html" class="">UK557 孪生版</a><a href="uk557.html" class="back">← 返回控制台</a></nav>
+  </div>
+</header>
+<main>
+  <div class="dochero">
+    <div class="kicker">一分钟快速入门 / Quick Start</div>
+    <h2>UK558 一分钟快速入门</h2>
+    <p class="lead">最精简的连接、配置、跑通第一步与虚拟 PCF8574 体验。</p>
+    <div class="meta-row"><span class="meta">连接 → 配置 → 读数</span><span class="meta">虚拟 PCF8574 @0x25</span><span class="meta">需 Chrome / Edge</span><span class="meta">快照 2027-01-02</span></div>
+  </div>
+
+<div class="callout note"><div class="t">目标</div>一分钟内完成<b>连接 → 配置 → 扫到器件 → 读出第一笔数据</b>。只需浏览器，无需安装驱动。</div>
+
+<section class="doc" id="s1">
+  <h3><span class="num">01</span>连接（约 20 秒）</h3>
+  <ol class="steps">
+    <li><b>插上 UK558</b>用 USB 线连接电脑；用 Chrome 或 Edge 打开工具页（Firefox / Safari 不支持）。</li>
+    <li><b>点 Connect</b>在弹出窗口选择 UK558 的 USB 串口，点「连接」。</li>
+    <li><b>看到绿色 Connected</b>终端出现 <code>UK558-WST2I2C Ready! Type 'help' for commands.</code> 即成功。</li>
+  </ol>
+  <pre><code>UK558-WST2I2C Ready! Type 'help' or 'h' for commands.
+I2C&gt;</code></pre>
+</section>
+
+<section class="doc" id="s2">
+  <h3><span class="num">02</span>配置（约 10 秒）</h3>
+  <p>工具页连接后默认把总线设为 100 kHz（匹配板载 10 kΩ 上拉）。如需更高速率，先换好上拉再设置：</p>
+  <pre><code>config freq 100k      # 或 400k（需 2.2–4.7kΩ 上拉）
+scan                  # 扫描总线上所有器件</code></pre>
+  <p>扫描会列出应答地址，例如 <code>Found device at 0x48</code> 表示发现一个器件。</p>
+</section>
+
+<section class="doc" id="s3">
+  <h3><span class="num">03</span>跑通第一步（约 30 秒）</h3>
+  <h4>方式 A · 用器件测试页（推荐）</h4>
+  <ol class="steps">
+    <li>在页头导航打开对应器件页（如 LM75 温度、SSD1306 OLED）。</li>
+    <li>选择扫描到的地址，点<b>「开始实测」</b>——页面自动完成上电与初始化。</li>
+    <li>观察实时读数 / 曲线，点「测试套件」跑一遍 PASS/FAIL。</li>
+  </ol>
+  <h4>方式 B · 用通用控制台读寄存器</h4>
+  <p>以 0x48 的 LM75 温度寄存器为例，复合读 2 字节：</p>
+  <pre><code>{0x48 0x00 r:2}       # 读 0x48 的 0x00 寄存器 2 字节
+I2C READ REG 0x48[0x00] 2B
+Hex: 14 E0            # 有符号 16 位 / 256 = 20.875 °C</code></pre>
+</section>
+
+<section class="doc" id="s4">
+  <h3><span class="num">04</span>就这样</h3>
+  <p>你已经完成了连接、配置与第一次 I²C 读取。接下来可以：</p>
+  <ul>
+    <li>输入 <code>help</code> 浏览全部命令；</li>
+    <li>打开 <a href="uk558-an.html">应用笔记</a> 了解 EEPROM 烧写、器件测试与排障；</li>
+    <li>查阅 <a href="uk558-ds.html">数据手册</a> 了解硬件指标与限制。</li>
+  </ul>
+  <div class="callout note"><div class="t">UK558 特有：虚拟 PCF8574</div>
+    <code>scan</code> 会额外报出 <code>Found device at 0x25</code>。在 <code>uk557.html</code> 或 <code>uk557-pcf8574.html</code> 中选地址 <code>0x25</code>，即可像操作通用 PCF8574 一样控制 8 位准双向 GPIO <code>P0–P7</code>：<code>[0x25 0xFE]</code> 拉低 P0、<code>[0x25 r:1]</code> 读引脚。<code>/INT</code> 未仿真。详见 <a href="uk558-an.html#s7">应用笔记 07</a>。
+  </div>
+  <div class="callout warn"><div class="t">三个小提醒</div>
+    <ul style="margin:6px 0 0">
+      <li>复制终端内容：<code>Ctrl+A</code> 然后 <code>C</code>（终端内）。</li>
+      <li>设高频前先确认上拉电阻，10 kΩ 只适合 ≤100 kHz。</li>
+      <li>读不到数据时先 <code>scan</code> 确认地址，再检查接线与上拉。</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+<footer>
+  UK558 文档中心 &middot; <span class="snapshot">快照 2027-01-02</span><br>
+  <a href="https://github.com/pythoniot/WebSerial" target="_blank" rel="noopener">pythoniot/WebSerial</a> &middot; 硬件开源 <b>oshwhub.com/openiic</b>
+</footer>
+</body>
+</html>
