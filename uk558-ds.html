@@ -208,6 +208,21 @@ footer a{color:#67e8f9;text-decoration:none}
     <div class="t">上拉与高速模式警告</div>
     板上 10 kΩ 上拉 + ≈100 pF 总线电容使上升时间 tr ≈ 2.2 µs，<b>只满足 ≤100 kHz</b>；I²C 规范 400 kHz 要求 tr ≤ 300 ns、1 MHz 要求 tr ≤ 120 ns。<code>config freq 400k/1m</code> 仅表示寄存器接受该数值，<b>波形并不合规</b>，高速下易 NACK 与重试。要稳定运行 400 kHz 需换 2.2–4.7 kΩ 上拉，1 MHz 需 ≈1 kΩ 并缩短走线。
   </div>
+
+  <h4>2.3 虚拟 PCF8574 实板验收（v2.8.6，2027-01-01）</h4>
+  <p>测试条件：v2.8.6 孪生固件（UK558 沿用同一虚拟 PCF8574 实现与命令集），上位机默认 100 kHz，总线上同时挂 AT24C08（<code>0x50–0x53</code>），8 位 3.3 V 共阳 LED 接 <code>P0–P7</code>（低电平点亮）。</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>项目</th><th>实测结果</th></tr></thead>
+    <tbody>
+      <tr><td class="cell-k">验收项</td><td>基础 14/14、全项 26/26 全部通过</td></tr>
+      <tr><td class="cell-k">扫描 / 识别</td><td><code>scan</code> 同时报出 <code>0x25</code> 与 <code>0x50–0x53</code>；<code>ping 0x25</code> ACK、<code>ping 0x26</code> NACK；<code>identify 0x25</code> 返回 <code>Virtual PCF8574</code></td></tr>
+      <tr><td class="cell-k">GPIO 逻辑</td><td>上电 <code>0xFF</code>；256 种写读模式全部一致；写后读 <code>[0x25 0xA5 r:1]</code> 返回 <code>0xA5</code>；16 步流水灯 5 轮无错</td></tr>
+      <tr><td class="cell-k">LED 驱动</td><td>写 0 拉低点亮、写 1 释放熄灭，共阳接法 8 位一致</td></tr>
+      <tr><td class="cell-k">总线隔离</td><td>100 轮 <code>0x25</code> / <code>0x50</code> 交替事务，AT24C08 内容零变化；<code>dump</code> / <code>flood 0x25</code> 被拒绝且不向物理总线发字节</td></tr>
+      <tr><td class="cell-k">物理从机共存</td><td>AT24C08 按 1 字节字地址读写、16 B 页写不跨页、<code>wb</code> 二进制事务均通过；100 kHz 与 400 kHz 下虚拟 GPIO 与物理器件同时正常</td></tr>
+      <tr><td class="cell-k">时延参考</td><td>100 kHz 下 <code>ping 0x25</code> ≈4.8 ms、<code>ping 0x50</code> ≈4.9 ms（主机 1 ms 定时器，仅供量级参考）</td></tr>
+    </tbody>
+  </table></div>
 </section>
 
 <section class="doc" id="s3">
@@ -227,7 +242,7 @@ footer a{color:#67e8f9;text-decoration:none}
       <tr><td class="cell-k">虚拟 PCF8574</td><td><code>scan</code> 报 <code>0x25</code>；<code>ping 0x25</code> ACK；<code>[0x25 0xXX]</code> 写 <code>P0–P7</code>；<code>[0x25 r:1]</code> 读引脚；<code>[0x25 0xA5 r:1]</code> 写后读；<code>identify 0x25</code> 识别</td></tr>
     </tbody>
   </table></div>
-  <p>逐条语法、参数与示例见<a href="uk557-an.html#s5">应用笔记 05「指令详解」</a>。</p>
+  <p>逐条语法、参数与示例见<a href="uk558-an.html#s5">应用笔记 05「指令详解」</a>。</p>
 </section>
 
 <section class="doc" id="s4">

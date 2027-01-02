@@ -180,6 +180,7 @@ Hex: 14 E0            # 有符号 16 位 / 256 = 20.875 °C</code></pre>
     <li>查阅 <a href="uk557-ds.html">数据手册</a> 了解硬件指标与限制。</li>
     <li>如需 8 位通用 GPIO（虚拟 PCF8574 @0x25），请看孪生版 <a href="uk558-1m.html">UK558 一分钟快速入门</a>。</li>
   </ul>
+  <div class="callout note"><div class="t">v2.8.6 实板验收参考</div>虚拟 PCF8574 与物理器件共存已实测：<code>scan</code> 同时见 <code>0x25</code> 与 AT24C08（<code>0x50–0x53</code>），256 种写读模式全对，16 步流水灯 5 轮无错，100 轮虚拟 / 物理交替事务零干扰；100 kHz 下 <code>ping 0x25</code> ≈4.8 ms。共阳 LED 写 0 点亮。详见<a href="uk557-an.html#s7">应用笔记 07</a>。</div>
   <div class="callout warn"><div class="t">三个小提醒</div>
     <ul style="margin:6px 0 0">
       <li>复制终端内容：<code>Ctrl+A</code> 然后 <code>C</code>（终端内）。</li>

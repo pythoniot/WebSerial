@@ -371,6 +371,21 @@ identify 0x25         # Guess: Virtual PCF8574 (P0-P7 GPIO, /INT disabled)
     </tbody>
   </table></div>
   <div class="callout note"><div class="t">与物理从机共存</div>虚拟 <code>0x25</code> 与物理总线互不干扰，可同时读写 EEPROM / FRAM（如 <code>0x50</code>）。<code>dump 0x25</code>、<code>flood 0x25</code>、<code>ewb 0x25 …</code> 会被拒绝且不会向物理总线发出任何字节；其中 <code>ewb</code> 仍会先收完二进制负载以保持 CDC 流对齐。</div>
+
+  <h4>7.4 实板验收摘要（v2.8.6 固件，2027-01-01）</h4>
+  <p>测试条件：100 kHz 默认时钟，总线上挂 AT24C08（<code>0x50–0x53</code>），8 位 3.3 V 共阳 LED 接 <code>P0–P7</code>（低电平点亮）。验收在 v2.8.6 孪生固件上完成，UK558 沿用同一虚拟 PCF8574 实现与命令集。</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>项目</th><th>实测结果</th></tr></thead>
+    <tbody>
+      <tr><td class="cell-k">验收项</td><td>基础 14/14、全项 26/26 全部通过</td></tr>
+      <tr><td class="cell-k">扫描 / 识别</td><td><code>scan</code> 同时报出 <code>0x25</code> 与 <code>0x50–0x53</code>；<code>ping 0x25</code> ACK、<code>ping 0x26</code> NACK；<code>identify 0x25</code> 返回 <code>Virtual PCF8574 (P0-P7 GPIO, /INT disabled)</code></td></tr>
+      <tr><td class="cell-k">GPIO 逻辑</td><td>上电 <code>0xFF</code>；256 种写读模式全部一致；写后读 <code>[0x25 0xA5 r:1]</code> 返回 <code>0xA5</code>；16 步流水灯 5 轮无错</td></tr>
+      <tr><td class="cell-k">LED 驱动</td><td>写 0 拉低点亮、写 1 释放熄灭，共阳接法 8 位一致</td></tr>
+      <tr><td class="cell-k">总线隔离</td><td>100 轮 <code>0x25</code> / <code>0x50</code> 交替事务，AT24C08 内容零变化；<code>dump</code> / <code>flood 0x25</code> 被拒绝且不向物理总线发字节</td></tr>
+      <tr><td class="cell-k">物理从机共存</td><td>AT24C08 1 字节字地址读写、16 B 页写不跨页、<code>wb</code> 二进制事务均通过；100 kHz 与 400 kHz 下虚拟 GPIO 与物理器件同时正常</td></tr>
+      <tr><td class="cell-k">时延参考</td><td>100 kHz 下 <code>ping 0x25</code> ≈4.8 ms、<code>ping 0x50</code> ≈4.9 ms（主机 1 ms 定时器，仅供量级参考）</td></tr>
+    </tbody>
+  </table></div>
 </section>
 
 </main>

@@ -333,6 +333,8 @@ footer a{color:#67e8f9;text-decoration:none}
   <p>UK558（<code>UK558-WST2I2C</code>）是 UK557 的孪生版，I²C 接口、命令集、帧格式与全部 23 个 Web 页面保持一致，另在片内虚拟仿真一颗 PCF8574：占用虚拟地址 <code>0x25</code>（十进制 25），提供 8 位通用准双向 GPIO <code>P0–P7</code>，<code>/INT</code> 不仿真。</p>
   <p>上位机无需修改任何页面：打开 <code>uk557.html</code> 或 <code>uk557-pcf8574.html</code>，在 <code>scan</code> 结果中会出现 <code>Found device at 0x25</code>，随后用 <code>[0x25 0xXX]</code> 写端口、<code>[0x25 r:1]</code> 读引脚、<code>identify 0x25</code> 查看虚拟器件信息。<code>0x25</code> 命中后直接走片内模型，不产生物理 I²C 事务，总线上其他从机不受影响。</p>
   <p>型号识别：USB 设备/接口名显示 <code>UK558-WST2I2C</code> 与 <code>UK558-WST2I2C-PCF8574</code>，<code>status</code> 显示 <code>Board: UK558-WST2I2C</code> 与 <code>Serial: UK558-…</code>；UK557 则显示 <code>UK557-WST2I2C</code>。完整说明见 <a href="uk558-an.html">UK558 应用笔记</a>。</p>
+  <div class="callout note"><div class="t">v2.8.6 实板验收摘要（2027-01-01）</div>
+    基础 14/14、全项 26/26 全部通过。<code>scan</code> 同时见 <code>0x25</code> 与 AT24C08（<code>0x50–0x53</code>）；上电 <code>0xFF</code>；256 种写读模式全对；<code>[0x25 0xA5 r:1]</code> 读回 <code>0xA5</code>；16 步流水灯 5 轮无错；100 轮 <code>0x25</code> / <code>0x50</code> 交替事务后物理存储内容零变化；100 kHz 与 400 kHz 下虚拟 GPIO 与物理器件同时正常，100 kHz 下 <code>ping 0x25</code> ≈4.8 ms。共阳 LED 为写 0 点亮，与标准 PCF8574 语义一致。</div>
 </section>
 
 
