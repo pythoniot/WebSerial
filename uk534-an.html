@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>应用笔记 AN-001 · UK534 FeRAM 吞吐与兼容性</title>
+<title>应用笔记 AN-001 / AN-002 · UK534 / UK535</title>
 <link rel="canonical" href="https://pythoniot.github.io/WebSerial/uk534-an.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Cpath d='M8 11h4l3 10h2l3-10h4' stroke='%2322d3ee' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -134,7 +134,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
         <div class="brand-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" style="width:22px;height:22px"><path d="M4 8h3l3 8h4l3-8h3"/></svg>
         </div>
-        <div><h1>UK534-USB4I2C 文档中心</h1><p>USB → I²C 主机适配专用芯片</p></div>
+        <div><h1>UK534 / UK535 文档中心</h1><p>USB → I²C 主机适配专用芯片 · UK534 量产定稿 · UK535 PCF8574 孪生版</p></div>
       </div>
     </div>
     <nav class="docnav"><a href="uk534-1m.html" class="">1分钟快速入门</a><a href="uk534-ds.html" class="">产品手册</a><a href="uk534-an.html" class="active">应用笔记AN-001</a><a href="uk534.html" class="back">← 返回控制台</a></nav>
@@ -143,13 +143,13 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <main>
   <div class="dochero">
     <div class="kicker">应用笔记 / Application Note</div>
-    <h2>AN-001 FeRAM 吞吐与兼容性</h2>
-    <p class="lead">UK534-USB4I2C 的 FeRAM 四档吞吐实测与 i2c-tiny-usb 兼容性结论，含与原始版 / 增强版参考实现的对比。</p>
-    <div class="meta-row"><span class="meta">AN-001 Rev 1.1</span><span class="meta">器件版本 1.10</span><span class="meta">内部版本 28.0</span><span class="meta">MB85RC256V 32 KB</span><span class="meta">bcdDevice 0x0110</span></div>
+    <h2>AN-001 FeRAM 吞吐与兼容性 · AN-002 UK535 虚拟 PCF8574</h2>
+    <p class="lead">UK534-USB4I2C 的 FeRAM 四档吞吐实测与 i2c-tiny-usb 兼容性结论，以及 UK535-USB4I2C-PCF8574 孪生版的 P0–P7 虚拟 GPIO 应用与验收。</p>
+    <div class="meta-row"><span class="meta">AN-001/002 Rev 1.2</span><span class="meta">器件版本 1.10</span><span class="meta">UK534 定稿 v28.0</span><span class="meta">UK535 v29.0</span><span class="meta">bcdDevice 0x0110</span></div>
   </div>
 
   <div class="toc">
-    <a href="#s1"><span class="n">01</span>摘要</a><a href="#s2"><span class="n">02</span>规格要点</a><a href="#s3"><span class="n">03</span>实测吞吐</a><a href="#s4"><span class="n">04</span>数据完整性与协议一致性</a><a href="#s5"><span class="n">05</span>与两代参考实现的对比</a><a href="#s6"><span class="n">06</span>增强版 I2C-MP-USB：应用案例与应用说明</a><a href="#s7"><span class="n">07</span>结论与使用建议</a><a href="#s8"><span class="n">08</span>附录：Windows 驱动机制与在线配置工具</a><a href="#s9"><span class="n">09</span>可靠性设计与量产自检（Rev 1.1 增补）</a><a href="#s10"><span class="n">10</span>参考资料</a>
+    <a href="#s1"><span class="n">01</span>摘要</a><a href="#s2"><span class="n">02</span>规格要点</a><a href="#s3"><span class="n">03</span>实测吞吐</a><a href="#s4"><span class="n">04</span>数据完整性与协议一致性</a><a href="#s5"><span class="n">05</span>与两代参考实现的对比</a><a href="#s6"><span class="n">06</span>增强版 I2C-MP-USB：应用案例与应用说明</a><a href="#s7"><span class="n">07</span>结论与使用建议</a><a href="#s8"><span class="n">08</span>附录：Windows 驱动机制与在线配置工具</a><a href="#s9"><span class="n">09</span>可靠性设计与量产自检（Rev 1.1 增补）</a><a href="#s10"><span class="n">10</span>参考资料</a><a href="#s11"><span class="n">11</span>AN-002 UK535 虚拟 PCF8574 应用与验收</a>
   </div>
 
 
@@ -317,7 +317,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 </tr>
 <tr>
 <td class="cell-k">缓冲容量</td>
-<td>标准型 1024 B / QT Py 兼容板型 256 B，均 ≥ 255 B</td>
+<td>≥ 256 B（满足单笔 255 B 上限）</td>
 </tr>
 </tbody>
 </table></div>
@@ -1120,7 +1120,7 @@ figure.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
 <h4>6.4 对 UK534 的可借鉴项与差异</h4>
 <ul>
 <li><strong>可借鉴</strong>：板载可切换上拉与更宽电平输入；SMBus 风格的用户态跨平台库；板载电源/状态指示。</li>
-<li><strong>UK534 已覆盖</strong>：同一协议与内核驱动、单笔 255 B、800 kHz 档、正式 VID + 插上即自动绑定 WinUSB（MS OS 2.0 描述符集）、WebUSB 落地页、总线恢复、基于唯一 ID 的多设备序列号。</li>
+<li><strong>UK534 已覆盖</strong>：同一协议与内核驱动、单笔 255 B、800 kHz 档、正式 VID + 插上即自动绑定 WinUSB（MS OS 2.0 描述符集）、WebUSB 落地页、总线恢复、基于唯一序列号的多设备管理。</li>
 <li><strong>不可照搬</strong>：借用 VID <code>0403:C631</code>；1 MHz 档（本芯片 DUTY=2 下 <code>tHIGH</code> 约束，800 kHz 为合规上限）。</li>
 </ul>
 </section>
@@ -1208,19 +1208,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -c &quot;irm https://pythoniot.git
 <tbody>
 <tr>
 <td class="cell-k">独立看门狗</td>
-<td>独立时钟源（LSI 标称 40 kHz，实际 30–60 kHz）、256 分频、标称 2.0 s（实际约 1.33–2.67 s）；初始化最早期启动，不可关闭</td>
+<td>独立专用时钟源（标称 40 kHz，实际 30–60 kHz）、256 分频、标称 2.0 s（实际约 1.33–2.67 s）；初始化最早期启动，不可关闭</td>
 <td>主循环停止喂狗超过超时窗口 → 整机复位 → 重新枚举</td>
 <td><code>reset_cause</code> bit3（<code>0x08</code>）；<code>uptime_ms</code> 归零</td>
 </tr>
 <tr>
 <td class="cell-k">复位原因锁存</td>
-<td>启动最早阶段读取并清除 RCC 复位标志（引脚 / 上电 / 软件 / IWDG / WWDG / 低功耗）</td>
+<td>启动最早阶段读取并清除复位标志（引脚 / 上电 / 软件 / 独立看门狗 / 窗口看门狗 / 低功耗）</td>
 <td>每次启动锁存一次</td>
 <td><code>reset_cause</code>（bit0..5）</td>
 </tr>
 <tr>
 <td class="cell-k">上电自检 POST</td>
-<td>144 MHz 时钟 / I2C 寄存器回读 / 96 位唯一 ID 非全 0·全 F / SCL·SDA 空闲高电平（失败先尝试恢复再复判）；不阻塞启动</td>
+<td>片内 144 MHz 时钟 / I2C 寄存器回读 / 芯片唯一 ID 非全 0·全 F / SCL·SDA 空闲高电平（失败先尝试恢复再复判）；不阻塞启动</td>
 <td>上电初始化完成后执行一次</td>
 <td><code>post_status</code>（bit0..3，0 = 全通过）</td>
 </tr>
@@ -1245,7 +1245,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -c &quot;irm https://pythoniot.git
 <tr>
 <td class="cell-k">看门狗复位自检</td>
 <td>收到 <code>bRequest=0x5B</code>、<code>wIndex=0x554C</code>、<code>wValue=0xA55A</code> 后停止喂狗并驻留</td>
-<td>约 2 s 后 IWDG 整机复位并重新枚举</td>
+<td>约 2 s 后看门狗整机复位并重新枚举</td>
 <td>复位后 <code>reset_cause</code> bit3 = 1</td>
 </tr>
 </tbody>
@@ -1267,22 +1267,22 @@ powershell -NoProfile -ExecutionPolicy Bypass -c &quot;irm https://pythoniot.git
   <!-- ===== Row 1: startup chain ===== -->
   <rect x="20" y="52" width="163" height="56" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>
   <text x="30" y="72" font-size="10.5" font-weight="700" fill="#1e3a8a">① 复位原因锁存</text>
-  <text x="30" y="88" font-size="8.3" fill="#1e40af">读 RCC 复位标志 → reset_cause</text>
+  <text x="30" y="88" font-size="8.3" fill="#1e40af">读复位标志 → reset_cause</text>
   <text x="30" y="100" font-size="8.3" fill="#1e40af">随后清除标志（仅锁存本次）</text>
 
   <rect x="199" y="52" width="163" height="56" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>
-  <text x="209" y="72" font-size="10.5" font-weight="700" fill="#1e3a8a">② 板级安全态</text>
-  <text x="209" y="88" font-size="8.3" fill="#1e40af">由各自板级配置表决定</text>
-  <text x="209" y="100" font-size="8.3" fill="#1e40af">指示灯熄灭 · 按键引脚上拉</text>
+  <text x="209" y="72" font-size="10.5" font-weight="700" fill="#1e3a8a">② 初始安全态</text>
+  <text x="209" y="88" font-size="8.3" fill="#1e40af">外设与引脚初始化为安全状态</text>
+  <text x="209" y="100" font-size="8.3" fill="#1e40af">无状态指示输出</text>
 
   <rect x="378" y="52" width="163" height="56" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>
-  <text x="388" y="72" font-size="10.5" font-weight="700" fill="#1e3a8a">③ IWDG 启动</text>
-  <text x="388" y="88" font-size="8.3" fill="#1e40af">LSI 独立时钟 · 标称 2.0 s</text>
+  <text x="388" y="72" font-size="10.5" font-weight="700" fill="#1e3a8a">③ 看门狗启动</text>
+  <text x="388" y="88" font-size="8.3" fill="#1e40af">独立时钟源 · 标称 2.0 s</text>
   <text x="388" y="100" font-size="8.3" fill="#1e40af">上电即启用 · 不可关闭</text>
 
   <rect x="557" y="52" width="163" height="56" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>
   <text x="567" y="72" font-size="10.5" font-weight="700" fill="#1e3a8a">④ 枚举 + 上电自检</text>
-  <text x="567" y="88" font-size="8.3" fill="#1e40af">时钟 / I2C 寄存器 / UID / 电平</text>
+  <text x="567" y="88" font-size="8.3" fill="#1e40af">时钟 / I2C 寄存器 / 唯一 ID / 电平</text>
   <text x="567" y="100" font-size="8.3" fill="#1e40af">→ post_status · 不阻塞枚举</text>
 
   <g stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#ah)">
@@ -1316,7 +1316,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -c &quot;irm https://pythoniot.git
 
   <rect x="262" y="206" width="215" height="74" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
   <text x="273" y="224" font-size="10.5" font-weight="700" fill="#991b1b">主循环卡死 &gt; 2.0 s</text>
-  <text x="273" y="241" font-size="8.3" fill="#991b1b">IWDG 整机复位（独立时钟）</text>
+  <text x="273" y="241" font-size="8.3" fill="#991b1b">看门狗整机复位（独立时钟）</text>
   <text x="273" y="255" font-size="8.3" fill="#991b1b">→ 重新枚举，回到 ①</text>
   <text x="273" y="271" font-size="8.3" fill="#b91c1c">reset_cause bit3 = 1 · uptime 归零</text>
 
@@ -1339,9 +1339,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -c &quot;irm https://pythoniot.git
   <text x="36" y="318" font-size="11.2" font-weight="700" fill="#0f172a">健康诊断帧（vendor 0x5A · wIndex 0x554B · 固定 60 B · 只读）→ 产线判定 / 现场排障</text>
 
   <g font-size="9" fill="#334155">
-    <text x="36" y="341">magic “UK53” · ver=1 · board_id（1 = 标准型，2 = QT Py 兼容板型）</text>
+    <text x="36" y="341">magic “UK53” · ver=1 · board_id（硬件版本标识）</text>
     <text x="36" y="360">fw_major.fw_minor = 28.0 · bcd_device = 0x0110 · wdt_timeout_ms = 2000</text>
-    <text x="36" y="379">reset_cause（6 位）：PIN · POR · SW · IWDG · WWDG · LPWR</text>
+    <text x="36" y="379">reset_cause（6 位）：引脚 · 上电 · 软件 · 独立看门狗 · 窗口看门狗 · 低功耗</text>
     <text x="36" y="398">post_status（4 位）：CLK · I2C_REGS · UID · BUS_STUCK（0 = 上电自检全部通过）</text>
     <text x="36" y="417">scl_khz · state（IDLE / ACK / NAK）· flags（BUS_HELD · WDT_ON · PEND）· uptime_ms</text>
     <text x="36" y="436">9 × uint32 累计统计：xfer_ok · nak_addr · nak_data · i2c_timeout · bus_err</text>
@@ -1355,7 +1355,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -c &quot;irm https://pythoniot.git
     <text x="563" y="361">bRequest=0x5B · wIndex=0x554C</text>
     <text x="563" y="375">wValue=0xA55A · OUT 0x40</text>
     <text x="563" y="392">→ 停止喂狗并驻留</text>
-    <text x="563" y="406">→ 约 2 s 后 IWDG 整机复位</text>
+    <text x="563" y="406">→ 约 2 s 后看门狗整机复位</text>
     <text x="563" y="420">→ 重新枚举，读健康帧：</text>
     <text x="563" y="434">reset_cause bit3 = 1 · uptime 归零</text>
     <text x="563" y="448">post_status = 0x00</text>
@@ -1416,8 +1416,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -c &quot;irm https://pythoniot.git
 <td><code>bmRequestType=0xC0</code>、<code>bRequest=0x5A</code>、<code>wIndex=0x554B</code>、<code>wLength=60</code> 返回 60 B；<code>magic="UK53"</code>、<code>ver=1</code></td>
 </tr>
 <tr>
-<td class="cell-k">版本与板型</td>
-<td><code>fw_major.fw_minor = 28.0</code>；<code>board_id</code> 与实物一致（1 = 标准型，2 = QT Py 兼容板型）；<code>bcd_device=0x0110</code></td>
+<td class="cell-k">版本与硬件标识</td>
+<td><code>fw_major.fw_minor = 28.0</code>；<code>board_id</code> 与出厂硬件版本一致；<code>bcd_device=0x0110</code></td>
 </tr>
 <tr>
 <td class="cell-k">上电自检</td>
@@ -1483,9 +1483,55 @@ powershell -NoProfile -ExecutionPolicy Bypass -c &quot;irm https://pythoniot.git
 </tbody>
 </table></div>
 </section>
+
+<section class="doc" id="s11">
+  <h3><span class="num">11</span>AN-002 UK535 虚拟 PCF8574 应用与验收</h3>
+  <p>本笔记面向 <b>UK535-USB4I2C-PCF8574</b>（固件 v29.0），介绍虚拟 PCF8574 @ <code>0x25</code> 提供的 8 位准双向端口 <b>P0–P7</b> 的典型接法、流水灯与输入读取方法、与物理从机共存的隔离验证及量产识别口径。UK534 定稿版 v28.0 不含此功能。</p>
+
+  <h4>11.1 典型应用电路</h4>
+  <ul>
+    <li><b>共阳 LED 输出</b>：3.3 V → 限流电阻 → LED 阳极，LED 阴极接 Pn。写 <code>0</code> 时端口强下拉点亮，写 <code>1</code> 时释放为弱上拉熄灭。<code>0xFF</code> 全灭，<code>0x00</code> 全亮。</li>
+    <li><b>通用输入</b>：对应位写 <code>1</code> 释放（弱上拉），外部开关将该位拉低即可在读端口时得到 <code>0</code>；未按下时读回 <code>1</code>。</li>
+    <li><b>灌电流边界</b>：P0–P7 低电平保证灌电流 ±8 mA，限流电阻按目标 LED 电流选取；高电平为片内弱上拉（约 40 kΩ），与 TI PCF8574 的恒流上拉有电气差异，长线或大负载建议外加合适上拉。</li>
+    <li><b>物理总线独立</b>：虚拟事务不产生任何 START / STOP / 时钟，<code>0x50</code> 等真实从机可同时挂在总线上照常工作。</li>
+  </ul>
+
+  <h4>11.2 流水灯示例（共阳接法）</h4>
+  <pre><code># 单步：P0 点亮
+i2ctransfer -y 0 w1@0x25 0xfe
+i2cget -y 0 0x25          # 读回 0xfe
+
+# 单轮 16 步：P0 → P7 → P1 → 全灭
+0xfe 0xfd 0xfb 0xf7 0xef 0xdf 0xbf 0x7f
+0xbf 0xdf 0xef 0xf7 0xfb 0xfd 0xfe 0xff</code></pre>
+
+  <h4>11.3 验收结果汇总</h4>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>验收项</th><th>判据</th><th>结果</th></tr></thead>
+    <tbody>
+      <tr><td class="cell-k">虚拟 PCF8574 协议语义</td><td>POR <code>0xFF</code>、SMBus Quick、256 模式写读往返、Receive/Send Byte、复合 Repeated START、多字节写、<code>0x26</code> NAK</td><td><span class="diff-ok">10/10 PASS</span></td></tr>
+      <tr><td class="cell-k">P0–P7 流水灯重复压测</td><td>20 轮 / 320 步 / 640 笔虚拟事务，每步写后读回一致；物理统计零变化</td><td><span class="diff-ok">20/20 PASS，零错</span></td></tr>
+      <tr><td class="cell-k">物理总线隔离</td><td>纯 <code>0x25</code> 操作期间 <code>recover / nak_addr / nak_data / timeout / bus_err</code> 零增长</td><td><span class="diff-ok">PASS</span></td></tr>
+      <tr><td class="cell-k">2×4 固件×存储矩阵</td><td>UK534 v28.0 / UK535 v29.0 × AT24C02 / AT24C04 / AT24C08 / MB85RC256V 32K FeRAM，四档 SCL × 全片伪随机写读 ×3</td><td><span class="diff-ok">8 格 96 轮零错</span></td></tr>
+      <tr><td class="cell-k">EEPROM 稳定性</td><td>C2 单字节写读 200 轮 / 格</td><td><span class="diff-ok">fail=0，poll_timeout=0</span></td></tr>
+      <tr><td class="cell-k">换板一致性</td><td>两块独立 UK534 器件 × FeRAM / AT24C08 全量比对</td><td><span class="diff-ok">差异 &lt;3%，零错</span></td></tr>
+      <tr><td class="cell-k">WDT 复位与页面回归</td><td><code>0x5B</code> 看门狗自检后复位回归；<code>uk534.html</code> 零改动扫描与读写</td><td><span class="diff-ok">PASS</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>UK534 定稿版 v28.0 的负向对照：<code>0x25</code> 稳定返回 NAK，而 <code>0x50</code> 物理从机正常 ACK，证明 <code>25</code> 确由 UK535 的虚拟从机应答。</p>
+
+  <h4>11.4 产线识别与常见问题</h4>
+  <ul>
+    <li><b>混产识别</b>：产线按 USB 产品描述区分 <code>UK534-USB4I2C</code> 与 <code>UK535-USB4I2C-PCF8574</code>，或运行 <code>i2cdetect</code> 检查 <code>25</code> 是否 ACK；两者共用 <code>1C40:0534</code>、<code>bcdDevice=0x0110</code> 与同一套驱动/测试工装。</li>
+    <li><b>写端口命令报错</b>：在线终端内置 <code>i2cset</code> 要求寄存器参数，改用 <code>i2ctransfer -y 0 w1@0x25 0xXX</code>；不要对 <code>0x25</code> 使用 <code>i2cdump</code> 或带寄存器地址的 <code>i2cget</code>。</li>
+    <li><b>共阳 LED 极性</b>：端口低电平点亮，<code>0xfe</code> 点亮 P0、<code>0xff</code> 全灭；若接成共阴则逻辑相反。</li>
+    <li><b>读回与写入不同</b>：当某位 <code>latch=1</code> 且外部拉低时，读端口反映引脚实际电平（0），属准双向口的正确行为。</li>
+    <li><b>统计中的地址 NAK</b>：EEPROM 写周期 ACK 轮询会产生正常 <code>nak_addr</code>；判定故障应看 <code>mismatch / poll_timeout / recover / timeout / bus_err</code> 是否在稳态持续增加。</li>
+  </ul>
+</section>
 </main>
 <footer>
-  UK534 文档中心 &middot; <span class="snapshot">UK534-USB4I2C · Rev 1.1 · 2027-01</span><br>
+  UK534 / UK535 文档中心 &middot; <span class="snapshot">UK534-USB4I2C v28.0 定稿 · UK535-USB4I2C-PCF8574 v29.0 · Rev 1.2 · 2027-01</span><br>
   <a href="uk534.html">在线终端</a> &middot; <a href="https://github.com/pythoniot/WebSerial" target="_blank" rel="noopener">pythoniot/WebSerial</a> &middot; 硬件开源 <b>oshwhub.com/openiic</b>
 </footer>
 </body>
